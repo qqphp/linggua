@@ -1,0 +1,44 @@
+import httpx
+import re
+import wave
+from ..integrations import text_model, speech as speech_provider
+from fastapi import APIRouter
+from ..contracts import Help, Speech, Vocabulary
+from .common import error, settings_public
+from ..db import NOW, db, secret, settings
+from fastapi.responses import Response
+
+router = APIRouter()
+
+@router.post("/api/help")
+def help_text(data: Help):
+    prefs = settings()
+    if not prefs.get("text_url") or not prefs.get("model") or not (key := secret("text_key")):
+        error("请先在设置中填写文字模型接口、模型名称和 API Key。")
+    try:
+        result=text_model.explain(data.kind,data.text,data.context,data.direction,prefs,key,use_cache=data.kind not in {"vocabulary","quiz","grammar_quiz"})
+        if data.kind=="translation":
+            with db() as c:
+                c.execute("INSERT INTO translation_log(source,direction,result,created) VALUES(?,?,?,?)",
+                          (data.text,data.direction,result,NOW()))
+        if data.kind in {"quiz","grammar_quiz"}:
+            return {"questions":text_model.parse_quiz(result)}
+        if data.kind=="vocabulary":
+            cleaned=re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$","",result)
+            return Vocabulary.model_validate_json(cleaned).model_dump()
+        return {"text":result}
+    except (httpx.HTTPError,ValueError,KeyError,TypeError,IndexError,AttributeError):
+        error("文字模型请求失败，请检查配置和余额。",502)
+
+@router.post("/api/speech")
+def speech(data: Speech):
+    prefs=settings_public()
+    if not prefs["tts_ready"] or not (key:=secret("asr_key")):
+        error("请先保存百炼地域、Workspace ID 和 API Key。")
+    try:
+        audio=speech_provider.synthesize(data.text,prefs,key)
+    except httpx.HTTPStatusError as exc:
+        error(f"百炼语音合成请求失败（HTTP {exc.response.status_code}），请检查百炼权限和余额。",502)
+    except (httpx.HTTPError,ValueError,KeyError,TypeError,EOFError,wave.Error):
+        error("百炼语音合成未返回可播放的音频，请检查连接后重试。",502)
+    return Response(audio,media_type="audio/wav")

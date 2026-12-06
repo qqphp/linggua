@@ -3,16 +3,17 @@ const assert=require('node:assert/strict')
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
 
 async function main(){
-  const browser=await chromium.launch({headless:true})
+  const server=await require('./browser-fixture.cjs').fixture()
+  const browser=await chromium.launch({headless:true, executablePath:process.env.BROWSER_EXECUTABLE || undefined})
   try {
     const page=await browser.newPage({viewport:{width:1440,height:1000}})
     const errors=[]
     page.on('pageerror',error=>errors.push(error.message))
     await page.route('**/api/activity',route=>route.fulfill({json:{ok:true}}))
     await page.route('**/api/settings',route=>route.fulfill({json:{tts_ready:true,rate:0.8,text_ready:false,tts_voice:'Cherry'}}))
-    const library=await (await page.request.get('http://localhost:8765/api/library')).json()
+    const library=await (await page.request.get(server.url+'/api/library')).json()
     assert(library.articles.length,'An article is required for this UI check')
-    const url='http://localhost:8765/#article/'+library.articles[0].id
+    const url=server.url+'/#article/'+library.articles[0].id
     const wav=Buffer.alloc(44+8000*2*10)
     wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8)
     wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22)
@@ -70,6 +71,6 @@ async function main(){
     assert.equal(await page.locator('.audio-player').count(),0)
     assert.deepEqual(errors,[])
     console.log('PASS: generation state, single player, playback, seek, speed, mute, failure recovery, route cleanup, four viewport widths')
-  } finally {await browser.close()}
+  } finally {await browser.close();await server.close()}
 }
 main().catch(error=>{console.error(error);process.exitCode=1})

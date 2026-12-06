@@ -1,0 +1,35 @@
+from ..contracts import Attempt, Word
+from .common import current_day, error, folder_add
+from ..db import NOW, db
+from datetime import date, timedelta
+
+def normalize(value):
+    return " ".join(value.casefold().replace("’","'").split())
+
+def save_word_transaction(data: Word):
+    with db() as c:
+        folder_add(c,"word",data.deck)
+        row = c.execute("""INSERT INTO word(deck,term,normalized,meaning,due,phonetic) VALUES(?,?,?,?,?,?)
+             ON CONFLICT(deck,normalized) DO UPDATE SET meaning=CASE WHEN instr(word.meaning,excluded.meaning)>0
+             THEN word.meaning ELSE substr(word.meaning || '；' || excluded.meaning,1,500) END,
+             phonetic=CASE WHEN excluded.phonetic<>'' THEN excluded.phonetic ELSE word.phonetic END RETURNING id""",
+             (data.deck,data.term,normalize(data.term),data.meaning,current_day(),data.phonetic)).fetchone()
+        if data.sentence:
+            c.execute("INSERT OR IGNORE INTO example VALUES(?,?,?)",(row["id"],data.sentence,data.source))
+    return {"id":row["id"]}
+
+def review_transaction(word_id: int,attempt: Attempt):
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        row = c.execute("SELECT * FROM word WHERE id=?",(word_id,)).fetchone()
+        if not row:
+            error("找不到词卡。",404)
+        if row["due"]>current_day():
+            error("这张词卡今日已复习。",409)
+        correct = not attempt.reveal and normalize(attempt.answer)==row["normalized"]
+        intervals = [1,3,7,14,30]
+        due = (date.today()+timedelta(days=intervals[row["step"]] if correct else 1)).isoformat()
+        step = min(row["step"]+1,4) if correct else 0
+        c.execute("UPDATE word SET step=?,due=? WHERE id=?",(step,due,word_id))
+        c.execute("INSERT INTO event(date,kind,label,seconds,created) VALUES(?,?,?,0,?)",(current_day(),"word",row["term"],NOW()))
+    return {"correct":correct,"term":row["term"],"due":due}

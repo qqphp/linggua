@@ -1,0 +1,69 @@
+# 灵瓜架构与开发入口
+
+## 运行结构
+
+应用保持 Windows 单机、单进程部署：Vue 页面通过同源 `/api` 调用 FastAPI，SQLite 保存学习记录及任务，媒体保存在数据目录下。启动入口仍是 `linggua.app:app`。不需要新的数据库、队列服务器或前端状态框架。
+
+`create_app(data_dir=None, start_worker=True)` 装配路由、数据库上下文、中间件和一个后台执行器。默认数据目录仍为 `%LOCALAPPDATA%/Linggua`；测试显式传入临时目录并关闭执行器。存储上下文经请求和后台线程传递，不依赖测试导入顺序。请勿为同一个数据目录启动多个应用执行器。
+
+## 模块职责
+
+| 位置 | 职责 |
+| --- | --- |
+| `src/App.vue`、`src/app.html` | 应用装配、导航、共享提示、页面之间的协调及视图状态接线 |
+| `src/features/*/*Page.vue` | 功能视图、表单、交互绑定；通过显式命名状态接收依赖 |
+| `src/features/*/use*.ts` | 对应功能的响应式状态、请求及行为；跨功能依赖通过参数传入 |
+| `src/features/video` | 播放、循环、字幕跟随及视频页面布局 |
+| `src/features/learning` | 学习活动、有效学习计时和播放／阅读位置保存 |
+| `src/features/speech`、`sounds` | 配音请求与播放资源、系统朗读、录音与麦克风生命周期 |
+| `src/features/library`、`downloads` | 内容库和分组管理、下载表单与队列展示 |
+| `src/api.ts` | 网络调用、接口类型，以及字幕／段落的命名模型转换 |
+| `src/components/AudioPlayer.vue` | 可复用的音频播放控件 |
+| `src/style.css` | 全局基础样式、工作区统一间距及共享布局；语法、视频增量布局放在对应页面内 |
+| `linggua/app.py` | 应用工厂、同源保护、静态文件及路由装配 |
+| `linggua/contracts.py` | 请求模型和视频、文章、任务的响应模型 |
+| `linggua/features` | 按功能划分的请求处理；复杂词卡／分组事务由各自 business 模块负责 |
+| `linggua/tasks.py`、`task_state.py` | 队列唤醒、事务领取、任务状态、恢复和重试策略 |
+| `linggua/media.py` | 下载、媒体校验和转写流程；不再承担字幕解析和任务调度 |
+| `linggua/captions.py`、`text.py` | 无数据库／网络依赖的字幕及文本处理 |
+| `linggua/integrations` | 资讯、文字模型、百炼语音的外部调用；`sources.py` 保留原有工具导入接口 |
+| `linggua/db.py`、`migrations.py` | 存储上下文、连接与事务、版本迁移、首次示例数据填充、配置和 DPAPI 密钥存取 |
+
+依赖方向：功能视图 → 功能状态／请求 → 后端功能 → 数据访问／外部集成。字幕解析不依赖任务、HTTP 或数据库。后端复杂事务整体归一个业务函数所有，不能在路由中拆成数次分别提交的调用。
+
+## 数据及接口约定
+
+- 原有 34 个 HTTP 方法／路径保持。视频、段落的 JSON 数组格式保持，命名对象仅用于内部显示和处理。
+- 毫秒属于字幕时间；播放器位置和视频时长使用秒；阅读位置使用段落索引。完成状态、位置、学习时长分别记录。
+- 字幕仍以 `[开始毫秒,结束毫秒,英文,中文,来源]` 存储。内部 `Caption` 使用 `startMs/endMs/english/chinese/source`；段落内部使用 `english/chinese`。
+- 原始 VTT 保存为媒体目录中的 `<视频ID>.source.vtt`，对应 `.captions.json` 保存解析版本和来源。新下载／补取才保留，不自动下载历史字幕。
+- `job.error_code` 是稳定的机器原因；`recovery_action` 是响应中的恢复动作：`none/retry/resume/manual_check/fetch_captions`。中文 detail 只作展示。历史提示只在版本迁移时识别一次。
+- 云端提交结果未知时必须人工确认，不自动重复收费请求；已有云端任务优先续查。数据库升级保留旧字段、记录、位置和密钥。
+- API Key 继续使用本机用户 DPAPI，不能通过复制数据库让其他 Windows 用户直接使用。
+
+## 生命周期与修改方式
+
+功能状态由对应 use 模块定义；根模块组装它们并传给视图。跨模块依赖采用延迟 getter，避免互相 import 页面和初始化先后耦合。新增功能优先增加对应模块，简单查询直接使用 SQL，不为一次调用建立多层转发。
+
+离开视频页先保存位置并暂停视频。切页取消配音请求、停止播放并释放对象 URL；离开跟读页停止麦克风。录音或配音重新生成失败时保留旧音频。异步内容请求在写回页面前检查目标内容／路由。
+
+改字幕从 captions 与其测试开始；改复习排期从 words_business 开始；改任务恢复从 tasks/task_state 和迁移测试开始。调整工作区边距只改全局 main；页面特有排版放在功能页面。
+
+## 验证
+
+```powershell
+npm run build
+npm test
+npm run test:render
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+浏览器测试需要可用的 playwright-core 和浏览器；通过 `PLAYWRIGHT_MODULE` 指定模块位置，`BROWSER_EXECUTABLE` 指定 Edge 可执行文件，再运行 `npm run test:browser`。两个浏览器脚本各自启动 8767 端口的临时数据实例，关闭后台任务，完成后删除自己的临时目录，不接触正式学习数据；请顺序运行。
+
+渲染检查产物位于忽略目录 `.qa-architecture`。浏览器测试覆盖 22 个页面及子页面的四种宽度、视频字幕和退出清理、语法填空、录音失败保留与麦克风释放，以及配音成功／失败／播放操作。外部服务用替身；真实识别质量和真实设备校准仍需人工试听验证。
+
+## 数据升级与回退
+
+更新正式服务前检查任务队列，停止服务后用 SQLite backup API 创建一致性备份。先在数据库副本上运行 initialize，检查 integrity_check，并比较既有表的所有原有列；通过后启动正式服务。当前版本仅增加迁移版本记录及任务原因列。
+
+需要退回旧代码时，同时使用升级前的数据库备份；不要把新代码的部分模块与旧代码混用。原始媒体文件不需要迁移或重新生成。

@@ -36,3 +36,7 @@ node --test tests/*.test.mjs
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
+
+## 开发结构
+
+模块职责、数据契约、资源清理、隔离测试及升级流程见 [架构与开发入口](docs/ARCHITECTURE.md)。

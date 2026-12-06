@@ -1,0 +1,60 @@
+from .library_business import folder_transaction, remove_folder_transaction
+from fastapi import APIRouter
+from ..contracts import FolderKind, Short, Folder, FolderRemoval, GrammarProgress
+from .common import current_day, error, folder_add
+from typing import Literal
+from ..db import db, rows
+
+router = APIRouter()
+
+@router.get("/api/library")
+def library():
+    with db() as c:
+        videos = rows(c,"SELECT id,title,duration,collection,position,updated,demo,completed FROM video ORDER BY demo DESC,rowid DESC")
+        articles = rows(c,"SELECT id,title,category,source,url,published,position,updated,demo,completed,json_array_length(body) AS paragraphs,CASE WHEN length(cover)>0 THEN 1 ELSE 0 END AS has_cover FROM article ORDER BY demo DESC,id DESC")
+        words = rows(c,"SELECT * FROM word ORDER BY due,id")
+        examples = rows(c,"SELECT * FROM example ORDER BY rowid")
+        folders = rows(c,"SELECT * FROM folder ORDER BY sort,name")
+        favorites=rows(c,"SELECT * FROM favorite")
+        grammar=[row[0] for row in c.execute("SELECT lesson FROM grammar_progress WHERE completed=1 ORDER BY lesson")]
+    by_id = {item["id"]:item for item in words}
+    for word in words:
+        word["examples"] = []
+    for example in examples:
+        by_id[example["word_id"]]["examples"].append(example)
+    return {"videos":videos,"articles":articles,"words":words,"folders":folders,"favorites":favorites,"grammar":grammar,"today":current_day()}
+
+@router.put("/api/grammar/progress")
+def grammar_progress(data: GrammarProgress):
+    with db() as c:
+        c.execute("INSERT INTO grammar_progress(lesson,completed) VALUES(?,?) ON CONFLICT(lesson) DO UPDATE SET completed=excluded.completed",
+                  (data.lesson,int(data.completed)))
+    return {"completed":int(data.completed)}
+
+@router.put("/api/folders")
+def folder(data: Folder):
+    return folder_transaction(data)
+
+@router.delete("/api/folders/{kind}")
+def remove_folder(kind: FolderKind,name: Short,data: FolderRemoval):
+    return remove_folder_transaction(kind, name, data)
+
+@router.put("/api/favorite/{kind}/{item}")
+def favorite(kind: Literal["article","video"],item: str,enabled: bool):
+    with db() as c:
+        if not c.execute(f"SELECT 1 FROM {kind} WHERE id=?",(item,)).fetchone():
+            error("找不到内容。",404)
+        if enabled:
+            c.execute("INSERT OR IGNORE INTO favorite VALUES(?,?)",(kind,item))
+        else:
+            c.execute("DELETE FROM favorite WHERE kind=? AND item=?",(kind,item))
+    return {"ok":True}
+
+@router.put("/api/folders/{kind}/{item}")
+def assign(kind: Literal["video","article"],item: str,data: Folder):
+    field = "collection" if kind=="video" else "category"
+    with db() as c:
+        folder_add(c,kind,data.name)
+        if not c.execute(f"UPDATE {kind} SET {field}=? WHERE id=?",(data.name,item)).rowcount:
+            error("找不到该内容。",404)
+    return {"ok":True}

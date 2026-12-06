@@ -1,0 +1,48 @@
+from ..contracts import FolderKind, Short, Folder, FolderRemoval
+from .common import error, folder_add
+from ..db import db, rows
+
+def folder_transaction(data: Folder):
+    reserved = {"video":"未归入合集","article":"未分类"}.get(data.kind)
+    if reserved and reserved in (data.name,data.previous):
+        error("系统默认分类不可修改。")
+    field,table = {"video":("collection","video"),"article":("category","article"),"word":("deck","word")}[data.kind]
+    with db() as c:
+        if not data.previous and c.execute("SELECT 1 FROM folder WHERE kind=? AND name=?",(data.kind,data.name)).fetchone():
+            error("已有同名分类。",409)
+        if data.previous and data.previous!=data.name:
+            if c.execute("SELECT 1 FROM folder WHERE kind=? AND name=?",(data.kind,data.name)).fetchone():
+                error("已有同名分类。",409)
+            c.execute(f"UPDATE {table} SET {field}=? WHERE {field}=?",(data.name,data.previous))
+            c.execute("DELETE FROM folder WHERE kind=? AND name=?",(data.kind,data.previous))
+        folder_add(c,data.kind,data.name)
+        c.execute("UPDATE folder SET description=?,sort=? WHERE kind=? AND name=?",(data.description,data.sort,data.kind,data.name))
+    return {"ok":True}
+
+def remove_folder_transaction(kind: FolderKind,name: Short,data: FolderRemoval):
+    reserved = {"video":"未归入合集","article":"未分类"}.get(kind)
+    if name==reserved:
+        error("系统默认分类不可删除。")
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if not c.execute("SELECT 1 FROM folder WHERE kind=? AND name=?",(kind,name)).fetchone():
+            error("找不到分类。",404)
+        if kind=="word":
+            words=rows(c,"SELECT * FROM word WHERE deck=?",(name,))
+            if words and (data.move_to==name or not c.execute("SELECT 1 FROM folder WHERE kind='word' AND name=?",(data.move_to,)).fetchone()):
+                error("请选择接收原有单词的词典。")
+            for old in words:
+                current=c.execute("SELECT * FROM word WHERE deck=? AND normalized=?",(data.move_to,old["normalized"])).fetchone()
+                if not current:
+                    c.execute("UPDATE word SET deck=? WHERE id=?",(data.move_to,old["id"]))
+                    continue
+                c.execute("INSERT OR IGNORE INTO example SELECT ?,sentence,source FROM example WHERE word_id=?",(current["id"],old["id"]))
+                meanings="；".join(dict.fromkeys((current["meaning"]+"；"+old["meaning"]).split("；")))
+                c.execute("UPDATE word SET meaning=?,due=?,step=?,phonetic=? WHERE id=?",
+                          (meanings[:500],min(current["due"],old["due"]),min(current["step"],old["step"]),current["phonetic"] or old["phonetic"],current["id"]))
+                c.execute("DELETE FROM word WHERE id=?",(old["id"],))
+        else:
+            field = "category" if kind=="article" else "collection"
+            c.execute(f"UPDATE {kind} SET {field}=? WHERE {field}=?",(reserved,name))
+        c.execute("DELETE FROM folder WHERE kind=? AND name=?",(kind,name))
+    return {"ok":True}

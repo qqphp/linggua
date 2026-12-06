@@ -2,17 +2,35 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("LINGGUA_DATA_DIR", Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Linggua"))
-MEDIA = DATA / "media"
 NOW = lambda: datetime.now().astimezone().isoformat(timespec="seconds")
+
+_storage = ContextVar("linggua_storage", default=None)
+
+@contextmanager
+def storage_context(directory=None):
+    token = _storage.set(Path(directory) if directory is not None else None)
+    try:
+        yield
+    finally:
+        _storage.reset(token)
+
+def default_data_dir():
+    return Path(os.environ.get("LINGGUA_DATA_DIR",Path(os.environ.get("LOCALAPPDATA",Path.home()))/"Linggua"))
+
+def data_dir():
+    return _storage.get() or default_data_dir()
+
+def media_dir():
+    return data_dir()/"media"
 
 @contextmanager
 def db():
-    connection = sqlite3.connect(DATA / "linggua.sqlite3", timeout=10)
+    connection = sqlite3.connect(data_dir() / "linggua.sqlite3", timeout=10)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys=ON")
     try:
@@ -22,7 +40,7 @@ def db():
         connection.close()
 
 def initialize():
-    MEDIA.mkdir(parents=True, exist_ok=True)
+    media_dir().mkdir(parents=True, exist_ok=True)
     with db() as c:
         c.executescript("""
         PRAGMA journal_mode=WAL;
@@ -48,47 +66,37 @@ def initialize():
         CREATE TABLE IF NOT EXISTS setting(key TEXT PRIMARY KEY,value BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY,body TEXT NOT NULL,saved TEXT NOT NULL);
         """)
-        for column, definition in [("description", "TEXT NOT NULL DEFAULT ''"), ("sort", "INTEGER NOT NULL DEFAULT 0")]:
-            if column not in {row["name"] for row in c.execute("PRAGMA table_info(folder)")}:
-                c.execute(f"ALTER TABLE folder ADD COLUMN {column} {definition}")
-        if "cover" not in {row["name"] for row in c.execute("PRAGMA table_info(article)")}:
-            c.execute("ALTER TABLE article ADD COLUMN cover TEXT NOT NULL DEFAULT ''")
-        if "phonetic" not in {row["name"] for row in c.execute("PRAGMA table_info(word)")}:
-            c.execute("ALTER TABLE word ADD COLUMN phonetic TEXT NOT NULL DEFAULT ''")
-        if "created" not in {row["name"] for row in c.execute("PRAGMA table_info(event)")}:
-            c.execute("ALTER TABLE event ADD COLUMN created TEXT NOT NULL DEFAULT ''")
-        for table in ("video","article"):
-            if "completed" not in {row["name"] for row in c.execute(f"PRAGMA table_info({table})")}:
-                c.execute(f"ALTER TABLE {table} ADD COLUMN completed INTEGER NOT NULL DEFAULT 0")
-        c.execute("CREATE TABLE IF NOT EXISTS favorite(kind TEXT, item TEXT, PRIMARY KEY(kind,item))")
-        c.execute("CREATE TABLE IF NOT EXISTS grammar_progress(lesson TEXT PRIMARY KEY, completed INTEGER NOT NULL DEFAULT 0)")
-        c.execute("""CREATE TABLE IF NOT EXISTS translation_log(id INTEGER PRIMARY KEY, source TEXT,
-                  direction TEXT, result TEXT, created TEXT)""")
-        if not c.execute("SELECT 1 FROM setting WHERE key='seeded'").fetchone():
-            c.execute("INSERT INTO setting VALUES('seeded','1')")
-            cues = [[0,3800,"Good morning! My name is Lily.","早上好！我叫莉莉。","内置练习"],
-                    [4000,8100,"I would like a cup of coffee.","我想要一杯咖啡。","内置练习"],
-                    [8300,11900,"Can I have some milk, please?","请问可以加一点牛奶吗？","内置练习"],
-                    [12100,15500,"Thank you. Have a nice day!","谢谢。祝你今天过得愉快！","内置练习"]]
-            c.execute("INSERT INTO video(id,title,duration,collection,subtitle,demo) VALUES(?,?,?,?,?,1)",
-                      ("demo","在咖啡店点一杯咖啡",16,"入门练习",json.dumps(cues,ensure_ascii=False)))
-            c.execute("INSERT INTO article(title,category,source,url,published,body,demo) VALUES(?,?,?,?,?,?,1)",
-                      ("A Small Morning Walk","入门练习","灵瓜原创","","",json.dumps([
-                          ["I get up at seven. I open the window and see the sun.","我七点起床。我打开窗户，看见太阳。"],
-                          ["I take a short walk. The air is cool, and the street is quiet.","我出去散一小会儿步。空气凉爽，街道很安静。"],
-                          ["I buy some bread on my way home. It is a good start to my day.","回家路上我买了些面包。这是一天的好开始。"]
-                      ],ensure_ascii=False)))
-            for kind, name in [("video","入门练习"),("article","入门练习"),("article","真实资讯"),("word","我的单词")]:
-                c.execute("INSERT INTO folder(kind,name) VALUES(?,?)",(kind,name))
-            for term,meaning,example in [("coffee","咖啡","I would like a cup of coffee."),
-                                         ("window","窗户","I open the window and see the sun."),
-                                         ("quiet","安静的","The street is quiet.")]:
-                row = c.execute("INSERT INTO word(deck,term,normalized,meaning,due) VALUES(?,?,?,?,?)",
-                                ("我的单词",term,term,meaning,NOW()[:10]))
-                c.execute("INSERT INTO example VALUES(?,?,?)",(row.lastrowid,example,"内置练习"))
+        from .migrations import migrate
+        migrate(c)
+        seed(c)
 
-        c.executemany("INSERT OR IGNORE INTO folder(kind,name,sort) VALUES(?,?,?)",
-                      [("article","未分类",9999),("video","未归入合集",9999)])
+
+def seed(c):
+    if not c.execute("SELECT 1 FROM setting WHERE key='seeded'").fetchone():
+        c.execute("INSERT INTO setting VALUES('seeded','1')")
+        cues = [[0,3800,"Good morning! My name is Lily.","早上好！我叫莉莉。","内置练习"],
+                [4000,8100,"I would like a cup of coffee.","我想要一杯咖啡。","内置练习"],
+                [8300,11900,"Can I have some milk, please?","请问可以加一点牛奶吗？","内置练习"],
+                [12100,15500,"Thank you. Have a nice day!","谢谢。祝你今天过得愉快！","内置练习"]]
+        c.execute("INSERT INTO video(id,title,duration,collection,subtitle,demo) VALUES(?,?,?,?,?,1)",
+                  ("demo","在咖啡店点一杯咖啡",16,"入门练习",json.dumps(cues,ensure_ascii=False)))
+        c.execute("INSERT INTO article(title,category,source,url,published,body,demo) VALUES(?,?,?,?,?,?,1)",
+                  ("A Small Morning Walk","入门练习","灵瓜原创","","",json.dumps([
+                      ["I get up at seven. I open the window and see the sun.","我七点起床。我打开窗户，看见太阳。"],
+                      ["I take a short walk. The air is cool, and the street is quiet.","我出去散一小会儿步。空气凉爽，街道很安静。"],
+                      ["I buy some bread on my way home. It is a good start to my day.","回家路上我买了些面包。这是一天的好开始。"]
+                  ],ensure_ascii=False)))
+        for kind, name in [("video","入门练习"),("article","入门练习"),("article","真实资讯"),("word","我的单词")]:
+            c.execute("INSERT INTO folder(kind,name) VALUES(?,?)",(kind,name))
+        for term,meaning,example in [("coffee","咖啡","I would like a cup of coffee."),
+                                     ("window","窗户","I open the window and see the sun."),
+                                     ("quiet","安静的","The street is quiet.")]:
+            row = c.execute("INSERT INTO word(deck,term,normalized,meaning,due) VALUES(?,?,?,?,?)",
+                            ("我的单词",term,term,meaning,NOW()[:10]))
+            c.execute("INSERT INTO example VALUES(?,?,?)",(row.lastrowid,example,"内置练习"))
+
+    c.executemany("INSERT OR IGNORE INTO folder(kind,name,sort) VALUES(?,?,?)",
+                  [("article","未分类",9999),("video","未归入合集",9999)])
 
 def rows(c, sql, args=()):
     return [dict(row) for row in c.execute(sql,args)]

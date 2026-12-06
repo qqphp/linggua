@@ -12,19 +12,20 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 
-from .db import MEDIA, NOW, db, secret, settings
-from .sources import plain
+from .db import media_dir, NOW, db, secret, settings
+from .task_state import TaskError
+from .captions import PARSER_VERSION, parse_vtt, format_captions
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YTDLP = [sys.executable,"-m","yt_dlp","--ignore-config","--no-playlist","--js-runtimes","node","--socket-timeout","20","--encoding","utf-8"]
-WAKE = threading.Event()
+from .tasks import update
 POSTER_LOCK = threading.Lock()
 
 def make_poster(video_id,source,duration):
-    target=MEDIA/(video_id+".poster.jpg")
+    target=media_dir()/(video_id+".poster.jpg")
     with POSTER_LOCK:
         if not target.is_file():
-            with tempfile.TemporaryDirectory(dir=MEDIA) as temp:
+            with tempfile.TemporaryDirectory(dir=media_dir()) as temp:
                 frame=Path(temp)/"poster.jpg"
                 run(["ffmpeg","-v","error","-ss",str(min(1,duration/2)),"-i",str(source),
                      "-frames:v","1","-vf","scale=640:-2","-q:v","3",str(frame)],20)
@@ -116,47 +117,6 @@ def preview(video_id):
             "chapters":[{"start":item["start_time"],"title":item["title"]} for item in result.get("chapters") or []],
             "tracks":tracks,"profiles":[{"height":height,"codec":codec} for height,codec in sorted(profiles,reverse=True)]}
 
-def milliseconds(value):
-    parts = value.replace(",",".").split(":")
-    total = 0.0
-    for part in parts:
-        total = 60*total+float(part)
-    return round(total*1000)
-
-def parse_vtt(text, source):
-    cues = []
-    for block in re.split(r"\n\s*\n",text.replace("\r","")):
-        lines = block.splitlines()
-        for index,line in enumerate(lines):
-            match = re.fullmatch(r"\s*([\d:.]+)\s*-->\s*([\d:.]+)(?:\s+.*)?",line)
-            if not match:
-                continue
-            start,end = map(milliseconds,match.groups())
-            content = plain("\n".join(lines[index+1:]))
-            if content and end > start:
-                if cues and content == cues[-1][2] and start <= cues[-1][1]+250:
-                    cues[-1][1] = max(cues[-1][1],end)
-                else:
-                    cues.append([start,end,content,"",source])
-            break
-    return sorted(cues,key=lambda item:item[0])
-
-def update(job_id,state,detail="",progress=None):
-    with db() as c:
-        c.execute("UPDATE job SET state=?,detail=?,progress=?,updated=? WHERE id=?",
-                  (state,detail,progress,NOW(),job_id))
-
-def format_captions(cues, kind):
-    def stamp(value):
-        value=int(value)
-        hours,remainder=divmod(value,3600000)
-        minutes,remainder=divmod(remainder,60000)
-        seconds,millis=divmod(remainder,1000)
-        separator="," if kind=="srt" else "."
-        return f"{hours:02d}:{minutes:02d}:{seconds:02d}{separator}{millis:03d}"
-    blocks = [f"{index}\n{stamp(start)} --> {stamp(end)}\n{text}" for index,(start,end,text,*_) in enumerate(cues,1)]
-    return ("WEBVTT\n\n" if kind=="vtt" else "")+"\n\n".join(blocks)+"\n"
-
 def probe(path):
     data = json.loads(run(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)],40).stdout)
     streams = {row["codec_type"]:row["codec_name"] for row in data["streams"] if row["codec_type"] in {"video","audio"}}
@@ -188,6 +148,9 @@ def fetch_captions(video_id,meta,folder):
         try:
             cues=parse_vtt(caption.read_text(encoding='utf-8-sig'),meta['source'])
             if cues:
+                media_dir().mkdir(parents=True,exist_ok=True)
+                (media_dir()/(video_id+'.source.vtt')).write_bytes(caption.read_bytes())
+                (media_dir()/(video_id+'.captions.json')).write_text(json.dumps({'parser_version':PARSER_VERSION,'source':meta['source'],'language':meta['language']}),encoding='utf-8')
                 return cues,''
         except (OSError,ValueError):
             continue
@@ -197,7 +160,7 @@ def download(job):
     job_id,video_id = job["id"],job["video_id"]
     payload = json.loads(job["payload"])
     meta = preview(video_id)
-    with tempfile.TemporaryDirectory(dir=MEDIA) as temp:
+    with tempfile.TemporaryDirectory(dir=media_dir()) as temp:
         folder = Path(temp)
         height=payload.get("height",720)
         codec=payload.get("codec","auto")
@@ -250,17 +213,17 @@ def download(job):
             cues,reason=fetch_captions(video_id,meta,folder)
             if not cues:
                 detail = "视频已入库，英文字幕获取失败："+reason+"；可重试获取字幕或使用百炼转写"
-        path.replace(MEDIA/(video_id+".mp4"))
+        path.replace(media_dir()/(video_id+".mp4"))
         if cues:
             caption_format=payload.get("caption_format","srt")
-            (MEDIA/(video_id+"."+caption_format)).write_text(format_captions(cues,caption_format),encoding="utf-8")
+            (media_dir()/(video_id+"."+caption_format)).write_text(format_captions(cues,caption_format),encoding="utf-8")
         with db() as c:
             collection = payload["collection"]
             if not c.execute("SELECT 1 FROM folder WHERE kind='video' AND name=?",(collection,)).fetchone():
                 collection = "未归入合集"
             c.execute("INSERT INTO video(id,title,duration,collection,subtitle) VALUES(?,?,?,?,?)",
                       (video_id,meta["title"],duration,collection,json.dumps(cues,ensure_ascii=False)))
-        update(job_id,"succeeded",detail,100)
+        update(job_id,"succeeded",detail,100,error_code="caption_fetch_failed" if not cues and meta["language"] else "")
 
 def aliyun_host(url):
     parsed = urlsplit(url)
@@ -282,9 +245,9 @@ def transcribe(job, stop):
     cloud = job["cloud_id"]
     with httpx.Client(timeout=30) as client:
         if not cloud:
-            with tempfile.TemporaryDirectory(dir=MEDIA) as name:
+            with tempfile.TemporaryDirectory(dir=media_dir()) as name:
                 audio = Path(name)/(uuid.uuid4().hex+".mp3")
-                run(["ffmpeg","-v","error","-i",str(MEDIA/(video_id+".mp4")),"-map","0:a:0","-vn","-ac","1",
+                run(["ffmpeg","-v","error","-i",str(media_dir()/(video_id+".mp4")),"-map","0:a:0","-vn","-ac","1",
                      "-ar","16000","-b:a","48k",str(audio)],600)
                 update(job_id,"running","正在上传音轨至阿里云百炼")
                 policy = client.get("https://"+upload_origin+"/api/v1/uploads",headers=auth,
@@ -306,7 +269,7 @@ def transcribe(job, stop):
                               "parameters":{"channel_id":[0],"language_hints":["en"]}}).raise_for_status().json()
                     cloud = result["output"]["task_id"]
                 except (httpx.TransportError,KeyError,ValueError) as exc:
-                    raise ValueError("百炼提交结果未知，请先在百炼控制台确认是否已生成任务。") from exc
+                    raise TaskError("百炼提交结果未知，请先在百炼控制台确认是否已生成任务。","submission_unknown") from exc
                 with db() as c:
                     c.execute("UPDATE job SET cloud_id=? WHERE id=?",(cloud,job_id))
         update(job_id,"running","百炼正在转写，可关闭页面后继续查看")
@@ -333,38 +296,8 @@ def transcribe(job, stop):
                 update(job_id,"succeeded","英文字幕已生成",100)
                 return
             if state not in {"PENDING","RUNNING"}:
-                raise ValueError("百炼任务未成功，请在百炼控制台查看任务状态。")
+                raise TaskError("百炼任务未成功，请在百炼控制台查看任务状态。","cloud_failed")
             stop.wait(5)
         if not stop.is_set():
             raise ValueError("查询已超时，可以从队列继续查询原任务。")
-
-def worker(stop):
-    with db() as c:
-        c.execute("""UPDATE job SET state=CASE WHEN cloud_id IS NULL THEN 'failed' ELSE 'queued' END,
-                  detail=CASE WHEN cloud_id IS NULL THEN '上次运行中断，请检查后重试' ELSE '等待续查百炼' END
-                  WHERE state IN ('running','merging')""")
-    while not stop.is_set():
-        with db() as c:
-            row = c.execute("SELECT * FROM job WHERE state='queued' ORDER BY id LIMIT 1").fetchone()
-        if not row:
-            WAKE.wait(1)
-            WAKE.clear()
-            continue
-        job = dict(row)
-        update(job["id"],"running","正在准备")
-        try:
-            if job["kind"]=="download":
-                download(job)
-            else:
-                transcribe(job,stop)
-        except (OSError,ValueError,KeyError,IndexError,TypeError,subprocess.SubprocessError,httpx.HTTPError) as exc:
-            if isinstance(exc,httpx.HTTPStatusError):
-                reason = f"百炼请求失败（HTTP {exc.response.status_code}），请检查权限、配置或余额。"
-            elif isinstance(exc,httpx.TransportError):
-                reason = "百炼网络请求中断，可以从队列重试。"
-            elif type(exc) is ValueError:
-                reason = str(exc)
-            else:
-                reason = "处理失败，请检查网络、可用磁盘空间与 FFmpeg 配置。"
-            update(job["id"],"failed",reason)
 

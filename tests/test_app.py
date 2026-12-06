@@ -16,19 +16,19 @@ from fastapi.testclient import TestClient
 
 workspace = tempfile.TemporaryDirectory()
 atexit.register(workspace.cleanup)
-old_data = os.environ.get("LINGGUA_DATA_DIR")
-os.environ["LINGGUA_DATA_DIR"] = workspace.name
-
-from linggua.app import app
-from linggua.db import db, initialize, MEDIA, ROOT
+from linggua.app import create_app
+from linggua.db import db, initialize, ROOT, storage_context
 from linggua.media import download, parse_vtt, transcribe, youtube_id
-
-if old_data is None:
-    del os.environ["LINGGUA_DATA_DIR"]
-else:
-    os.environ["LINGGUA_DATA_DIR"] = old_data
+app = create_app(workspace.name,start_worker=False)
+MEDIA = Path(workspace.name)/'media'
 
 class LearnTest(unittest.TestCase):
+    def setUp(self):
+        context=storage_context(workspace.name)
+        context.__enter__()
+        self.addCleanup(context.__exit__,None,None,None)
+        initialize()
+
     def test_caption_download_keeps_valid_file_when_command_fails(self):
         import subprocess
         from linggua import media
@@ -90,9 +90,9 @@ class LearnTest(unittest.TestCase):
     def test_grammar_help_and_quiz_validate_model_output(self):
         questions=[{'question':'She ___ here for ten years.','options':[],'answer':'has lived','explanation':'has + 过去分词，表示延续至今。'}]
         with TestClient(app) as client, \
-             patch('linggua.app.settings',return_value={'text_url':'https://mock.example/v1','model':'mock'}), \
-             patch('linggua.app.secret',return_value='mock-key'), \
-             patch('linggua.app.sources.explain') as explain:
+             patch('linggua.features.ai.settings',return_value={'text_url':'https://mock.example/v1','model':'mock'}), \
+             patch('linggua.features.ai.secret',return_value='mock-key'), \
+             patch('linggua.integrations.text_model.explain') as explain:
             explain.return_value='核心结构：have / has + 过去分词。'
             result=client.post('/api/help',json={'kind':'grammar','text':'现在完成时'})
             self.assertEqual(result.json(),{'text':explain.return_value})
@@ -179,8 +179,8 @@ class LearnTest(unittest.TestCase):
 
     def test_stats_hours_and_legacy_time(self):
         with TestClient(app) as client:
-            with patch('linggua.app.current_day',return_value='2020-01-23'), \
-                 patch('linggua.app.NOW',return_value='2020-01-23T09:30:00+08:00'):
+            with patch('linggua.features.learning.current_day',return_value='2020-01-23'), \
+                 patch('linggua.features.learning.NOW',return_value='2020-01-23T09:30:00+08:00'):
                 self.assertEqual(client.post('/api/activity',json={'kind':'sound','label':'hourly-test','seconds':7}).status_code,200)
                 self.assertEqual(client.post('/api/activity',json={'kind':'word','label':'hourly-test','seconds':10}).status_code,200)
             with db() as c:
@@ -207,7 +207,7 @@ class LearnTest(unittest.TestCase):
                       UNIQUE(deck,normalized));
                     INSERT INTO word VALUES(9,'Old deck','example','example','例子',3,'2027-01-01');
                 """)
-            with patch('linggua.db.DATA',data),patch('linggua.db.MEDIA',data/'media'):
+            with storage_context(data):
                 initialize()
                 initialize()
                 with db() as c:
@@ -221,9 +221,9 @@ class LearnTest(unittest.TestCase):
             before=settings()
             saved={'text_url':'https://saved.example/v1','model':'saved-model'}
             draft={'text_url':'https://draft.example/v1','model':'draft-model','text_key':'mock-draft-key','text':'Hello.'}
-            with patch('linggua.app.settings',return_value=saved), \
-                 patch('linggua.app.secret',return_value='mock-saved-key') as key, \
-                 patch('linggua.app.sources.explain',return_value='你好。') as explain:
+            with patch('linggua.features.settings.settings',return_value=saved), \
+                 patch('linggua.features.settings.secret',return_value='mock-saved-key') as key, \
+                 patch('linggua.integrations.text_model.explain',return_value='你好。') as explain:
                 result=client.post('/api/settings/test-model',json=draft)
                 self.assertEqual(result.json(),{'text':'你好。'})
                 explain.assert_called_once_with('paragraph','Hello.','','英译中',
@@ -241,15 +241,15 @@ class LearnTest(unittest.TestCase):
             self.assertEqual(settings(),before)
             for url in ('http://external.example/v1','https://example.org/v1?key=mock','javascript:alert(1)'):
                 self.assertEqual(client.post('/api/settings/test-model',json={**draft,'text_url':url}).status_code,400)
-            with patch('linggua.app.sources.explain',side_effect=httpx.ConnectError('mock-draft-key')):
+            with patch('linggua.integrations.text_model.explain',side_effect=httpx.ConnectError('mock-draft-key')):
                 result=client.post('/api/settings/test-model',json=draft)
                 self.assertEqual(result.status_code,502)
                 self.assertNotIn('mock-draft-key',result.text)
 
     def test_model_test_bypasses_cached_success(self):
         from linggua.sources import explain
-        with patch('linggua.sources.cached') as cached, patch('linggua.sources.cache') as cache, \
-             patch('linggua.sources.httpx.post') as post:
+        with patch('linggua.integrations.text_model.cached') as cached, patch('linggua.integrations.text_model.cache') as cache, \
+             patch('linggua.integrations.text_model.httpx.post') as post:
             post.return_value=httpx.Response(200,json={'choices':[{'message':{'content':'你好。'}}]},
                                             request=httpx.Request('POST','https://mock.example/v1/chat/completions'))
             self.assertEqual(explain('paragraph','Hello.','','英译中',{'text_url':'https://mock.example/v1','model':'mock'},'mock-key',use_cache=False),'你好。')
@@ -263,9 +263,9 @@ class LearnTest(unittest.TestCase):
     def test_generated_vocabulary_validates_and_preserves_review_progress(self):
         payload={'meaning':'n. 好奇心','phonetic':'/ˌkjʊəriˈɒsəti/','sentence':'Curiosity helps us learn.'}
         with TestClient(app) as client, \
-             patch('linggua.app.settings',return_value={'text_url':'https://mock.example/v1','model':'mock'}), \
-             patch('linggua.app.secret',return_value='mock-key'), \
-             patch('linggua.app.sources.explain') as explain:
+             patch('linggua.features.ai.settings',return_value={'text_url':'https://mock.example/v1','model':'mock'}), \
+             patch('linggua.features.ai.secret',return_value='mock-key'), \
+             patch('linggua.integrations.text_model.explain') as explain:
             explain.return_value='```json\n'+json.dumps(payload)+'\n```'
             result=client.post('/api/help',json={'kind':'vocabulary','text':'curiosity'})
             self.assertEqual(result.json(),payload)
@@ -336,9 +336,9 @@ class LearnTest(unittest.TestCase):
             saved = client.get(f"/api/article/{item}").json()
             self.assertEqual(saved["position"],1)
             self.assertEqual(saved["body"][1][1],"这是测试。")
-            with patch("linggua.sources.feed",return_value=[article]):
+            with patch("linggua.integrations.feeds.feed",return_value=[article]):
                 fresh = client.get("/api/discover/nasa?refresh=true").json()
-            with patch("linggua.sources.feed",side_effect=ValueError):
+            with patch("linggua.integrations.feeds.feed",side_effect=ValueError):
                 fallback = client.get("/api/discover/nasa?refresh=true").json()
             self.assertEqual(fresh["saved"],fallback["saved"])
             self.assertEqual(fresh["data"],fallback["data"])
@@ -507,7 +507,7 @@ class LearnTest(unittest.TestCase):
         from linggua import media
         playlist="https://www.youtube.com/playlist?list=PLmock"
         entries=["design_q001","design_q002"]
-        with patch("linggua.app.media.worker",return_value=None):
+        with patch("linggua.app.tasks.worker",return_value=None):
             with TestClient(app) as client:
                 with patch.object(media,"preview_playlist",return_value={"title":"Playlist","entries":[],"limited":False}) as parser:
                     self.assertEqual(client.post("/api/preview",json={"url":playlist}).json()["title"],"Playlist")
@@ -547,7 +547,7 @@ class LearnTest(unittest.TestCase):
             return httpx.Response(200,content=sample.getvalue())
 
         client=httpx.Client
-        with patch("linggua.sources.httpx.Client",new=lambda **kwargs:client(transport=httpx.MockTransport(handler),**kwargs)):
+        with patch("linggua.integrations.text_model.httpx.Client",new=lambda **kwargs:client(transport=httpx.MockTransport(handler),**kwargs)):
             result=synthesize("Hello "*120,{"workspace":"ws-test","region":"ap-southeast-1","tts_voice":"Serena"},"test-key")
         self.assertEqual(len(chunks),2)
         self.assertTrue(all(len(chunk)<=600 for chunk in chunks))
