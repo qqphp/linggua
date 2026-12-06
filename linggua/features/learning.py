@@ -37,9 +37,8 @@ def stats(day: date | None=None):
                 "reviews":c.execute("SELECT COUNT(*) FROM event WHERE date=? AND kind='word' AND seconds=0",(end,)).fetchone()[0]}
 
 @router.get("/api/discover/{source}")
-def discover(source: Literal["nasa","hn","wiki"],refresh: bool=False,
-             ranking: Literal["top","best","new","ask","show"]="top", day: date | None=None):
-    return feeds.discover(source,refresh,ranking,day)
+def discover(source: Literal["nasa","conversation","freecodecamp"],refresh: bool=False, day: date | None=None):
+    return feeds.discover(source,refresh,day)
 
 @router.get("/api/translations")
 def translations():

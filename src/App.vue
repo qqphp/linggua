@@ -101,7 +101,7 @@ const {form,url,collection,preview,inspecting,playlist,playlistSelection,permiss
 const {resetVideo,cues, stopVideo, player, transcript, time, loop, speed, showChinese, showCue, selectedCue, explanations, stepCue, explainCue, caption, videoReady, timeUpdate, seek, changeSpeed} = useVideoStudy({video,act,ai})
 const {paragraph,touchReading,touchPractice,activity,persistProgress,savePosition,readCaught} = useLearning({get page(){return page},get route(){return route},get player(){return player},get video(){return video},get article(){return article},get recording(){return recording},get currentWord(){return currentWord},get lessonData(){return lessonData},get sound(){return sound},get dialect(){return dialect},get failure(){return failure}})
 const {paragraphs,articleDraft,autoChinese,enterCoverLink,chooseCover,saveArticle} = useArticle({get failure(){return failure},get act(){return act},get refresh(){return refresh},get form(){return form},get go(){return go},get engine(){return engine},get ai(){return ai},get article(){return article}})
-const {source,sourceNames,ranking,rankings,snapshot,feed,hot,hotArticle,hotTerms,loadFeed,hotDetail,useFeed,hotChinese,translateHot} = useDiscover({get act(){return act},get go(){return go},get articleDraft(){return articleDraft},get saveArticle(){return saveArticle},get ai(){return ai}})
+const {source,sourceNames,snapshot,feed,hot,hotArticle,hotParagraphs,hotTerms,loadFeed,hotDetail,useFeed,hotChinese,translateHot} = useDiscover({get act(){return act},get go(){return go},get articleDraft(){return articleDraft},get saveArticle(){return saveArticle},get ai(){return ai}})
 async function ai(kind:string,text:string,context='',direction='英译中'){
   return (await api<{text:string}>('help',{kind,text,context,direction})).text
 }
@@ -150,7 +150,7 @@ watch(route,async(path, previous)=>{
   if(path==='words/add')openWord()
   stopSpeech()
   if(path==='hot'&&!hot.value){
-    try{hot.value=JSON.parse(sessionStorage.getItem('linggua-hot-item')||'null')||undefined}catch{hot.value=undefined}
+    try{hot.value=JSON.parse(sessionStorage.getItem('linggua-hot-full-item')||'null')||undefined}catch{hot.value=undefined}
   }
   if(previous==='sounds/practice' && path!=='sounds/practice') resetRecording()
   failure.value=''; if(page.value==='video')resetVideo(); cloudConfirmed.value=false
@@ -183,8 +183,8 @@ onBeforeUnmount(()=>{clearTimeout(messageTimer);clearInterval(pollTimer);clearIn
 const videoView = reactive({cues,assign,busy,caption,changeSpeed,cloudConfirmed,collection,engine,explainCue,explanations,failure,folders,id,isFavorite,loop,openWord,player,poster,savePosition,seek,selectedCue,setCompleted,showChinese,showCue,speed,stamp,stepCue,time,timeUpdate,toggleFavorite,tokens,transcribe,transcript,translateSegment,video,videoReady})
 const articleView = reactive({paragraphs,article,assign,busy,engine,folders,generateSpeech,id,isFavorite,makeQuiz,openWord,paragraph,quizCount,quizLevel,quizType,readAudio,readCaught,setCompleted,showChinese,source,speechGenerating,speechPlayer,toggleFavorite,tokens,touchReading,translateSegment,url})
 const reviewView = reactive({answer,busy,currentWord,due,nextWord,outcome,queue,reviewAccuracy,reviewContinue,reviewCorrect,reviewDuration,reviewHint,reviewIndex,reviewInput,reviewResults,stamp,submitReview,wordHint})
-const discoverView = reactive({busy,feed,hotDetail,loadFeed,ranking,rankings,recentDays,snapshot,source,sourceNames,url})
-const hotView = reactive({busy,engine,generateSpeech,hot,hotArticle,hotChinese,hotTerms,makeQuiz,openWord,readAudio,source,speechGenerating,speechPlayer,tokens,translateHot,url,useFeed})
+const discoverView = reactive({busy,feed,hotDetail,loadFeed,recentDays,snapshot,source,sourceNames,url})
+const hotView = reactive({busy,engine,generateSpeech,hot,hotArticle,hotParagraphs,hotChinese,hotTerms,makeQuiz,openWord,readAudio,source,speechGenerating,speechPlayer,tokens,translateHot,url,useFeed})
 const translationView = reactive({busy,compareTranslation,comparison,copyTranslation,direction,engine,generateSpeech,hiddenOriginal,history,historyOpen,id,openTranslation,openWord,source,text,tokens,translate,translation,translationHistory,translationParts,written})
 const grammarView = reactive({answer,answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,filter,generateSpeech,go,grammarAnswer,grammarArticle,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,lessons,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,text,visibleLessons})
 const soundsView = reactive({audio,busy,dialect,phonemeGroups,practicePairs,practiceSentence,record,recordedPlayer,recording,section,sound,speak,vowels})

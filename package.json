@@ -6,7 +6,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "test": "node --test tests/*.test.mjs",
     "test:render": "node tests/architecture-render.cjs",
-    "test:browser": "node tests/architecture-browser.cjs && node tests/audio-player.cjs"
+    "test:browser": "node tests/architecture-browser.cjs && node tests/audio-player.cjs && node tests/discover-browser.cjs"
   },
   "dependencies": {
     "vue": "^3.5.0"
