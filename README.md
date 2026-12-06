@@ -7,7 +7,7 @@
 在 PowerShell 切换到项目目录并运行：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\启动灵瓜.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Start-Linggua.ps1
 ```
 
 在 Edge 打开 [灵瓜](http://localhost:8765)。第一次启动会安装依赖并构建网页。按 Ctrl+C 停止服务。默认打开数据看板。视频库、文章库和单词本的内置练习无需 API Key。内置短片由原创图卡和 Windows 合成语音组成。

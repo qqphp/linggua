@@ -1,5 +1,6 @@
 :root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#1b1d21;background:#f7f7f5;font-synthesis:none;--ink:#1b1d21;--dark:#18191c;--green:#e9542b;--lime:#fceee7;--paper:#fff;--line:#e6e6e1;--muted:#626b78}
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 body{margin:0;min-width:0;font-size:.875rem;line-height:1.6}
 button,input,select,textarea{font:inherit}
 a{color:#a53b24;text-underline-offset:4px}
@@ -40,7 +41,7 @@ nav a[aria-current=page]{color:#fff;background:#24272e;font-weight:600;box-shado
 .local-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3c795e}
 .topbar{min-height:56px;position:sticky;top:0;z-index:10;padding:0 16px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-weight:650}
 .top-status{font-size:.85rem;font-weight:500;color:#57595b;display:flex;align-items:center;gap:7px}
-main{padding:16px 16px 32px;max-width:1600px;margin:auto}
+main{width:100%;padding:16px 16px 32px;margin:0}
 .section-head,.page-head,.cue-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .section-head{margin:26px 0 13px}
 .section-head a,.back{font-weight:600;font-size:.92rem}
@@ -352,13 +353,8 @@ progress::-moz-progress-bar{background:var(--bar-color,#e9542b)}
 .grammar-group{gap:4px}.grammar-group h3{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin:8px 0}.grammar-group button{text-align:left;justify-content:flex-start;border-color:transparent}
 @media(max-width:700px){.topbar{padding-inline:12px}.page-grammar .library-layout>aside{grid-template-columns:1fr}.grammar-group{grid-column:1 / -1}}
 
-/* Content widths follow the task: compact forms, readable lessons, spacious libraries. */
-.page-settings{max-width:1120px}
-.page-article,.page-hot{max-width:1260px}
+/* Keep reading and form widths inside the shared workspace. */
 .page-article>.draft-grid{grid-template-columns:minmax(0,1fr) 280px}
-.page-translation,.page-sounds{max-width:1360px}
-.page-review{max-width:960px}
-.page-grammar{max-width:1360px}
 .page-head>div,.section-head>h2,.list-row>div,.grammar-example>div{min-width:0}
 .page-head p,.panel p,.list-row strong,.job-item{overflow-wrap:anywhere}
 .page-head .actions>label{display:flex;align-items:center;gap:8px}
@@ -446,3 +442,48 @@ input:not([type=checkbox],[type=radio]):focus,select:focus,textarea:focus{border
 @media(max-width:950px){.library-browser{grid-template-columns:1fr!important}.library-browser>aside.collection-sidebar{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px;overflow:auto}.collection-all,.collection-search,.collection-order,.collection-sidebar>p{grid-column:1 / -1}}
 @media(max-width:700px){.library-page-head{grid-template-columns:1fr;gap:12px}.library-page-head>div{min-height:3.3em;display:flex;align-items:center}.library-browser>aside.collection-sidebar{grid-template-columns:1fr;max-height:350px}.library-heading{gap:8px}.library-heading>div{gap:8px}.library-heading h2{font-size:1.1rem}.message.toast{top:16px}}
 .library-browser>aside .collection-all[aria-pressed=true]{background:transparent;color:var(--ink)}
+
+/* Keep grammar explanations and practice within easy reach. */
+.page-grammar>.page-head{margin-bottom:12px}
+.page-grammar .library-layout{gap:14px;grid-template-columns:216px minmax(0,1fr)}
+.page-grammar .library-layout>aside{padding:14px;gap:10px}
+.page-grammar .grammar-group{gap:2px}
+.page-grammar .grammar-group h3{margin:6px 0 3px}
+.page-grammar .grammar-group button{padding:7px 8px;min-height:34px;font-size:.8125rem}
+.grammar-detail{grid-template-columns:minmax(0,1fr) 300px;gap:14px;min-width:0}
+.grammar-detail .panel{padding:18px;margin:0;gap:12px;min-width:0}
+.grammar-overview{grid-column:1 / -1}
+.grammar-overview .lesson-title{font-size:1.6rem}
+.grammar-overview>small{font-size:.75rem}
+.grammar-overview .inset{border-left:3px solid #e9542b;line-height:1.8}
+.grammar-mastery{display:grid;justify-items:end;gap:4px}
+.grammar-mastery small{font-size:.75rem}
+.grammar-learning,.grammar-practice{min-width:0;gap:14px}
+.grammar-detail .grammar-example{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:start;gap:12px;padding:12px 0}
+.grammar-detail .grammar-example strong[lang=en]{font:1.125rem/1.65 Georgia,serif;overflow-wrap:anywhere}
+.grammar-detail .grammar-example p{margin:5px 0 0;font-size:.8125rem}
+.grammar-example>.secondary{font-size:.75rem;padding:6px 10px;min-height:32px}
+.grammar-detail .example-number{padding:6px;text-align:center}
+.grammar-practice .practice-banner{display:grid;gap:16px}
+.grammar-practice .practice-banner .actions{display:grid;grid-template-columns:1fr 1fr}
+.grammar-practice .section-head{display:grid;gap:2px}
+.grammar-practice .section-head h2{margin:0}
+.grammar-practice .three-fields{grid-template-columns:1fr;gap:10px}
+.grammar-practice .three-fields>label{grid-template-columns:40px minmax(0,1fr);align-items:center}
+.grammar-practice .panel>div>button{width:100%}
+.grammar-practice .panel>a{font-size:.8125rem}
+@media(max-width:1200px){
+  .grammar-detail{grid-template-columns:minmax(0,1fr)}
+  .grammar-practice{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@media(max-width:800px){
+  .page-grammar .library-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .grammar-detail .panel{padding:16px}
+  .grammar-practice{grid-template-columns:minmax(0,1fr)}
+  .grammar-mastery{justify-items:start}
+  .grammar-overview .section-head{align-items:start;gap:10px}
+  .grammar-detail .grammar-example{grid-template-columns:28px minmax(0,1fr);gap:10px}
+  .grammar-example>.secondary{grid-column:2;justify-self:start;min-height:36px}
+}
