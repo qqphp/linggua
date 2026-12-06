@@ -1,0 +1,131 @@
+import json
+import os
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("LINGGUA_DATA_DIR", Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Linggua"))
+MEDIA = DATA / "media"
+NOW = lambda: datetime.now().astimezone().isoformat(timespec="seconds")
+
+@contextmanager
+def db():
+    connection = sqlite3.connect(DATA / "linggua.sqlite3", timeout=10)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys=ON")
+    try:
+        with connection:
+            yield connection
+    finally:
+        connection.close()
+
+def initialize():
+    MEDIA.mkdir(parents=True, exist_ok=True)
+    with db() as c:
+        c.executescript("""
+        PRAGMA journal_mode=WAL;
+        CREATE TABLE IF NOT EXISTS video(id TEXT PRIMARY KEY,title TEXT NOT NULL,duration REAL NOT NULL,
+          collection TEXT NOT NULL DEFAULT '',subtitle TEXT NOT NULL DEFAULT '[]',position REAL NOT NULL DEFAULT 0,
+          updated TEXT NOT NULL DEFAULT '', demo INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS article(id INTEGER PRIMARY KEY,title TEXT NOT NULL,category TEXT NOT NULL,
+          source TEXT NOT NULL,url TEXT NOT NULL,published TEXT NOT NULL,body TEXT NOT NULL,
+          position INTEGER NOT NULL DEFAULT 0, updated TEXT NOT NULL DEFAULT '',demo INTEGER NOT NULL DEFAULT 0);
+        CREATE UNIQUE INDEX IF NOT EXISTS article_url ON article(url) WHERE url <> '';
+        CREATE TABLE IF NOT EXISTS word(id INTEGER PRIMARY KEY,deck TEXT NOT NULL,term TEXT NOT NULL,
+          normalized TEXT NOT NULL,meaning TEXT NOT NULL,step INTEGER NOT NULL DEFAULT 0,due TEXT NOT NULL,
+          UNIQUE(deck,normalized));
+        CREATE TABLE IF NOT EXISTS example(word_id INTEGER REFERENCES word ON DELETE CASCADE, sentence TEXT,
+          source TEXT, PRIMARY KEY(word_id,sentence,source));
+        CREATE TABLE IF NOT EXISTS folder(kind TEXT,name TEXT, PRIMARY KEY(kind,name));
+        CREATE TABLE IF NOT EXISTS event(id INTEGER PRIMARY KEY, date TEXT NOT NULL, kind TEXT NOT NULL,
+          label TEXT NOT NULL, seconds INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS job(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,video_id TEXT NOT NULL,
+          payload TEXT NOT NULL,state TEXT NOT NULL, progress INTEGER, detail TEXT NOT NULL DEFAULT '',
+          cloud_id TEXT, updated TEXT NOT NULL);
+        CREATE UNIQUE INDEX IF NOT EXISTS active_job ON job(kind,video_id) WHERE state IN ('queued','running','merging');
+        CREATE TABLE IF NOT EXISTS setting(key TEXT PRIMARY KEY,value BLOB NOT NULL);
+        CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY,body TEXT NOT NULL,saved TEXT NOT NULL);
+        """)
+        for column, definition in [("description", "TEXT NOT NULL DEFAULT ''"), ("sort", "INTEGER NOT NULL DEFAULT 0")]:
+            if column not in {row["name"] for row in c.execute("PRAGMA table_info(folder)")}:
+                c.execute(f"ALTER TABLE folder ADD COLUMN {column} {definition}")
+        if "cover" not in {row["name"] for row in c.execute("PRAGMA table_info(article)")}:
+            c.execute("ALTER TABLE article ADD COLUMN cover TEXT NOT NULL DEFAULT ''")
+        if "phonetic" not in {row["name"] for row in c.execute("PRAGMA table_info(word)")}:
+            c.execute("ALTER TABLE word ADD COLUMN phonetic TEXT NOT NULL DEFAULT ''")
+        if "created" not in {row["name"] for row in c.execute("PRAGMA table_info(event)")}:
+            c.execute("ALTER TABLE event ADD COLUMN created TEXT NOT NULL DEFAULT ''")
+        for table in ("video","article"):
+            if "completed" not in {row["name"] for row in c.execute(f"PRAGMA table_info({table})")}:
+                c.execute(f"ALTER TABLE {table} ADD COLUMN completed INTEGER NOT NULL DEFAULT 0")
+        c.execute("CREATE TABLE IF NOT EXISTS favorite(kind TEXT, item TEXT, PRIMARY KEY(kind,item))")
+        c.execute("CREATE TABLE IF NOT EXISTS grammar_progress(lesson TEXT PRIMARY KEY, completed INTEGER NOT NULL DEFAULT 0)")
+        c.execute("""CREATE TABLE IF NOT EXISTS translation_log(id INTEGER PRIMARY KEY, source TEXT,
+                  direction TEXT, result TEXT, created TEXT)""")
+        if not c.execute("SELECT 1 FROM setting WHERE key='seeded'").fetchone():
+            c.execute("INSERT INTO setting VALUES('seeded','1')")
+            cues = [[0,3800,"Good morning! My name is Lily.","早上好！我叫莉莉。","内置练习"],
+                    [4000,8100,"I would like a cup of coffee.","我想要一杯咖啡。","内置练习"],
+                    [8300,11900,"Can I have some milk, please?","请问可以加一点牛奶吗？","内置练习"],
+                    [12100,15500,"Thank you. Have a nice day!","谢谢。祝你今天过得愉快！","内置练习"]]
+            c.execute("INSERT INTO video(id,title,duration,collection,subtitle,demo) VALUES(?,?,?,?,?,1)",
+                      ("demo","在咖啡店点一杯咖啡",16,"入门练习",json.dumps(cues,ensure_ascii=False)))
+            c.execute("INSERT INTO article(title,category,source,url,published,body,demo) VALUES(?,?,?,?,?,?,1)",
+                      ("A Small Morning Walk","入门练习","灵瓜原创","","",json.dumps([
+                          ["I get up at seven. I open the window and see the sun.","我七点起床。我打开窗户，看见太阳。"],
+                          ["I take a short walk. The air is cool, and the street is quiet.","我出去散一小会儿步。空气凉爽，街道很安静。"],
+                          ["I buy some bread on my way home. It is a good start to my day.","回家路上我买了些面包。这是一天的好开始。"]
+                      ],ensure_ascii=False)))
+            for kind, name in [("video","入门练习"),("article","入门练习"),("article","真实资讯"),("word","我的单词")]:
+                c.execute("INSERT INTO folder(kind,name) VALUES(?,?)",(kind,name))
+            for term,meaning,example in [("coffee","咖啡","I would like a cup of coffee."),
+                                         ("window","窗户","I open the window and see the sun."),
+                                         ("quiet","安静的","The street is quiet.")]:
+                row = c.execute("INSERT INTO word(deck,term,normalized,meaning,due) VALUES(?,?,?,?,?)",
+                                ("我的单词",term,term,meaning,NOW()[:10]))
+                c.execute("INSERT INTO example VALUES(?,?,?)",(row.lastrowid,example,"内置练习"))
+
+        c.executemany("INSERT OR IGNORE INTO folder(kind,name,sort) VALUES(?,?,?)",
+                      [("article","未分类",9999),("video","未归入合集",9999)])
+
+def rows(c, sql, args=()):
+    return [dict(row) for row in c.execute(sql,args)]
+
+def cached(key):
+    with db() as c:
+        row = c.execute("SELECT * FROM cache WHERE key=?",(key,)).fetchone()
+    return {"data":json.loads(row["body"]),"saved":row["saved"]} if row else None
+
+def cache(key, data):
+    saved = NOW()
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO cache VALUES(?,?,?)",(key,json.dumps(data,ensure_ascii=False),saved))
+    return {"data":data,"saved":saved}
+
+def settings():
+    with db() as c:
+        row = c.execute("SELECT value FROM setting WHERE key='preferences'").fetchone()
+    return json.loads(row[0]) if row else {}
+
+def secret(name):
+    import win32crypt
+    with db() as c:
+        row = c.execute("SELECT value FROM setting WHERE key=?",(name,)).fetchone()
+    return win32crypt.CryptUnprotectData(row[0],None,None,None,1)[1].decode() if row else ""
+
+def save_settings(data, keys):
+    encrypted = {}
+    for name,value in keys.items():
+        if value:
+            import win32crypt
+            encrypted[name] = win32crypt.CryptProtectData(value.encode(),"Linggua",None,None,None,1)
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO setting VALUES('preferences',?)",(json.dumps(data),))
+        for name,value in keys.items():
+            if value == "":
+                c.execute("DELETE FROM setting WHERE key=?",(name,))
+            elif value:
+                c.execute("INSERT OR REPLACE INTO setting VALUES(?,?)",(name,encrypted[name]))
+
