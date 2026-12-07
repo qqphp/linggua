@@ -1,5 +1,6 @@
 from typing import Literal
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
+from .tts_voices import TTS_VOICE_NAMES
 from typing_extensions import Annotated
 
 Short = Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=160)]
@@ -85,7 +86,14 @@ class Preferences(BaseModel):
     rate: float = Field(default=.8,ge=.5,le=1.25)
     text_key: str | None = Field(default=None,max_length=512)
     asr_key: str | None = Field(default=None,max_length=512)
-    tts_voice: Literal["Cherry","Serena"] = "Cherry"
+    tts_voice: str = Field(default="Cherry",max_length=80)
+
+    @field_validator("tts_voice")
+    @classmethod
+    def supported_voice(cls, value):
+        if value not in TTS_VOICE_NAMES:
+            raise ValueError("请选择 qwen3-tts-flash 支持的音色。")
+        return value
 
 
 class Help(BaseModel):
@@ -97,6 +105,21 @@ class Help(BaseModel):
 
 class Speech(BaseModel):
     text: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=5000)]
+
+
+class DiscoverArticle(BaseModel):
+    title: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=2000)]
+    author: str = Field(default="",max_length=2000)
+    summary: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=80000)]
+    url: str = Field(min_length=1,max_length=2000)
+    source: str = Field(max_length=120)
+    date: str = Field(default="",max_length=120)
+
+
+class DiscoverTranslation(BaseModel):
+    title: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=4000)]
+    author: str = Field(max_length=4000)
+    text: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=240000)]
 
 
 class ModelTest(BaseModel):

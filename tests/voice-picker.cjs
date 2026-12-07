@@ -1,0 +1,72 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+(async()=>{
+const server=await require('./browser-fixture.cjs').fixture();
+const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE || undefined});
+try{
+  const page=await browser.newPage({viewport:{width:1440,height:1100}}),errors=[],requested=[];
+  let speechRequests=0;
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{if(request.url().endsWith('/api/speech'))speechRequests++});
+  const catalog=await (await page.request.get(server.url+'/api/settings/tts-voices')).json();
+  const elder=catalog.voices.find(voice=>voice.voice==='Eldric Sage');
+  const wav=Buffer.alloc(44+16000*10);
+  wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
+  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
+  wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);
+  wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
+  await page.route('https://help-static-aliyun-doc.aliyuncs.com/**',route=>{
+    requested.push(route.request().url());
+    return route.fulfill({contentType:'audio/wav',body:wav});
+  });
+  await page.goto(server.url+'/#settings/voice');
+  await page.getByRole('button',{name:'选择音色 芊悦 Cherry',exact:true}).waitFor();
+  assert.equal(await page.locator('.voice-option').count(),48);
+  const save=page.getByRole('button',{name:'保存设置',exact:true});
+  assert(await save.isDisabled(),'official preview needs no unsaved settings');
+  await page.getByRole('searchbox',{name:'搜索音色'}).fill('Eldric Sage');
+  assert.equal(await page.locator('.voice-option').count(),1);
+  await page.getByRole('button',{name:'试听 沧明子 Eldric Sage',exact:true}).click();
+  await page.getByRole('button',{name:'暂停配音',exact:true}).waitFor();
+  assert.equal(await page.locator('.voice-detail audio').getAttribute('src'),elder.preview_url);
+  assert(requested.includes(elder.preview_url));
+  assert(await save.isDisabled(),'audition must not select the voice');
+  assert.equal((await (await page.request.get(server.url+'/api/settings')).json()).tts_voice,'Cherry');
+  assert.equal(await page.locator('.voice-detail-description').textContent(),elder.description);
+  assert.deepEqual(await page.locator('.voice-languages span').allTextContents(),elder.languages);
+  await page.getByRole('button',{name:'选用 沧明子',exact:true}).click();
+  assert(await save.isEnabled());
+  await page.getByRole('searchbox',{name:'搜索音色'}).press('Enter');
+  assert(await save.isEnabled(),'search Enter must not submit settings');
+  await save.click();
+  await page.getByText('当前配置已保存',{exact:true}).waitFor();
+  assert.equal((await (await page.request.get(server.url+'/api/settings')).json()).tts_voice,'Eldric Sage');
+  await page.reload();
+  await page.getByRole('button',{name:'选择音色 沧明子 Eldric Sage',exact:true,pressed:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'选择音色 沧明子 Eldric Sage',exact:true}).getAttribute('aria-pressed'),'true');
+  await page.getByRole('searchbox',{name:'搜索音色'}).fill('粤语');
+  assert.equal(await page.locator('.voice-option').count(),2);
+  await page.getByRole('searchbox',{name:'搜索音色'}).fill('no-such-voice');
+  await page.getByText('未找到匹配音色，请调整搜索词或声音类型。',{exact:true}).waitFor();
+  await page.getByRole('searchbox',{name:'搜索音色'}).fill('Serena');
+  await page.getByRole('button',{name:'选择音色 苏瑶 Serena',exact:true}).click();
+  await page.getByRole('button',{name:'取消更改',exact:true}).click();
+  assert(await save.isDisabled());
+  await page.getByRole('searchbox',{name:'搜索音色'}).fill('');
+  await page.getByRole('combobox',{name:'声音类型',exact:true}).selectOption('女声');
+  assert.equal(await page.locator('.voice-option').count(),catalog.voices.filter(voice=>voice.gender==='女声').length);
+  for(const width of [1440,1024,768,390,320]){
+    await page.setViewportSize({width,height:1100});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow at '+width);
+  }
+  await page.getByRole('combobox',{name:'声音类型',exact:true}).selectOption('');
+  await page.getByRole('button',{name:'试听 芊悦 Cherry',exact:true}).click();
+  await page.getByRole('button',{name:'暂停配音',exact:true}).waitFor();
+  await page.evaluate(()=>window.qaVoiceAudio=document.querySelector('.voice-detail audio'));
+  await page.getByRole('link',{name:'模型配置',exact:true}).click();
+  await page.waitForFunction(()=>window.qaVoiceAudio.paused);
+  assert.equal(speechRequests,0,'official previews never call speech synthesis');
+  assert.deepEqual(errors,[]);
+  console.log('PASS: 48 voices, metadata, search/filter, direct official audio without key, preview vs selection, save/reload/cancel, responsive layout, playback cleanup');
+}finally{await browser.close();await server.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

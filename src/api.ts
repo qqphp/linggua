@@ -24,3 +24,12 @@ export interface Caption { startMs:number; endMs:number; english:string; chinese
 export interface Paragraph { english:string; chinese:string }
 export const captionFromWire = ([startMs,endMs,english,chinese,source]:Cue):Caption => ({startMs,endMs,english,chinese,source})
 export const paragraphFromWire = ([english,chinese]:[string,string]):Paragraph => ({english,chinese})
+
+export interface HotTranslation {title:string;author:string;text:string}
+export interface HotArticle {id:string;item:Feed['data'][number];source:string;translation:HotTranslation|null;audio_url:string}
+export function formatFeedDate(value:string){
+  if(!value)return '日期未知'
+  const date=new Date(value)
+  if(Number.isNaN(date.getTime()))return '日期未知'
+  return new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Shanghai'}).format(date).replaceAll('/','-')
+}

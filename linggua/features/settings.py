@@ -4,8 +4,13 @@ from fastapi import APIRouter
 from ..contracts import ModelTest, Preferences
 from .common import error, settings_public, validate_text_url
 from ..db import save_settings, secret, settings
+from ..tts_voices import TTS_VOICES
 
 router = APIRouter()
+
+@router.get("/api/settings/tts-voices")
+def tts_voices():
+    return TTS_VOICES
 
 @router.get("/api/settings")
 def get_settings():

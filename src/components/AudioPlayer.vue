@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 
-const props=withDefaults(defineProps<{src?:string;loading?:boolean;rate?:number;title?:string}>(),{src:'',loading:false,rate:1,title:'英文配音'})
+const props=withDefaults(defineProps<{src?:string;loading?:boolean;rate?:number;title?:string;loadErrorMessage?:string}>(),{src:'',loading:false,rate:1,title:'英文配音',loadErrorMessage:'音频加载失败，请重新生成后重试。'})
 const audio=ref<HTMLAudioElement>()
 const playing=ref(false)
 const current=ref(0)
@@ -37,7 +37,7 @@ defineExpose({play,pause})
     <audio ref="audio" :src="src || undefined" :muted="muted" preload="metadata"
       @loadedmetadata="metadata" @durationchange="metadata" @timeupdate="current=audio?.currentTime || 0"
       @play="playing=true" @pause="playing=false" @ended="playing=false"
-      @error="error='音频加载失败，请重新生成后重试。'"></audio>
+      @error="error=loadErrorMessage"></audio>
     <div class="audio-player-heading"><span class="audio-player-icon" aria-hidden="true">♫</span><div><strong>{{title}}</strong><small>{{loading?'正在生成配音，请稍候…':playing?'正在播放 · 跟随声音读懂原文':'听见每一句，读懂每一段'}}</small></div><span class="audio-player-label">AUDIO</span></div>
     <div v-if="loading" class="audio-generation" role="status"><progress aria-label="配音生成进行中"></progress><small>正在合成并准备音频，完成后即可播放。</small></div>
     <div v-if="src" class="audio-player-controls">

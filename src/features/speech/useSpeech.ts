@@ -11,9 +11,8 @@ function stopSpeech(){speechRequest?.abort();voicePlayback?.pause();if(readAudio
 const readAudio=ref('')
 const speechGenerating=ref(false)
 const speechPlayer=ref<InstanceType<typeof AudioPlayer>>()
-const hasSpeechPlayer=computed(()=>['article','hot','settings'].includes(deps.page.value))
+const hasSpeechPlayer=computed(()=>deps.page.value==='article')
 let speechRequest:AbortController|undefined
-const voiceSample=ref('A little progress every day adds up to fluency.')
 let voicePlayback:HTMLAudioElement|undefined
 async function generateSpeech(text:string, play=true){
   if(deps.busy.value)return
@@ -38,5 +37,5 @@ async function generateSpeech(text:string, play=true){
   })
 }
 
-return {stopSpeech,readAudio,speechGenerating,speechPlayer,hasSpeechPlayer,voiceSample,generateSpeech}
+return {stopSpeech,readAudio,speechGenerating,speechPlayer,hasSpeechPlayer,generateSpeech}
 }

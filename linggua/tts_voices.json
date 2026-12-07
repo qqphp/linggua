@@ -1,0 +1,919 @@
+{
+  "model": "qwen3-tts-flash",
+  "source_url": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-tts-voice-list#非实时语音合成",
+  "checked_on": "2026-12-07",
+  "voices": [
+    {
+      "name": "芊悦",
+      "voice": "Cherry",
+      "description": "阳光积极、亲切自然小姐姐（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250211/tixcef/cherry.wav"
+    },
+    {
+      "name": "苏瑶",
+      "voice": "Serena",
+      "description": "温柔小姐姐（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250211/bxokea/serena.wav"
+    },
+    {
+      "name": "晨煦",
+      "voice": "Ethan",
+      "description": "标准普通话，带部分北方口音。阳光、温暖、活力、朝气（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250211/emaqdp/ethan.wav"
+    },
+    {
+      "name": "千雪",
+      "voice": "Chelsie",
+      "description": "二次元虚拟女友（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250211/vnpxgw/chelsie.wav"
+    },
+    {
+      "name": "茉兔",
+      "voice": "Momo",
+      "description": "撒娇搞怪，逗你开心（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/rvzrcx/Momo.wav"
+    },
+    {
+      "name": "十三",
+      "voice": "Vivian",
+      "description": "拽拽的、可爱的小暴躁（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/eetwkj/Vivian.wav"
+    },
+    {
+      "name": "月白",
+      "voice": "Moon",
+      "description": "率性帅气的月白（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/bcaqju/Moon.wav"
+    },
+    {
+      "name": "四月",
+      "voice": "Maia",
+      "description": "知性与温柔的碰撞（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/fewawx/Maia.wav"
+    },
+    {
+      "name": "凯",
+      "voice": "Kai",
+      "description": "耳朵的一场SPA（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/maiqbf/Kai.wav"
+    },
+    {
+      "name": "不吃鱼",
+      "voice": "Nofish",
+      "description": "不会翘舌音的设计师（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/xurcmx/Nofish.wav"
+    },
+    {
+      "name": "萌宝",
+      "voice": "Bella",
+      "description": "喝酒不打醉拳的小萝莉（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/optibu/Bella.wav"
+    },
+    {
+      "name": "詹妮弗",
+      "voice": "Jennifer",
+      "description": "品牌级、电影质感般美语女声（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/fejjiv/Jennifer.wav"
+    },
+    {
+      "name": "甜茶",
+      "voice": "Ryan",
+      "description": "节奏拉满，戏感炸裂，真实与张力共舞（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/wsytum/Ryan.wav"
+    },
+    {
+      "name": "卡捷琳娜",
+      "voice": "Katerina",
+      "description": "御姐音色，韵律回味十足（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/fschpb/Katerina.wav"
+    },
+    {
+      "name": "艾登",
+      "voice": "Aiden",
+      "description": "精通厨艺的美语大男孩（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/hgxtqi/Aiden.wav"
+    },
+    {
+      "name": "沧明子",
+      "voice": "Eldric Sage",
+      "description": "沉稳睿智的老者，沧桑如松却心明如镜（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/hbvhwj/Eldric+Sage.wav"
+    },
+    {
+      "name": "乖小妹",
+      "voice": "Mia",
+      "description": "温顺如春水，乖巧如初雪（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/gpvlix/Mia.wav"
+    },
+    {
+      "name": "沙小弥",
+      "voice": "Mochi",
+      "description": "聪明伶俐的小大人，童真未泯却早慧如禅（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/zapcpe/Mochi.wav"
+    },
+    {
+      "name": "燕铮莺",
+      "voice": "Bellona",
+      "description": "声音洪亮，吐字清晰，人物鲜活，听得人热血沸腾；金戈铁马入梦来，字正腔圆间尽显千面人声的江湖（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/wztwli/Bellona.wav"
+    },
+    {
+      "name": "田叔",
+      "voice": "Vincent",
+      "description": "一口独特的沙哑烟嗓，一开口便道尽了千军万马与江湖豪情（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/skfrkq/Vincent.wav"
+    },
+    {
+      "name": "萌小姬",
+      "voice": "Bunny",
+      "description": "“萌属性”爆棚的小萝莉（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/aswewm/Bunny.wav"
+    },
+    {
+      "name": "阿闻",
+      "voice": "Neil",
+      "description": "平直的基线语调，字正腔圆的咬字发音，这就是最专业的新闻主持人（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/ucmfkt/Neil.wav"
+    },
+    {
+      "name": "墨讲师",
+      "voice": "Elias",
+      "description": "既保持学科严谨性，又通过叙事技巧将复杂知识转化为可消化的认知模块（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/rhbvqx/Elias.wav"
+    },
+    {
+      "name": "徐大爷",
+      "voice": "Arthur",
+      "description": "被岁月和旱烟浸泡过的质朴嗓音，不疾不徐地摇开了满村的奇闻异事（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/ynqwyu/Arthur.wav"
+    },
+    {
+      "name": "邻家妹妹",
+      "voice": "Nini",
+      "description": "糯米糍一样又软又黏的嗓音，那一声声拉长了的“哥哥”，甜得能把人的骨头都叫酥了（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/lppeba/Nini.wav"
+    },
+    {
+      "name": "小婉",
+      "voice": "Seren",
+      "description": "温和舒缓的声线，助你更快地进入睡眠，晚安，好梦（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/xlksoe/Seren.wav"
+    },
+    {
+      "name": "顽屁小孩",
+      "voice": "Pip",
+      "description": "调皮捣蛋却充满童真的他来了，这是你记忆中的小新吗（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/gqxoub/Pip.wav"
+    },
+    {
+      "name": "少女阿月",
+      "voice": "Stella",
+      "description": "平时是甜到发腻的迷糊少女音，但在喊出“代表月亮消灭你”时，瞬间充满不容置疑的爱与正义（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/azikxr/Stella.wav"
+    },
+    {
+      "name": "博德加",
+      "voice": "Bodega",
+      "description": "热情的西班牙大叔（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/jxnuap/Bodega.wav"
+    },
+    {
+      "name": "索尼莎",
+      "voice": "Sonrisa",
+      "description": "热情开朗的拉美大姐（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/uywoxb/Sonrisa.wav"
+    },
+    {
+      "name": "阿列克",
+      "voice": "Alek",
+      "description": "一开口，是战斗民族的冷，也是毛呢大衣下的暖（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/wtklus/Alek.wav"
+    },
+    {
+      "name": "多尔切",
+      "voice": "Dolce",
+      "description": "慵懒的意大利大叔（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/pirhim/Dolce.wav"
+    },
+    {
+      "name": "素熙",
+      "voice": "Sohee",
+      "description": "温柔开朗，情绪丰富的韩国欧尼（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/wwphft/Sohee.wav"
+    },
+    {
+      "name": "小野杏",
+      "voice": "Ono Anna",
+      "description": "鬼灵精怪的青梅竹马（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/mvfbxy/Ono+Anna.wav"
+    },
+    {
+      "name": "莱恩",
+      "voice": "Lenn",
+      "description": "理性是底色，叛逆藏在细节里——穿西装也听后朋克的德国青年（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/arnzdt/Lenn.wav"
+    },
+    {
+      "name": "埃米尔安",
+      "voice": "Emilien",
+      "description": "浪漫的法国大哥哥（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/qltlde/Emilien.wav"
+    },
+    {
+      "name": "安德雷",
+      "voice": "Andre",
+      "description": "声音磁性，自然舒服、沉稳男生（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/hhfogy/Andre.wav"
+    },
+    {
+      "name": "拉迪奥·戈尔",
+      "voice": "Radio Gol",
+      "description": "足球诗人Rádio Gol！今天我要用名字为你们解说足球（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（普通话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/vnezxq/Radio+Gol.wav"
+    },
+    {
+      "name": "上海-阿珍",
+      "voice": "Jada",
+      "description": "风风火火的沪上阿姐（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（上海话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/qjfmmi/Jada.wav"
+    },
+    {
+      "name": "北京-晓东",
+      "voice": "Dylan",
+      "description": "北京胡同里长大的少年（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（北京话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/ultaxm/Dylan.wav"
+    },
+    {
+      "name": "南京-老李",
+      "voice": "Li",
+      "description": "耐心的瑜伽老师（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（南京话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250916/frgdes/Li.wav"
+    },
+    {
+      "name": "陕西-秦川",
+      "voice": "Marcus",
+      "description": "面宽话短，心实声沉——老陕的味道（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（陕西话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/dwnnrg/Marcus.wav"
+    },
+    {
+      "name": "闽南-阿杰",
+      "voice": "Roy",
+      "description": "诙谐直爽、市井活泼的台湾哥仔形象（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（闽南语）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/stsfsz/Roy.wav"
+    },
+    {
+      "name": "天津-李彼得",
+      "voice": "Peter",
+      "description": "天津相声，专业捧哏（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（天津话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/twvnsp/Peter.wav"
+    },
+    {
+      "name": "四川-晴儿",
+      "voice": "Sunny",
+      "description": "甜到你心里的川妹子（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（四川话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/jtrktt/Sunny.wav"
+    },
+    {
+      "name": "四川-程川",
+      "voice": "Eric",
+      "description": "一个跳脱市井的四川成都男子（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（四川话）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/qhbznw/Eric.wav"
+    },
+    {
+      "name": "粤语-阿强",
+      "voice": "Rocky",
+      "description": "幽默风趣的阿强，在线陪聊（男性）",
+      "gender": "男声",
+      "languages": [
+        "中文（粤语）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/kfxxgp/Rocky.wav"
+    },
+    {
+      "name": "粤语-阿清",
+      "voice": "Kiki",
+      "description": "甜美的港妹闺蜜（女性）",
+      "gender": "女声",
+      "languages": [
+        "中文（粤语）",
+        "英语",
+        "法语",
+        "德语",
+        "俄语",
+        "意大利语",
+        "西班牙语",
+        "葡萄牙语",
+        "日语",
+        "韩语"
+      ],
+      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/qwinef/KiKi.wav"
+    }
+  ]
+}
