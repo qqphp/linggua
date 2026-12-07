@@ -25,7 +25,6 @@ readAudio: UnwrapRef<Ref<string, string>>;
 readCaught: UnwrapRef<(index: number) => void>;
 setCompleted: UnwrapRef<(target: "video" | "article", item: string | number, completed: boolean) => Promise<void>>;
 showChinese: UnwrapRef<Ref<boolean, boolean>>;
-source: UnwrapRef<Ref<string, string>>;
 speechGenerating: UnwrapRef<Ref<boolean, boolean>>;
 speechPlayer: UnwrapRef<Ref<any, any>>;
 toggleFavorite: UnwrapRef<(kind: "video" | "article", item: string | number) => Promise<void>>;
@@ -33,7 +32,7 @@ tokens: UnwrapRef<(text: string) => string[]>;
 touchReading: UnwrapRef<() => void>;
 translateSegment: UnwrapRef<(kind: "video" | "article", index: number, english: string) => Promise<void>>;
 url: UnwrapRef<Ref<string, string>>}}>()
-const {paragraphs,article,assign,busy,engine,folders,generateSpeech,id,isFavorite,makeQuiz,openWord,paragraph,quizCount,quizLevel,quizType,readAudio,readCaught,setCompleted,showChinese,source,speechGenerating,speechPlayer,toggleFavorite,tokens,touchReading,translateSegment,url}=toRefs(props.state)
+const {paragraphs,article,assign,busy,engine,folders,generateSpeech,id,isFavorite,makeQuiz,openWord,paragraph,quizCount,quizLevel,quizType,readAudio,readCaught,setCompleted,showChinese,speechGenerating,speechPlayer,toggleFavorite,tokens,touchReading,translateSegment,url}=toRefs(props.state)
 </script>
 <template><template v-if="article">
 

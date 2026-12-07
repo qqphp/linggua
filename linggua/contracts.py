@@ -107,21 +107,6 @@ class Speech(BaseModel):
     text: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=5000)]
 
 
-class DiscoverArticle(BaseModel):
-    title: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=2000)]
-    author: str = Field(default="",max_length=2000)
-    summary: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=80000)]
-    url: str = Field(min_length=1,max_length=2000)
-    source: str = Field(max_length=120)
-    date: str = Field(default="",max_length=120)
-
-
-class DiscoverTranslation(BaseModel):
-    title: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=4000)]
-    author: str = Field(max_length=4000)
-    text: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=240000)]
-
-
 class ModelTest(BaseModel):
     text_url: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=500)]
     model: Short

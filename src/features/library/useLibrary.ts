@@ -14,14 +14,6 @@ const resume = computed(() => [
   ...deps.lib.value.videos.map(x=>({ ...x,path:'video/'+x.id,kind:'继续精听' })),
   ...deps.lib.value.articles.map(x=>({ ...x,path:'article/'+x.id,kind:'继续精读' }))
 ].filter(x=>x.updated && !x.completed).sort((a,b)=>b.updated.localeCompare(a.updated))[0])
-const recentDays = computed(() => {
-  const now = new Date((deps.lib.value.today || '2026-01-01')+'T12:00:00')
-  return Array.from({length:7},(_,i)=>{
-    const local = new Date(now); local.setDate(local.getDate()-6+i)
-    const key = local.toLocaleDateString('sv-SE')
-    return {date:key,day:key.slice(5),seconds:deps.stats.value.days.find(x=>x.date===key)?.seconds || 0}
-  })
-})
 function stamp(seconds: number) { return Math.floor(seconds/60)+':'+('0'+Math.floor(seconds%60)).slice(-2) }
 const kind = computed<Kind>(() => deps.page.value==='videos'?'video':deps.page.value==='articles'?'article':'word')
 const folders = (target:Kind) => deps.lib.value.folders.filter(folder=>folder.kind===target).map(folder=>folder.name)
@@ -94,5 +86,5 @@ async function assign(target:'video'|'article', item:string|number, event:Event)
 }
 
 function resetBrowser(){libraryStatus.value='all';librarySort.value='default';libraryPage.value=1;groupSearch.value='';groupOrder.value='default';filter.value='';search.value='';favoritesOnly.value=false;editGroup();folderDelete.value=''}
-return {resetBrowser,due,todaySeconds,resume,recentDays,stamp,kind,folders,filter,search,libraryStatus,librarySort,libraryPage,pageSize,visibleVideos,visibleArticles,visibleWords,libraryCount,libraryPages,manager,folderDescription,folderSort,folderDelete,folderMove,favoritesOnly,isFavorite,toggleFavorite,failedPosters,setCompleted,folderLabel,groups,groupSearch,groupOrder,groupCards,countGroup,editGroup,removeGroup,folderName,folderPrevious,saveFolder,assign}
+return {resetBrowser,due,todaySeconds,resume,stamp,kind,folders,filter,search,libraryStatus,librarySort,libraryPage,pageSize,visibleVideos,visibleArticles,visibleWords,libraryCount,libraryPages,manager,folderDescription,folderSort,folderDelete,folderMove,favoritesOnly,isFavorite,toggleFavorite,failedPosters,setCompleted,folderLabel,groups,groupSearch,groupOrder,groupCards,countGroup,editGroup,removeGroup,folderName,folderPrevious,saveFolder,assign}
 }

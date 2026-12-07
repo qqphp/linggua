@@ -15,7 +15,6 @@ historyOpen: UnwrapRef<Ref<boolean, boolean>>;
 id: string;
 openTranslation: UnwrapRef<(item: (typeof history.value)[number]) => void>;
 openWord: UnwrapRef<(term?: string, sentence?: string, title?: string) => void>;
-source: UnwrapRef<Ref<string, string>>;
 text: UnwrapRef<Ref<string, string>>;
 tokens: UnwrapRef<(text: string) => string[]>;
 translate: UnwrapRef<() => Promise<void>>;
@@ -23,7 +22,7 @@ translation: UnwrapRef<Ref<string, string>>;
 translationHistory: UnwrapRef<() => Promise<void>>;
 translationParts: UnwrapRef<ComputedRef<string[]>>;
 written: UnwrapRef<Ref<string, string>>}}>()
-const {busy,compareTranslation,comparison,copyTranslation,direction,engine,generateSpeech,hiddenOriginal,history,historyOpen,id,openTranslation,openWord,source,text,tokens,translate,translation,translationHistory,translationParts,written}=toRefs(props.state)
+const {busy,compareTranslation,comparison,copyTranslation,direction,engine,generateSpeech,hiddenOriginal,history,historyOpen,id,openTranslation,openWord,text,tokens,translate,translation,translationHistory,translationParts,written}=toRefs(props.state)
 </script>
 <template>
 

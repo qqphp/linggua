@@ -1,8 +1,6 @@
-from ..integrations import feeds
 from fastapi import APIRouter, HTTPException
 from ..contracts import Activity
 from .common import current_day
-from typing import Literal
 from ..db import NOW, db, rows
 from datetime import date, timedelta
 
@@ -35,10 +33,6 @@ def stats(day: date | None=None):
                 "total":dict(c.execute("SELECT COALESCE(SUM(seconds),0) AS seconds, COUNT(DISTINCT date) AS days FROM event").fetchone()),
                 "types":rows(c,"SELECT kind,SUM(seconds) AS seconds,COUNT(*) AS entries FROM event WHERE date=? GROUP BY kind",(end,)),
                 "reviews":c.execute("SELECT COUNT(*) FROM event WHERE date=? AND kind='word' AND seconds=0",(end,)).fetchone()[0]}
-
-@router.get("/api/discover/{source}")
-def discover(source: Literal["nasa","conversation","freecodecamp"],refresh: bool=False, day: date | None=None):
-    return feeds.discover(source,refresh,day)
 
 @router.get("/api/translations")
 def translations():

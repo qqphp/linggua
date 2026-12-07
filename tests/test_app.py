@@ -325,7 +325,7 @@ class LearnTest(unittest.TestCase):
             self.assertEqual(word["due"],result["due"])
             self.assertEqual(len(word["examples"]),2)
 
-    def test_article_progress_and_cached_feed(self):
+    def test_article_progress(self):
         with TestClient(app) as client:
             article = {"title":"A test article","url":"https://example.org/some-article","text":"Hello world.\nIt is a test."}
             item = client.post("/api/article",json=article).json()["id"]
@@ -336,13 +336,6 @@ class LearnTest(unittest.TestCase):
             saved = client.get(f"/api/article/{item}").json()
             self.assertEqual(saved["position"],1)
             self.assertEqual(saved["body"][1][1],"这是测试。")
-            with patch("linggua.integrations.feeds.feed",return_value=[article]):
-                fresh = client.get("/api/discover/nasa?refresh=true").json()
-            with patch("linggua.integrations.feeds.feed",side_effect=ValueError):
-                fallback = client.get("/api/discover/nasa?refresh=true").json()
-            self.assertEqual(fresh["saved"],fallback["saved"])
-            self.assertEqual(fresh["data"],fallback["data"])
-            self.assertTrue(fallback["warning"])
 
     def test_validation_and_range(self):
         with TestClient(app) as client:

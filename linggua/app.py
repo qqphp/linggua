@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import tasks
 from .db import ROOT, initialize, storage_context, default_data_dir
-from .features import library, videos, jobs, articles, words, learning, settings, ai, discover_articles
+from .features import library, videos, jobs, articles, words, learning, settings, ai, reading
 
 
 def create_app(data_dir=None, *, start_worker=True):
@@ -42,7 +42,7 @@ def create_app(data_dir=None, *, start_worker=True):
         with storage_context(directory):
             return await call_next(request)
 
-    for feature in (library, videos, jobs, articles, words, learning, settings, ai, discover_articles):
+    for feature in (library, videos, jobs, articles, words, learning, settings, ai, reading):
         app.include_router(feature.router)
     if (ROOT/"dist"/"assets").is_dir():
         app.mount("/assets", StaticFiles(directory=ROOT/"dist"/"assets"), name="assets")

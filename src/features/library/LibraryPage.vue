@@ -72,7 +72,6 @@ saveArticle: UnwrapRef<() => Promise<void>>;
 saveFolder: UnwrapRef<() => Promise<void>>;
 search: UnwrapRef<Ref<string, string>>;
 section: UnwrapRef<ComputedRef<string>>;
-source: UnwrapRef<Ref<string, string>>;
 stamp: UnwrapRef<(seconds: number) => string>;
 startReview: UnwrapRef<() => void>;
 states: UnwrapRef<Record<string, string>>;
@@ -81,7 +80,7 @@ url: UnwrapRef<Ref<string, string>>;
 visibleArticles: UnwrapRef<ComputedRef<Article[]>>;
 visibleVideos: UnwrapRef<ComputedRef<Video[]>>;
 visibleWords: UnwrapRef<ComputedRef<Word[]>>}}>()
-const {articleDraft,autoChinese,busy,captionFormat,chooseCover,clearJobs,codecNames,codecs,collection,countGroup,download,downloadCodec,downloadHeight,downloadTrack,due,editGroup,engine,enterCoverLink,failedPosters,favoritesOnly,filter,folderDelete,folderDescription,folderLabel,folderMove,folderName,folderPrevious,folderSort,folders,form,generateSpeech,go,groupCards,groupOrder,groupSearch,groups,heights,id,inspect,inspecting,jobs,kind,lib,libraryCount,libraryPage,libraryPages,librarySort,libraryStatus,manager,navIconPaths,page,pageItems,pageSize,pageTitle,pasteLink,permission,playlist,playlistSelection,poster,preview,removeGroup,retry,retryCaptions,saveArticle,saveFolder,search,section,source,stamp,startReview,states,text,url,visibleArticles,visibleVideos,visibleWords}=toRefs(props.state)
+const {articleDraft,autoChinese,busy,captionFormat,chooseCover,clearJobs,codecNames,codecs,collection,countGroup,download,downloadCodec,downloadHeight,downloadTrack,due,editGroup,engine,enterCoverLink,failedPosters,favoritesOnly,filter,folderDelete,folderDescription,folderLabel,folderMove,folderName,folderPrevious,folderSort,folders,form,generateSpeech,go,groupCards,groupOrder,groupSearch,groups,heights,id,inspect,inspecting,jobs,kind,lib,libraryCount,libraryPage,libraryPages,librarySort,libraryStatus,manager,navIconPaths,page,pageItems,pageSize,pageTitle,pasteLink,permission,playlist,playlistSelection,poster,preview,removeGroup,retry,retryCaptions,saveArticle,saveFolder,search,section,stamp,startReview,states,text,url,visibleArticles,visibleVideos,visibleWords}=toRefs(props.state)
 </script>
 <template>
 
