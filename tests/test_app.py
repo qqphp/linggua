@@ -29,15 +29,12 @@ class LearnTest(unittest.TestCase):
         self.addCleanup(context.__exit__,None,None,None)
         initialize()
 
-    def test_caption_download_keeps_valid_file_when_command_fails(self):
+    def test_caption_download_reuses_existing_vtt_without_requests(self):
         import subprocess
         from linggua import media
-        def interrupted(args, timeout):
-            target=Path(args[args.index('-o')+1]).parent/'captions.en-orig.vtt'
-            target.write_text('WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHello there.\n',encoding='utf-8')
-            raise subprocess.CalledProcessError(1,args,stderr='HTTP Error 429: Too Many Requests')
-        with tempfile.TemporaryDirectory() as folder, patch.object(media,'run',side_effect=interrupted):
-            cues,reason=media.fetch_captions('KYzvJOgu23U',{'language':'en-orig','source':'YouTube 自动字幕'},Path(folder))
+        with tempfile.TemporaryDirectory() as folder, patch.object(media,'run',side_effect=AssertionError('No metadata request')):
+            (Path(folder)/'captions.en-orig.vtt').write_text('WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHello there.\n',encoding='utf-8')
+            cues,reason=media.fetch_captions('local_cap01',{'language':'en-orig','source':'YouTube 自动字幕'},Path(folder))
             self.assertEqual(cues[0][2],'Hello there.')
             self.assertEqual(reason,'')
 
@@ -56,7 +53,7 @@ class LearnTest(unittest.TestCase):
                 c.execute("INSERT INTO video(id,title,duration,subtitle) VALUES('retry_sub01','Retry fixture',2,'[]')")
                 job=c.execute("INSERT INTO job(kind,video_id,payload,state,updated) VALUES('download','retry_sub01','{}','succeeded','')").lastrowid
             with patch('linggua.media.preview',return_value={}), patch('linggua.media.fetch_captions',return_value=([],'YouTube 请求限流（HTTP 429）')):
-                self.assertEqual(client.post('/api/video/retry_sub01/captions/retry',json={}).status_code,502)
+                self.assertEqual(client.post('/api/video/retry_sub01/captions/retry',json={}).status_code,429)
                 self.assertEqual(client.get('/api/video/retry_sub01').json()['subtitle'],[])
             with patch('linggua.media.preview',return_value={}), patch('linggua.media.fetch_captions',return_value=(cues,'')) as fetch:
                 for _ in range(2):
@@ -401,6 +398,8 @@ class LearnTest(unittest.TestCase):
             self.assertNotIn('Authorization',request.headers)
             return httpx.Response(200,json={'transcripts':[{'sentences':[{'begin_time':150,'end_time':1300,'text':'Hello there.'}]}]})
 
+        with db() as c:
+            log_start=c.execute('SELECT COALESCE(MAX(id),0) FROM request_log').fetchone()[0]
         transport=httpx.MockTransport(handler)
         http_client=httpx.Client
         with patch('linggua.media.httpx.Client',new=lambda **kwargs:http_client(transport=transport,**kwargs)), \
@@ -413,6 +412,9 @@ class LearnTest(unittest.TestCase):
                 job=dict(c.execute('SELECT * FROM job WHERE id=?',(job_id,)).fetchone())
                 subtitles=json.loads(c.execute('SELECT subtitle FROM video WHERE id=?',(video_id,)).fetchone()[0])
             self.assertEqual(subtitles[0][:3],[150,1300,'Hello there.'])
+            with db() as c:
+                logged=[dict(row) for row in c.execute('SELECT category,url,parameters FROM request_log WHERE id>?',(log_start,))]
+            self.assertEqual(logged,[],'ASR upload, submission, polling and result download are not in the requested log scope')
             self.assertEqual(job['cloud_id'],'test-cloud-task')
             self.assertEqual(job['state'],'succeeded')
             requests.clear()
@@ -444,14 +446,16 @@ class LearnTest(unittest.TestCase):
             def wait(self):
                 return 0
 
-        def caption_interrupted(args, timeout):
-            folder=Path(args[args.index('-o')+1]).parent
-            (folder/'captions.en.vtt').write_text('WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nRecovered caption.\n',encoding='utf-8')
-            raise subprocess.CalledProcessError(1,args,stderr='HTTP Error 429')
-
+        from linggua.db import cache
+        cache('youtube:captions:'+video_id, {'language':'en','source':'作者字幕','tracks':{
+            'subtitles:en':{'url':'https://www.youtube.com/api/timedtext?v='+video_id+'&lang=en','headers':{}}
+        }})
+        caption_response=httpx.Response(200,text='WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nRecovered caption.\n',
+                                        request=httpx.Request('GET','https://www.youtube.com/api/timedtext'))
         with patch('linggua.media.preview',return_value={'title':'Download fixture','language':'en','source':'作者字幕'}), \
              patch('linggua.media.subprocess.Popen',side_effect=FakeProcess) as adapter, \
-             patch('linggua.media.run',side_effect=caption_interrupted), \
+             patch('linggua.media.httpx.get',return_value=caption_response), \
+             patch('linggua.media.run',side_effect=AssertionError('No second subtitle extraction')), \
              patch('linggua.media.probe',return_value=(16,{'video':'h264','audio':'aac'})):
             download(job)
             self.assertIn('after_move:LGFILE:%(filepath)s',adapter.call_args.args[0])

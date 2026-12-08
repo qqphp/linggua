@@ -2,13 +2,14 @@ import json
 import subprocess
 import tempfile
 from ..contracts import VideoDetail, Completion, Download
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from .common import error
 from fastapi.responses import FileResponse, Response
 from typing import Literal
 from ..db import media_dir, NOW, ROOT, db
 from pathlib import Path
 from .. import media
+from ..request_log import record
 
 router = APIRouter()
 
@@ -53,7 +54,10 @@ def complete(kind: Literal["video","article"],item: str,data: Completion):
 def preview(data: Download):
     try:
         playlist=media.playlist_id(data.url)
-        return media.preview_playlist(playlist) if playlist else media.preview(media.youtube_id(data.url))
+        video_id=None if playlist else media.youtube_id(data.url)
+        url="https://www.youtube.com/playlist?list="+playlist if playlist else media.url_for(video_id)
+        record("YouTube解析","GET",url,{"extractor":"yt-dlp","skip_download":True,"playlist":bool(playlist)})
+        return media.preview_playlist(playlist) if playlist else media.preview(video_id)
     except ValueError as exc:
         error(str(exc))
     except (OSError,subprocess.SubprocessError):
@@ -65,10 +69,15 @@ def retry_captions(video_id: str):
     if item['subtitle']:
         return {'count':len(item['subtitle'])}
     try:
-        meta=media.preview(media.youtube_id(media.url_for(video_id)))
+        media.youtube_id(media.url_for(video_id))
         with tempfile.TemporaryDirectory(dir=media_dir()) as folder:
-            cues,reason=media.fetch_captions(video_id,meta,Path(folder))
+            cues,reason=media.fetch_captions(video_id,{},Path(folder))
         if not cues:
+            with db() as c:
+                c.execute("UPDATE job SET detail=?,error_code='caption_fetch_failed',updated=? WHERE video_id=? AND kind='download' AND state='succeeded'",
+                          ('视频已入库，英文字幕获取失败：'+reason,NOW(),video_id))
+            if 'HTTP 429' in reason:
+                raise HTTPException(429,reason)
             error(reason,502)
         with db() as c:
             c.execute("UPDATE video SET subtitle=? WHERE id=? AND subtitle='[]'",(json.dumps(cues,ensure_ascii=False),video_id))

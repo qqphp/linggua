@@ -9,17 +9,19 @@ import time
 import uuid
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+from datetime import datetime
 
 import httpx
 
-from .db import media_dir, NOW, db, secret, settings
+from .db import media_dir, NOW, db, secret, settings, cache, cached
 from .task_state import TaskError
 from .captions import PARSER_VERSION, parse_vtt, format_captions
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
-YTDLP = [sys.executable,"-m","yt_dlp","--ignore-config","--no-playlist","--js-runtimes","node","--socket-timeout","20","--encoding","utf-8"]
+YTDLP = [sys.executable,"-m","yt_dlp","--ignore-config","--no-playlist","--js-runtimes","node","--socket-timeout","20","--encoding","utf-8","--extractor-args","youtube:skip=translated_subs"]
 from .tasks import update
 POSTER_LOCK = threading.Lock()
+CAPTION_LOCK = threading.Lock()
 
 def make_poster(video_id,source,duration):
     target=media_dir()/(video_id+".poster.jpg")
@@ -111,6 +113,13 @@ def preview(video_id):
         codec=next((name for name,prefixes in (("avc",("avc1","h264")),("vp9",("vp9","vp09")),("av1",("av01","av1"))) if vc.startswith(prefixes)),None)
         if isinstance(height,int) and height>=144 and codec:
             profiles.add((height,codec))
+    caption_tracks = {}
+    for field,label in (("subtitles","作者字幕"),("automatic_captions","YouTube 自动字幕")):
+        for language,formats in (result.get(field) or {}).items():
+            entry = next((item for item in formats if item.get("ext")=="vtt" and item.get("url")), None)
+            if entry and "tlang" not in parse_qs(urlsplit(entry["url"]).query):
+                caption_tracks[field+":"+language] = {"url":entry["url"], "headers":entry.get("http_headers") or result.get("http_headers") or {}}
+    cache("youtube:captions:"+video_id, {"tracks":caption_tracks, "language":lang, "source":source})
     return {"id":video_id,"title":result["title"],"duration":result["duration"],"language":lang,"source":source,
             "channel":result.get("channel") or result.get("uploader"),"uploaded":result.get("upload_date"),
             "views":result.get("view_count"),"thumbnail":result.get("thumbnail"),"description":result.get("description"),
@@ -125,36 +134,73 @@ def probe(path):
         raise ValueError("文件缺少可播放的画面或音轨。")
     return duration,streams
 
-def fetch_captions(video_id,meta,folder):
-    if not meta.get('language'):
-        return [],'该视频没有可用的原始英文字幕'
-    flag='--write-subs' if meta['source']=='作者字幕' else '--write-auto-subs'
-    reason='未取得有效字幕文件'
-    try:
-        run(YTDLP+['--skip-download',flag,'--sub-langs','^'+re.escape(meta['language'])+'$',
-                   '--sub-format','vtt','--retries','3','--retry-sleep','2',
-                   '-o',str(folder/'captions.%(ext)s'),url_for(video_id)],90)
-    except (subprocess.SubprocessError,OSError) as exc:
-        detail=str(getattr(exc,'stderr','') or exc)
-        if '429' in detail:
-            reason='YouTube 请求限流（HTTP 429），请稍后重试'
-        elif 'SSL' in detail or 'EOF' in detail:
-            reason='YouTube 字幕连接中断，请检查网络后重试'
-        elif isinstance(exc,subprocess.TimeoutExpired):
-            reason='字幕请求超时，请稍后重试'
-        else:
-            reason='字幕请求失败，请检查网络或视频访问权限'
-    for caption in folder.glob('captions.*.vtt'):
+def local_captions(video_id, folder, meta):
+    saved = media_dir()/(video_id+'.source.vtt')
+    source = meta.get('source') or '已保存字幕'
+    metadata = media_dir()/(video_id+'.captions.json')
+    if metadata.is_file():
         try:
-            cues=parse_vtt(caption.read_text(encoding='utf-8-sig'),meta['source'])
+            source = json.loads(metadata.read_text(encoding='utf-8')).get('source') or source
+        except (OSError,ValueError):
+            pass
+    for caption in [saved, *folder.glob('captions.*.vtt')]:
+        if not caption.is_file():
+            continue
+        try:
+            cues = parse_vtt(caption.read_text(encoding='utf-8-sig'), source)
             if cues:
-                media_dir().mkdir(parents=True,exist_ok=True)
-                (media_dir()/(video_id+'.source.vtt')).write_bytes(caption.read_bytes())
-                (media_dir()/(video_id+'.captions.json')).write_text(json.dumps({'parser_version':PARSER_VERSION,'source':meta['source'],'language':meta['language']}),encoding='utf-8')
-                return cues,''
+                if caption != saved:
+                    saved.write_bytes(caption.read_bytes())
+                    metadata.write_text(json.dumps({'parser_version':PARSER_VERSION,'source':source,'language':meta.get('language','')}),encoding='utf-8')
+                return cues
         except (OSError,ValueError):
             continue
-    return [],reason
+    return []
+
+
+def fetch_captions(video_id,meta,folder):
+    with CAPTION_LOCK:
+        cues = local_captions(video_id,folder,meta)
+        if cues:
+            return cues,''
+        try:
+            catalogue = cached("youtube:captions:"+video_id)
+            selection = cached("youtube:caption-selection:"+video_id)
+            if not meta.get('language') and selection:
+                meta = selection['data']
+            if not catalogue or time.time()-datetime.fromisoformat(catalogue['saved']).timestamp()>600:
+                fresh = preview(video_id)
+                catalogue = cached("youtube:captions:"+video_id)
+                if not meta.get('language'):
+                    meta = fresh
+            elif not meta.get('language'):
+                meta = catalogue['data']
+            if not meta.get('language'):
+                return [],'该视频没有可用的原始英文字幕，可在视频详情使用百炼转写'
+            cache("youtube:caption-selection:"+video_id, {'language':meta['language'],'source':meta['source']})
+            field = 'subtitles' if meta['source']=='作者字幕' else 'automatic_captions'
+            track = catalogue['data']['tracks'].get(field+':'+meta['language'])
+            if not track:
+                return [],'所选原始字幕轨道当前不可用，请重新解析；不会改用自动翻译字幕'
+            parsed = urlsplit(track['url'])
+            if parsed.scheme!='https' or parsed.hostname not in {'www.youtube.com','youtube.com','m.youtube.com'} or parsed.path!='/api/timedtext' or parsed.username:
+                return [],'YouTube 返回的字幕地址无效'
+            response = httpx.get(track['url'],headers=track['headers'],timeout=25)
+            response.raise_for_status()
+            (folder/'captions.download.vtt').write_text(response.text,encoding='utf-8')
+            cues = local_captions(video_id,folder,meta)
+            return (cues,'') if cues else ([], '字幕接口未返回有效英文字幕，请稍后重试或使用百炼转写')
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code==429:
+                return [],'YouTube 字幕接口返回 HTTP 429，可手动重试；视频无需重新下载'
+            return [],f'YouTube 字幕请求失败（HTTP {exc.response.status_code}），请稍后重试或使用百炼转写'
+        except subprocess.SubprocessError as exc:
+            if re.search(r'HTTP(?: Error)?[: ]+429\b',str(getattr(exc,'stderr','') or exc),re.I):
+                return [],'YouTube 字幕接口返回 HTTP 429，可手动重试；视频无需重新下载'
+            return [],'字幕信息获取失败，请稍后重试；视频已保留'
+        except (httpx.HTTPError,OSError,ValueError):
+            return [],'字幕连接中断或解析失败，请稍后重试；视频已保留'
+
 
 def download(job):
     job_id,video_id = job["id"],job["video_id"]

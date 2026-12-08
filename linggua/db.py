@@ -65,7 +65,12 @@ def initialize():
         CREATE UNIQUE INDEX IF NOT EXISTS active_job ON job(kind,video_id) WHERE state IN ('queued','running','merging');
         CREATE TABLE IF NOT EXISTS setting(key TEXT PRIMARY KEY,value BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY,body TEXT NOT NULL,saved TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS request_log(id INTEGER PRIMARY KEY,category TEXT NOT NULL,
+          created TEXT NOT NULL,method TEXT NOT NULL,url TEXT NOT NULL,parameters TEXT NOT NULL);
         """)
+        from .request_log import CATEGORIES
+        c.execute("DELETE FROM request_log WHERE category NOT IN (?,?,?)", CATEGORIES)
+        c.execute("DELETE FROM request_log WHERE category='YouTube解析' AND json_extract(parameters,'$.extractor') IS NOT 'yt-dlp'")
         from .migrations import migrate
         migrate(c)
         seed(c)

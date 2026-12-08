@@ -3,6 +3,7 @@ import textwrap
 import wave
 import httpx
 from urllib.parse import urlsplit
+from ..request_log import request
 
 def synthesize(text, config, token):
     region=config.get("region","cn-beijing")
@@ -13,7 +14,7 @@ def synthesize(text, config, token):
     audio_format=None
     with httpx.Client(timeout=45) as client, wave.open(result,"wb") as audio:
         for chunk in textwrap.wrap(text,width=600,break_on_hyphens=False):
-            response=client.post(endpoint,headers={"Authorization":"Bearer "+token},json={
+            response=request("语音配音", "POST", endpoint, client=client,headers={"Authorization":"Bearer "+token},json={
                 "model":"qwen3-tts-flash",
                 "input":{"text":chunk,"voice":config.get("tts_voice","Cherry"),"language_type":"English"},
             }).raise_for_status().json()
