@@ -1,13 +1,16 @@
+import io
+import json
 import sqlite3
 import tempfile
 import unittest
+import wave
 from unittest.mock import patch
 
 import httpx
 from fastapi.testclient import TestClient
 
 from linggua.app import create_app
-from linggua.db import cached, storage_context
+from linggua.db import cache, cached, media_dir, storage_context
 from linggua.features import reading
 
 
@@ -21,6 +24,12 @@ class ReadingTests(unittest.TestCase):
         self.items = [{"slug": slug, "title": "Space " + slug, "topic": "Science", "excerpt": "A space story"}
                       for slug in ("first", "second")]
         self.calls = []
+        self.translation = {"title": "中文标题", "summary": "中文摘要", "paragraphs": ["完整的中文正文。"]}
+        prefs = patch.multiple(reading, settings=lambda: {"text_url": "https://model.example/v1", "model": "test"},
+                               secret=lambda name: "test-token",
+                               settings_public=lambda: {"tts_ready": True, "tts_voice": "Cherry", "workspace": "test"})
+        prefs.start()
+        self.addCleanup(prefs.stop)
 
     def tearDown(self):
         self.sleep.stop()
@@ -129,3 +138,117 @@ class ReadingTests(unittest.TestCase):
                     "/api/reading/search?q=" + "中" * 41,
                     "/api/reading/article/INVALID", "/api/reading/article/first/level/0"]:
             self.assertEqual(self.client.get(url).status_code, 422, url)
+
+    def prepare_study(self):
+        with patch.object(reading.httpx, "get", side_effect=self.upstream):
+            self.import_all()
+        return "/api/reading/article/first/level/1"
+
+    def audio_fixture(self):
+        buffer = io.BytesIO()
+        with wave.open(buffer, "wb") as audio:
+            audio.setnchannels(1)
+            audio.setsampwidth(2)
+            audio.setframerate(8000)
+            audio.writeframes(b"\0\0" * 800)
+        return buffer.getvalue()
+
+    def test_study_assets_survive_restart_and_are_separate_for_every_article_and_level(self):
+        path = self.prepare_study()
+        audio = self.audio_fixture()
+        with patch.object(reading.text_model, "explain", return_value=json.dumps(self.translation)) as translate, \
+                patch.object(reading.speech, "synthesize", return_value=audio) as synthesize:
+            self.assertEqual(self.client.post(path + "/translation", json={}).json(), self.translation)
+            url = self.client.post(path + "/speech", json={}).json()["audio_url"]
+            material = json.loads(translate.call_args.args[1])
+            self.assertEqual(material["paragraphs"], ["Full English paragraph."])
+            self.assertNotIn("Source:", synthesize.call_args.args[0])
+            self.assertNotIn("https://", synthesize.call_args.args[0])
+            self.assertIn("Level 1", synthesize.call_args.args[0])
+            self.assertEqual(synthesize.call_args.args[1]["tts_voice"], "Cherry")
+            self.client.post(path + "/translation", json={})
+            self.client.post(path + "/speech", json={})
+            self.assertEqual(translate.call_count, 1)
+            self.assertEqual(synthesize.call_count, 1)
+        with TestClient(create_app(self.directory.name, start_worker=False)) as reopened, \
+                patch.object(reading.text_model, "explain", side_effect=AssertionError("No model call")), \
+                patch.object(reading.speech, "synthesize", side_effect=AssertionError("No speech call")), \
+                patch.object(reading, "secret", side_effect=AssertionError("Saved assets need no credentials")):
+            versions = reopened.get("/api/reading/article/first").json()["data"]["levels"]
+            self.assertEqual(versions[0]["translation"], self.translation)
+            self.assertEqual(versions[0]["audio_url"], url)
+            self.assertIsNone(versions[1]["translation"])
+            self.assertEqual(versions[1]["audio_url"], "")
+            self.assertIsNone(reopened.get("/api/reading/article/second").json()["data"]["levels"][0]["translation"])
+            self.assertEqual(reopened.get(url).content, audio)
+            self.assertEqual(reopened.get(url).headers["content-type"], "audio/wav")
+            self.assertEqual(reopened.post(path + "/translation", json={}).json(), self.translation)
+            self.assertEqual(reopened.post(path + "/speech", json={}).json()["audio_url"], url)
+            self.assertEqual(reopened.get(path.replace("/1", "/2") + "/audio").status_code, 404)
+
+    def test_incomplete_translation_and_bad_audio_are_not_saved_and_can_retry(self):
+        path = self.prepare_study()
+        for result in ["not json", json.dumps({**self.translation, "paragraphs": []}),
+                       json.dumps({**self.translation, "paragraphs": ["一段", "多余的一段"]}),
+                       json.dumps({**self.translation, "paragraphs": [" "]})]:
+            with patch.object(reading.text_model, "explain", return_value=result):
+                self.assertEqual(self.client.post(path + "/translation", json={}).status_code, 502)
+                self.assertIsNone(self.client.get(path).json()["data"]["translation"])
+        for audio in [b"invalid audio", self.audio_fixture()[:-30]]:
+            with patch.object(reading.speech, "synthesize", return_value=audio):
+                self.assertEqual(self.client.post(path + "/speech", json={}).status_code, 502)
+                self.assertEqual(self.client.get(path + "/audio").status_code, 404)
+        with patch.object(reading.text_model, "explain", return_value=json.dumps(self.translation)), \
+                patch.object(reading.speech, "synthesize", return_value=self.audio_fixture()):
+            self.assertEqual(self.client.post(path + "/translation", json={}).status_code, 200)
+            self.assertEqual(self.client.post(path + "/speech", json={}).status_code, 200)
+
+    def test_audio_save_failure_removes_temporary_file_and_translation_save_failure_is_reported(self):
+        path = self.prepare_study()
+        with patch.object(reading.speech, "synthesize", return_value=self.audio_fixture()), \
+                patch.object(reading.os, "replace", side_effect=OSError("disk full")):
+            self.assertEqual(self.client.post(path + "/speech", json={}).status_code, 500)
+            self.assertEqual(self.client.get(path + "/audio").status_code, 404)
+        with storage_context(self.directory.name):
+            self.assertEqual(list(media_dir().glob("*.wav")), [])
+        with patch.object(reading.text_model, "explain", return_value=json.dumps(self.translation)), \
+                patch.object(reading, "cache", side_effect=sqlite3.OperationalError("disk full")):
+            self.assertEqual(self.client.post(path + "/translation", json={}).status_code, 500)
+            self.assertIsNone(self.client.get(path).json()["data"]["translation"])
+
+    def test_content_change_does_not_reuse_a_translation_or_audio_for_old_text(self):
+        path = self.prepare_study()
+        with patch.object(reading.text_model, "explain", return_value=json.dumps(self.translation)), \
+                patch.object(reading.speech, "synthesize", return_value=self.audio_fixture()):
+            self.client.post(path + "/translation", json={})
+            self.client.post(path + "/speech", json={})
+        with storage_context(self.directory.name):
+            data = cached(reading.ARTICLE + "first")["data"]
+            data["levels"][0]["content"] = "Changed English paragraph."
+            cache(reading.ARTICLE + "first", data)
+        version = self.client.get(path).json()["data"]
+        self.assertIsNone(version["translation"])
+        self.assertEqual(version["audio_url"], "")
+
+    def test_missing_configuration_and_invalid_routes_do_not_generate(self):
+        path = self.prepare_study()
+        with patch.object(reading, "secret", return_value=""), \
+                patch.object(reading.text_model, "explain") as translate, \
+                patch.object(reading.speech, "synthesize") as synthesize:
+            self.assertEqual(self.client.post(path + "/translation", json={}).status_code, 400)
+            self.assertEqual(self.client.post(path + "/speech", json={}).status_code, 400)
+            for suffix in ("translation", "speech", "audio"):
+                method = self.client.get if suffix == "audio" else self.client.post
+                self.assertEqual(method(path.replace("/1", "/4") + "/" + suffix).status_code, 422)
+                self.assertEqual(method(path.replace("first", "unknown") + "/" + suffix).status_code, 404)
+            translate.assert_not_called()
+            synthesize.assert_not_called()
+
+    def test_model_truncation_is_rejected_even_if_the_json_is_valid(self):
+        path = self.prepare_study()
+        response = httpx.Response(200, json={"choices": [{"finish_reason": "length",
+                                  "message": {"content": json.dumps(self.translation)}}]},
+                                  request=httpx.Request("POST", "https://model.example/v1/chat/completions"))
+        with patch.object(reading.text_model.httpx, "post", return_value=response):
+            self.assertEqual(self.client.post(path + "/translation", json={}).status_code, 502)
+            self.assertIsNone(self.client.get(path).json()["data"]["translation"])

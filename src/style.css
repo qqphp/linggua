@@ -483,6 +483,8 @@ input:not([type=checkbox],[type=radio]):focus,select:focus,textarea:focus{border
 .reading-passage .section-head{margin-bottom:28px}
 .reading-passage .section-head span{font-size:.7rem}
 .reading-paragraph{font:1.12rem/1.95 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:24px}
+.reading-study-actions{display:grid;gap:10px;border-block:1px solid var(--line);padding:16px 0}.reading-study-actions h3{font-size:.85rem}.reading-study-actions small{font-size:.72rem;line-height:1.8}.reading-study-actions progress{width:100%;accent-color:var(--green)}
+.reading-paragraph-pair{margin-bottom:24px}.reading-paragraph-pair .reading-paragraph{margin-bottom:0}.reading-chinese{font-size:.9rem;line-height:1.9;color:var(--muted);white-space:pre-wrap;margin-top:12px}.reading-paragraph-pair .reading-chinese{border-left:2px solid #ebc6b7;padding:8px 14px;background:#fbf8f5}.reading-article-head .reading-chinese-title{font-size:1.15rem;color:var(--ink)}
 .reading-passage footer{border-top:1px solid var(--line);padding-top:20px;font-size:.75rem;color:var(--muted);text-align:center}
 .reading-tools{position:sticky;top:78px;min-width:0}
 .reading-tools .panel{padding:22px}

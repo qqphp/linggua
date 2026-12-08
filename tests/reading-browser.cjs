@@ -10,6 +10,15 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   const stories=Array.from({length:25},(_,i)=>({slug:'story-'+i,title:'English story '+i,topic:i%2?'Science':'World',excerpt:'A short story for English learners.',created_at:'2026-12-07 10:00:00'}));
   const levels=[1,2,3].map(level=>({level,title:'Reading level '+level,summary:'Summary '+level,content:'Paragraph for level '+level+'.\n\nSource: Original reporting.\nhttps://example.com/source'}));
+  const wav=Buffer.alloc(44+8000*2*5);
+  wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
+  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
+  wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);
+  wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
+  let translationCalls=0,speechCalls=0,releaseTranslation,releaseSpeech,failSpeech=true;
+  const translationReady=new Promise(resolve=>releaseTranslation=resolve);
+  const speechReady=new Promise(resolve=>releaseSpeech=resolve);
+  await page.route('**/api/settings',r=>r.fulfill({json:{text_ready:true,tts_ready:true,rate:0.8}}));
   let delayArticle,failDetail=false,syncComplete=false,syncPosts=0,detailRequests=0;
   let finishImport;const pendingImport=new Promise(resolve=>finishImport=resolve);
   await page.route('**/api/reading/**',async r=>{
@@ -23,6 +32,21 @@ try{
       }
       return r.fulfill({json:{saved:syncComplete?25:(syncPosts?1:0),total:25,complete:syncComplete}});
     }
+    if(url.pathname.endsWith('/translation')){
+      translationCalls++;await translationReady;
+      const n=Number(url.pathname.split('/').at(-2));
+      levels[n-1].translation={title:'中文标题 '+n,summary:'中文摘要 '+n,paragraphs:['第 '+n+' 级中文正文。']};
+      return r.fulfill({json:levels[n-1].translation});
+    }
+    if(url.pathname.endsWith('/speech')){
+      speechCalls++;
+      if(failSpeech){failSpeech=false;return r.fulfill({status:502,json:{detail:'配音失败，请重试。'}});}
+      await speechReady;
+      const n=Number(url.pathname.split('/').at(-2));
+      levels[n-1].audio_url='/api/reading/article/story-0/level/'+n+'/audio';
+      return r.fulfill({json:{audio_url:levels[n-1].audio_url}});
+    }
+    if(url.pathname.endsWith('/audio'))return r.fulfill({contentType:'audio/wav',body:wav});
     if(url.pathname.endsWith('/articles'))return r.fulfill({json:{data:stories}});
     assert(!url.pathname.endsWith('/search'),'search must run locally');
     assert(!url.pathname.includes('/level/'),'level switches must use the saved article');
@@ -61,8 +85,34 @@ try{
   assert(!/Source:|example.com/.test(await page.locator('.reading-passage').textContent()));
   assert.match(await page.locator('.reading-passage').textContent(),/Paragraph for level 2/);
   assert.equal(detailRequests,1);
+  await page.getByRole('button',{name:'翻译成中文',exact:true}).click();
+  await page.getByRole('progressbar',{name:'中文翻译进行中'}).waitFor();
+  assert(await page.getByRole('button',{name:'正在翻译…',exact:true}).isDisabled());
+  await page.locator('.reading-level-switch button').nth(2).click();
+  releaseTranslation();
+  await page.getByRole('button',{name:'翻译成中文',exact:true}).waitFor({state:'visible'});
+  await page.waitForFunction(()=>!document.querySelector('.reading-study-actions button')?.disabled);
+  assert.equal(await page.locator('.reading-chinese').count(),0,'level 2 result must not appear on level 3');
+  await page.locator('.reading-level-switch button').nth(1).click();
+  await page.getByText('第 2 级中文正文。',{exact:true}).waitFor();
+  assert.equal(await page.locator('.reading-chinese-title').textContent(),'中文标题 2');
+  await page.getByRole('button',{name:'隐藏中文',exact:true}).click();
+  assert.equal(await page.locator('.reading-chinese').count(),0);
+  await page.getByRole('button',{name:'显示中文',exact:true}).click();
+  await page.getByRole('button',{name:'生成英文配音',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'配音失败'}).waitFor();
+  assert(await page.locator('.reading-passage').isVisible(),'generation failure must keep the article open');
+  await page.getByRole('button',{name:'生成英文配音',exact:true}).click();
+  await page.locator('.audio-generation progress:not([value])').waitFor();
+  releaseSpeech();
+  await page.getByRole('button',{name:'播放配音',exact:true}).waitFor();
+  await page.getByRole('button',{name:'播放配音',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.audio-player audio')?.currentTime>0);
+  await page.evaluate(()=>window.readingAudio=document.querySelector('.audio-player audio'));
   await page.locator('.reading-level-switch button').nth(2).click();
   await page.getByRole('heading',{name:'Reading level 3',exact:true}).waitFor();
+  assert(await page.evaluate(()=>window.readingAudio.paused),'switching levels stops the old audio');
+  assert.equal(await page.locator('.audio-player').count(),0);
   assert.match(await page.getByRole('link',{name:'原站阅读 · 词汇与逐段翻译 ↗'}).getAttribute('href'),/level-3\/$/);
   assert.match(await page.getByRole('link',{name:'讲义答案与教师指南 ↗'}).getAttribute('href'),/level=3&answers=1$/);
   await page.getByRole('button',{name:'查看三档对照',exact:true}).click();
@@ -114,6 +164,24 @@ try{
   await page.reload();
   await page.locator('.reading-card').first().waitFor();
   assert.equal(syncPosts,3,'completed import must not start again after reload');
+  await page.locator('.reading-levels button').nth(1).click();
+  await page.locator('.reading-card').first().click();
+  await page.getByText('第 2 级中文正文。',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'播放配音',exact:true}).waitFor();
+  assert.equal(translationCalls,1,'saved translation is restored without generation');
+  assert.equal(speechCalls,2,'saved audio is restored without generation');
+  await page.screenshot({path:'.qa-architecture/reading-study-desktop.png',fullPage:true});
+  for(const width of [768,390,320]){
+    await page.setViewportSize({width,height:1000});
+    assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),'study controls overflow '+width);
+  }
+  await page.screenshot({path:'.qa-architecture/reading-study-mobile.png',fullPage:true});
+  await page.getByRole('button',{name:'播放配音',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.audio-player audio')?.currentTime>0);
+  await page.evaluate(()=>window.readingAudio=document.querySelector('.audio-player audio'));
+  await page.getByRole('link',{name:'语法',exact:true}).click();
+  await page.waitForFunction(()=>window.readingAudio.paused);
+  assert(await page.evaluate(()=>window.readingAudio.paused),'leaving reading stops playback');
   assert.deepEqual(errors,[]);
   console.log('PASS: graded-news tab, import progress/persistence, local search/filter/paging, source-free levels/compare, vocabulary, retry/race, 4 widths');
 }finally{await browser.close();await server.close()}
