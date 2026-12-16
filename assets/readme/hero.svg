@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
+  <title id="title">灵瓜</title>
+  <desc id="description">Windows 本机英语学习工具。图中的英文取自内置文章 A Small Morning Walk。</desc>
+  <rect width="1200" height="300" rx="24" fill="#18191c"/>
+  <path d="M64 70h56" stroke="#e9542b" stroke-width="8" stroke-linecap="round"/>
+  <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" fill="#f7f7f5">
+    <text x="63" y="169" font-size="86" font-weight="700">灵瓜</text>
+    <text x="68" y="225" font-size="31">Windows 本机英语学习</text>
+  </g>
+  <rect x="540" y="51" width="607" height="198" rx="17" fill="#f7f7f5"/>
+  <path d="M572 80v140" stroke="#e9542b" stroke-width="4" stroke-linecap="round"/>
+  <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="598" y="106" fill="#626b78" font-size="20" font-weight="600">内置文章 · A Small Morning Walk</text>
+    <text x="598" y="167" fill="#1b1d21" font-size="39" font-weight="600">I get up at seven.</text>
+    <text x="600" y="208" fill="#626b78" font-size="26">我七点起床。</text>
+  </g>
+</svg>
