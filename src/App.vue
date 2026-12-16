@@ -117,7 +117,7 @@ const practicePairs=computed(()=>sound.value[0]===vowels[1][0]?
   [['sit','seat'],['ship','sheep'],['chip','cheap'],['fill','feel']]:[[sound.value[2],sound.value[3]]])
 const settingsSection=computed(() => {
   const current = section.value
-  return current === 'logs' || current === 'voice' || current === 'network' ? current : 'model'
+  return current === 'general' || current === 'logs' || current === 'voice' || current === 'network' ? current : 'model'
 })
 const modelSample=ref('A little progress every day adds up to fluency.')
 const modelResult=ref('')
@@ -129,7 +129,7 @@ async function testModel(){await act(async()=>{
 
 const phonemeGroups = [{ label: '元音', items: vowels }, { label: '辅音', items: consonants }]
 const {stopSpeech,readAudio,speechGenerating,speechPlayer,generateSpeech} = useSpeech({get page(){return page},get busy(){return busy},get engine(){return engine},get speak(){return speak},get act(){return act}})
-const {recording,audio,recordedPlayer,voiceList,speak,resetRecording,record} = useSounds({get voices(){return voices},get dialect(){return dialect},get engine(){return engine},get failure(){return failure},get busy(){return busy},get act(){return act},get route(){return route},get activity(){return activity},get sound(){return sound}})
+const {recording,audio,recordedPlayer,speak,resetRecording,record} = useSounds({get voices(){return voices},get dialect(){return dialect},get engine(){return engine},get failure(){return failure},get busy(){return busy},get act(){return act},get route(){return route},get activity(){return activity},get sound(){return sound}})
 async function saveSettings(){
   await act(async()=>{
     engine.value=await api('settings',{...engine.value,text_key:textKey.value,asr_key:asrKey.value},'PUT')
@@ -186,7 +186,7 @@ const translationView = reactive({busy,compareTranslation,comparison,copyTransla
 const grammarView = reactive({answer,answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,filter,generateSpeech,go,grammarAnswer,grammarArticle,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,lessons,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,text,visibleLessons})
 const soundsView = reactive({audio,busy,dialect,phonemeGroups,practicePairs,practiceSentence,record,recordedPlayer,recording,section,sound,speak,vowels})
 const statsView = reactive({activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSeconds,dashboardWeek,dayTimeline,due,filter,folders,kind,lib,libraryProgress,resume,selectStatsDay,shiftStatsDay,stamp,startReview,stats,timelineMax,todaySeconds})
-const settingsView = reactive({asrKey,busy,engine,modelResult,modelSample,resetSettings,saveSettings,settingsDirty,settingsSection,showAsrKey,showTextKey,testModel,textKey,voiceList})
+const settingsView = reactive({asrKey,busy,engine,modelResult,modelSample,resetSettings,saveSettings,settingsDirty,settingsSection,showAsrKey,showTextKey,testModel,textKey})
 const libraryView = reactive({articleDraft,autoChinese,busy,captionFormat,chooseCover,clearJobs,codecNames,codecs,collection,countGroup,download,downloadCodec,downloadHeight,downloadTrack,due,editGroup,engine,enterCoverLink,failedPosters,favoritesOnly,filter,folderDelete,folderDescription,folderLabel,folderMove,folderName,folderPrevious,folderSort,folders,form,generateSpeech,go,groupCards,groupOrder,groupSearch,groups,heights,id,inspect,inspecting,jobs,kind,lib,libraryCount,libraryPage,libraryPages,librarySort,libraryStatus,manager,navIconPaths,page,pageItems,pageSize,pageTitle,pasteLink,permission,playlist,playlistSelection,poster,preview,removeGroup,retry,retryCaptions,saveArticle,saveFolder,search,section,stamp,startReview,states,text,url,visibleArticles,visibleVideos,visibleWords})
 </script>
 <template src="./app.html"></template>

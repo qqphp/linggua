@@ -60,5 +60,5 @@ async function record(){
   })
 }
 
-return {recording,audio,recordedPlayer,voiceList,speak,resetRecording,record}
+return {recording,audio,recordedPlayer,speak,resetRecording,record}
 }
