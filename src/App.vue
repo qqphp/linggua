@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import Glyph from './components/Glyph.vue'
+import HomePage from './features/daily/HomePage.vue'
+import LessonPage from './features/daily/LessonPage.vue'
+import {useDaily} from './features/daily/useDaily'
+import orange from './features/daily/orange.svg'
 import LibraryPage from './features/library/LibraryPage.vue'
 
 import {useQuiz} from './features/quiz/useQuiz'
@@ -36,12 +41,14 @@ import {useGrammar} from './features/grammar/useGrammar'
 import {useVideoStudy} from './features/video/useVideoStudy'
 
 const nav = [
-  ['stats','数据看板'],['videos','视频库'],['articles','文章库'],['words','单词本'],
-  ['grammar','语法'],['sounds','音标'],['reading','阅读'],['translation','翻译'],['settings','设置']
+  ['home','今日学习'],['videos','视频库'],['words','单词本'],['stats','学习记录'],
+  ['sounds','音标'],['grammar','语法'],['articles','文章库'],['reading','阅读'],['translation','翻译'],['settings','设置']
 ]
+const menuOpen=ref(false)
 const navIconPaths: Record<string,string> = {
+  home: 'M3 10 12 3l9 7v9q0 2-2 2h-4v-7H9v7H5q-2 0-2-2Z',
   stats: 'M3 3v18h18M8 16v-4m5 4V7m5 9v-6',
-  videos: 'M3 5h18v14H3zM10 9l5 3-5 3z',
+  videos: 'M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3zM10 9l5 3-5 3z',
   articles: 'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6',
   words: 'M5 19a2 2 0 0 1 2-2h12M5 19a2 2 0 0 0 2 2h12V3H7a2 2 0 0 0-2 2zM9 7h6m-6 4h4',
   grammar: 'M3 19L9 5l6 14M5 14h8m2 0h4a2 2 0 0 1 2 2v3h-4a2 2 0 0 1 0-4h4',
@@ -50,7 +57,7 @@ const navIconPaths: Record<string,string> = {
   translation: 'M2 5h11M7.5 3v2M4 8c1 3 4 6 8 8m-1-11C10 11 7 15 3 17m10 4 4-10 5 10m-7-4h5',
   settings: 'M10.5 3h3l.7 2.5 1.6.9 2.5-.7 1.5 2.6-1.8 1.9v1.8l1.8 1.9-1.5 2.6-2.5-.7-1.6.9-.7 2.5h-3l-.7-2.5-1.6-.9-2.5.7-1.5-2.6L6 12v-1.8L4.2 8.3l1.5-2.6 2.5.7 1.6-.9zM12 8.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
 }
-const route = ref(location.hash.slice(1) || 'stats')
+const route = ref(location.hash.slice(1) || 'home')
 const page = computed(() => route.value.split('/')[0])
 const section = computed(() => route.value.split('/')[1] || '')
 const id = computed(() => route.value.split('/')[1])
@@ -78,6 +85,13 @@ const jobs = ref<Job[]>([])
 const {engine,savedEngine,textKey,asrKey,showTextKey,showAsrKey,settingsDirty,resetSettings,loadSettings} = useSettings({get speed(){return speed},get modelResult(){return modelResult}})
 const notifications = ref('')
 const failure = ref('')
+const daily=reactive(useDaily(lib,failure))
+const dateLabel=computed(()=>new Date(daily.date+'T12:00:00').toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}))
+function savePhrase(en:string,zh:string){
+  openWord(en,en,daily.lesson.title)
+  wordDraft.value.meaning=zh
+  wordDraft.value.deck=folders('word')[0] || '我的单词'
+}
 let messageTimer=0
 watch([failure,notifications],()=>{
   clearTimeout(messageTimer)
@@ -142,7 +156,8 @@ async function saveSettings(){
 
 function onHash(){
   if(page.value==='video'){savePosition();stopVideo()}
-  route.value=location.hash.slice(1)||'stats'
+  menuOpen.value=false
+  route.value=location.hash.slice(1)||'home'
 }
 watch(route,async(path, previous)=>{
   if(['videos','articles','words'].includes(page.value))resetBrowser()
@@ -163,7 +178,7 @@ watch(route,async(path, previous)=>{
       if(route.value===path){article.value=item; paragraph.value=item.position;touchReading()}
     }
     if(page.value==='reading') await reading.load()
-    if(['home','stats','words','videos','articles'].includes(page.value)) await refresh()
+    if(previous && ['home','stats','words','videos','articles'].includes(page.value)) await refresh()
   } catch(error){failure.value=(error as Error).message}
 },{immediate:true})
 let pollTimer=0, activityTimer=0

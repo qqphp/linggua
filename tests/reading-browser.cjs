@@ -179,6 +179,7 @@ try{
   await page.getByRole('button',{name:'播放配音',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('.audio-player audio')?.currentTime>0);
   await page.evaluate(()=>window.readingAudio=document.querySelector('.audio-player audio'));
+  await page.getByRole('button',{name:'主菜单',exact:true}).click();
   await page.getByRole('link',{name:'语法',exact:true}).click();
   await page.waitForFunction(()=>window.readingAudio.paused);
   assert(await page.evaluate(()=>window.readingAudio.paused),'leaving reading stops playback');

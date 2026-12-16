@@ -13,13 +13,15 @@ const touchReading = () => { lastReadActivity=Date.now() }
 let lastPracticeActivity=0,lastPracticeRoute=''
 const practiceKind:Record<string,string>={video:'video',review:'word',grammar:'grammar',sounds:'sound',translation:'translate'}
 function touchPractice(){
-  if(practiceKind[deps.page.value]){lastPracticeActivity=Date.now();lastPracticeRoute=deps.route.value}
+  if(practiceKind[deps.page.value] || deps.page.value==='lesson'){lastPracticeActivity=Date.now();lastPracticeRoute=deps.route.value}
 }
 async function activity(kind:string,label:string,seconds=0,item='',position=0) {
   await api('activity',{kind,label,seconds,item,position})
 }
 async function persistProgress() {
   if(document.hidden) return
+  if(deps.page.value==='lesson' && lastPracticeRoute===deps.route.value && Date.now()-lastPracticeActivity<45000)
+    await activity('video','每日视频课',5)
   if(deps.page.value==='video' && deps.player.value && deps.video.value && ((!deps.player.value.paused && !deps.player.value.seeking) ||
     (lastPracticeRoute===deps.route.value && (Date.now()-lastPracticeActivity<45000 || deps.recording.value))))
     await activity('video',deps.video.value.title,5,deps.video.value.id,deps.player.value.currentTime)

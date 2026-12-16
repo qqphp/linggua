@@ -14,12 +14,13 @@
 | `src/features/*/*Page.vue` | 功能视图、表单、交互绑定；通过显式命名状态接收依赖 |
 | `src/features/*/use*.ts` | 对应功能的响应式状态、请求及行为；跨功能依赖通过参数传入 |
 | `src/features/video` | 播放、循环、字幕跟随及视频页面布局 |
+| `src/features/daily` | 今日学习和每日课。course.ts 存放按秒定位的视频片段、中文提示和打卡规则，useClip 控制单句播放，useDaily 以本地日期保存每日进度到浏览器的 linggua.daily.v1 |
 | `src/features/learning` | 学习活动、有效学习计时和播放／阅读位置保存 |
 | `src/features/speech`、`sounds` | 配音请求与播放资源、系统朗读、录音与麦克风生命周期 |
 | `src/features/library`、`downloads` | 内容库和分组管理、下载表单与队列展示 |
 | `src/api.ts` | 网络调用、接口类型，以及字幕／段落的命名模型转换 |
 | `src/components/AudioPlayer.vue` | 可复用的音频播放控件 |
-| `src/style.css` | 全局基础样式、工作区统一间距及共享布局；语法、视频增量布局放在对应页面内 |
+| `src/style.css`、`src/shell.css` | 基础样式、工作区间距、共享布局与导航。课程、语法、视频的页面样式放在对应页面内 |
 | `linggua/app.py` | 应用工厂、同源保护、静态文件及路由装配 |
 | `linggua/contracts.py` | 请求模型和视频、文章、任务的响应模型 |
 | `linggua/features` | 按功能划分的请求处理；复杂词卡／分组事务由各自 business 模块负责 |

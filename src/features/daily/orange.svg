@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110">
+<defs>
+  <radialGradient id="skin" cx=".36" cy=".24" r=".8"><stop stop-color="#ffdd57"/><stop offset=".75" stop-color="#ffb224"/><stop offset="1" stop-color="#ff8b16"/></radialGradient>
+  <linearGradient id="pads" x2=".3" y2="1"><stop stop-color="#365565"/><stop offset="1" stop-color="#182f40"/></linearGradient>
+</defs>
+<path d="M10 66C6 0 114 0 110 66" fill="none" stroke="#193347" stroke-width="8"/>
+<path d="M11 54C16 4 103 4 109 54" fill="none" stroke="#46637a" stroke-width="3"/>
+<path fill="url(#skin)" d="M11 69C11 42 30 26 60 26s49 17 49 43q0 36-49 36T11 69"/>
+<path fill="#fff6a4" d="M24 50q-2-5 8-11t6 1q-10 10-14 10"/><circle fill="#fff5a2" cx="42" cy="36" r="2"/>
+<path d="M60 28Q59 2 30 6q4 23 30 22" fill="#249154"/>
+<path d="M60 28Q53 3 30 6q14 5 30 22" fill="#65c843"/>
+<path d="M59 28Q59-2 95 2 89 29 59 28" fill="#49b544"/>
+<path d="M59 28Q74 9 95 2 90 29 59 28" fill="#188955"/>
+<path d="M60 26q5-12 19-17" stroke="#a5df57" stroke-width="2" fill="none" stroke-linecap="round"/>
+<g id="ear" transform="rotate(9 12 70)">
+  <rect x="5" y="52" width="17" height="35" rx="8" fill="#192e40"/>
+  <rect x="1" y="54" width="14" height="30" rx="7" fill="url(#pads)"/>
+  <rect x="3" y="57" width="5" height="19" rx="2.5" fill="#547485"/>
+</g>
+<use href="#ear" transform="translate(120) scale(-1 1)"/>
+<g id="eye"><ellipse cx="41" cy="65" rx="5.7" ry="7.6" fill="#262a2c"/><circle cx="43" cy="62" r="2.1" fill="white"/></g><ellipse cx="32" cy="75" rx="7" ry="4.3" fill="#ff803f"/>
+<use href="#eye" x="38"/><ellipse cx="88" cy="75" rx="7" ry="4.3" fill="#ff803f"/>
+<path d="M53 71q7 3 14 0c-1 13-13 13-14 0" fill="#552e27" stroke="#552e27" stroke-width="2" stroke-linejoin="round"/><path d="M55 77q5-5 10 0-5 7-10 0" fill="#ff745c"/>
+</svg>

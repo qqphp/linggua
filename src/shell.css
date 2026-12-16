@@ -1,0 +1,63 @@
+.shell{display:grid;grid-template-columns:clamp(208px,16vw,244px) minmax(0,1fr);min-height:100dvh}
+.sidebar{position:sticky;top:0;height:100dvh;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line);padding:24px 16px 20px}
+.brand{display:flex;align-items:center;gap:10px;color:#18352e;text-decoration:none;margin:0 10px 32px}
+.brand img{width:46px}
+.brand strong{font-size:23px;font-weight:800;letter-spacing:-.04em}
+.menu-btn{display:none}
+.sidebar nav{display:flex;flex-direction:column;flex:1;gap:5px}
+.sidebar nav a{display:flex;align-items:center;gap:14px;padding:12px 18px;color:#536561;text-decoration:none;border-radius:12px;font-weight:550;font-size:15px;min-height:46px}
+.sidebar nav a:hover{background:#f4f8f6}
+.sidebar nav a[aria-current=page]{background:#e0f7eb;color:#07855a;font-weight:700}
+.nav-icon{width:21px;height:21px;flex:none}
+.nav-divider{padding:19px 0 5px 18px;margin:14px 4px 0 0;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:#84928e}
+.due-count{margin-left:auto;font-size:12px;border-radius:20px;padding:1px 7px;background:#fff0df;color:#b4541b}
+.level{margin:auto 0 6px;padding:32px 14px 20px;border-bottom:1px solid var(--line)}
+.level>div:first-child{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
+.level span{font-weight:500;font-size:12px;color:var(--muted);margin-left:auto}
+.level-bar{margin-top:10px;background:#ebf0ee;height:7px;border-radius:8px;overflow:hidden}
+.level-bar i{display:block;background:#21bd7e;height:100%}
+.topbar.welcome,.page-home{width:min(100%,1370px);margin:auto;padding-inline:clamp(26px,3.25vw,64px)}
+.topbar.welcome{position:static;background:none;border:0;min-height:94px;justify-content:flex-start;gap:18px}
+.topbar.welcome h1{font-size:27px;font-weight:750;letter-spacing:-.03em}
+.welcome time{font-size:14px;font-weight:500;color:var(--muted);padding-top:5px}
+.page-home{padding-top:0;padding-bottom:48px}
+.points,.points span,.points a{display:flex;align-items:center}
+.points{margin-left:auto;gap:24px;font-size:16px;font-weight:700;white-space:nowrap}
+.points span{gap:5px}
+.points .glyph{width:24px;height:26px}
+.points a{border-radius:50%;width:43px;height:43px;background:#ffecc4;justify-content:center;border:2px solid white;box-shadow:0 0 0 1px #e7ebe7}
+.points img{width:88%}
+.start-btn{background:#089f68;border:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;color:white;min-height:48px;padding:11px 25px;box-shadow:0 4px 0 #05784f;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;line-height:1.4}
+.start-btn .glyph{width:18px}
+.start-btn:hover{background:#068859;filter:none}
+.start-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #05784f}
+@media(max-width:1190px){
+  .shell{grid-template-columns:180px minmax(0,1fr)}
+  .sidebar{padding-inline:11px}
+  .brand{margin-inline:5px}
+  .brand strong{font-size:21px}
+  .sidebar nav a{padding-inline:13px;gap:11px}
+  .level{padding-inline:8px}
+  .topbar.welcome,.page-home{padding-inline:22px}
+  .topbar.welcome{min-height:82px}
+}
+@media(max-width:700px){
+  .shell{display:block}
+  .sidebar{position:relative;height:auto;display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);overflow:visible}
+  .brand{margin:0;gap:7px}
+  .brand img{width:34px}
+  .brand strong{font-size:19px}
+  .menu-btn{display:flex;background:#eff7f3;color:var(--ink);padding:7px;font-size:16px}
+  .sidebar nav{display:none}
+  .sidebar nav.expanded{position:absolute;top:100%;left:0;right:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;padding:12px 14px 16px;background:#fff;box-shadow:0 14px 16px #163a291c}
+  .nav-divider,.level,.points a{display:none}
+  .sidebar nav a{font-size:14px;padding:10px;gap:8px}
+  .topbar.welcome,.page-home{padding-inline:14px}
+  .topbar.welcome{min-height:68px;gap:10px}
+  .topbar.welcome h1{font-size:21px}
+  .points{gap:10px;font-size:13px}
+  .points span{gap:2px}
+  .points .glyph{width:19px;height:20px}
+  .welcome time{font-size:12px;padding-top:2px}
+}
+@media(max-width:420px){.welcome time{display:none}}
