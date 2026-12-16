@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { lessons } from '../src/content.ts'
+import { readdirSync, statSync } from 'node:fs'
+import { lessons, grammarArticle } from '../src/content.ts'
+import { completedSentence, grammarArticleTitle, grammarAudioPath } from '../src/features/grammar/audio.ts'
 import { answersMatch } from '../src/library.ts'
 
 test('every grammar lesson supports examples, choice and fill-in practice', () => {
@@ -22,4 +24,19 @@ test('existing lesson identities and the related reading target stay intact', ()
   for (const category of ['基础用法', '时态', '从句', '非谓语', '语气']) {
     assert.ok(lessons.some(item => item.category === category), category)
   }
+})
+
+test('grammar audio covers every built-in sentence, title and highlighted phrase', () => {
+  const answers = lessons.flatMap(lesson => lesson.questions.map(completedSentence))
+  assert.ok(answers.includes('Does she like tea?'))
+  assert.ok(answers.includes('The meeting starts at 8:30.'))
+  for (const text of answers) assert.match(text, /^[A-Z][a-zA-Z0-9 ,:!'.?]+[.?]$/)
+  const lines = new Set([
+    ...lessons.flatMap(lesson => lesson.examples.map(([en]) => en)),
+    ...answers, grammarArticleTitle, ...grammarArticle.flatMap(item => [item.en, item.mark])
+  ])
+  const files = [...lines].map(text => 'public' + grammarAudioPath(text))
+  assert.equal(new Set(files).size, lines.size)
+  assert.deepEqual(files.sort(), readdirSync('public/assets/grammar-audio').map(name => 'public/assets/grammar-audio/' + name).sort())
+  for (const file of files) assert.ok(statSync(file).size > 1000, file)
 })

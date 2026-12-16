@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type {EngineSettings} from '../../api'
 
-import {toRefs, type UnwrapRef, type Ref, type ComputedRef} from 'vue'
+import {completedSentence, grammarArticleTitle, grammarAudioPath} from './audio'
+import {computed, onBeforeUnmount, ref, toRefs, watch, type UnwrapRef, type Ref, type ComputedRef} from 'vue'
 const props=defineProps<{state:{answer: UnwrapRef<Ref<string, string>>;
 answersMatch: UnwrapRef<(answer: string, expected: string) => boolean>;
 busy: boolean;
@@ -12,7 +13,7 @@ engine: EngineSettings;
 exercise: UnwrapRef<ComputedRef<{ text: string; options: string[]; answer: string; why: string; }>>;
 explainGrammar: UnwrapRef<() => Promise<void>>;
 filter: UnwrapRef<Ref<string, string>>;
-generateSpeech: UnwrapRef<(text: string, play?: boolean) => Promise<void>>;
+failure: string;
 go: UnwrapRef<(path: string) => void>;
 grammarAnswer: UnwrapRef<Ref<string, string>>;
 grammarArticle: UnwrapRef<{ en: string; zh: string; mark: string; analysis: string; }[]>;
@@ -35,24 +36,85 @@ resetExercise: UnwrapRef<() => void>;
 section: string;
 text: UnwrapRef<Ref<string, string>>;
 visibleLessons: UnwrapRef<ComputedRef<{ item: { category: string; title: string; hint: string; examples: string[][]; questions: { text: string; options: string[]; answer: string; why: string; }[]; }; index: number; }[]>>}}>()
-const {answer,answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,filter,generateSpeech,go,grammarAnswer,grammarArticle,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,lessons,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,text,visibleLessons}=toRefs(props.state)
+const {answer,answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,failure,filter,go,grammarAnswer,grammarArticle,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,lessons,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,text,visibleLessons}=toRefs(props.state)
+const solution=computed(()=>completedSentence(exercise.value))
+const player=ref<HTMLAudioElement>()
+const playing=ref('')
+function stopReading(){
+  player.value?.pause()
+  playing.value=''
+}
+async function read(text:string){
+  const audio=player.value!
+  if(playing.value===text){stopReading();return}
+  audio.src=grammarAudioPath(text)
+  audio.playbackRate=engine.value.rate
+  playing.value=text
+  try {await audio.play()}
+  catch(error){
+    if(playing.value!==text || (error as Error).name==='AbortError')return
+    stopReading()
+    failure.value='无法播放本地语法配音，请检查音频文件。'
+  }
+}
+watch([lesson,section,question,grammarMark],stopReading)
+onBeforeUnmount(stopReading)
 </script>
 <template>
+        <audio ref="player" @ended="stopReading"/>
 
-        <template v-if="section==='reading'"><a class="back" href="#grammar">返回现在完成时 · 相关文章</a><div class="page-head"><div><p>学习如何改变了我的生活 · 现在完成时</p></div></div><div class="draft-grid"><div class="panel stack"><div v-for="(item,i) in grammarArticle" :key="item.mark" class="reading-block" :class="{active:grammarMark===i}"><h3 lang="en">{{item.en}}</h3><button class="tag" @click="grammarMark=i">{{item.mark}} · 现在完成时</button><p>{{item.zh}}</p></div></div><aside class="panel stack"><h2>语法解析</h2><strong>{{grammarArticle[grammarMark].mark}}</strong><p>{{grammarArticle[grammarMark].analysis}}</p><div class="actions"><button @click="lesson=2;chooseQuestion(0)">选择题</button><button class="secondary" @click="lesson=2;chooseQuestion(1)">填空题</button></div></aside></div></template>
+        <template v-if="section==='reading'">
+          <a class="back" href="#grammar">返回现在完成时 · 相关文章</a>
+          <div class="page-head">
+            <p>学习如何改变了我的生活 · 现在完成时</p>
+            <button class="secondary" :aria-pressed="playing===grammarArticleTitle" @click="read(grammarArticleTitle)">朗读标题</button>
+          </div>
+          <div class="draft-grid">
+            <div class="panel stack">
+              <div v-for="(item,i) in grammarArticle" :key="item.mark" class="reading-block" :class="{active:grammarMark===i}">
+                <h3 lang="en">{{item.en}}</h3>
+                <div class="actions">
+                  <button class="tag" @click="grammarMark=i">{{item.mark}} · 现在完成时</button>
+                  <button class="secondary" :aria-label="'朗读第 '+(i+1)+' 句'" :aria-pressed="playing===item.en" @click="read(item.en)">朗读</button>
+                </div>
+                <p>{{item.zh}}</p>
+              </div>
+            </div>
+            <aside class="panel stack">
+              <h2>语法解析</h2>
+              <div class="actions">
+                <strong lang="en">{{grammarArticle[grammarMark].mark}}</strong>
+                <button class="secondary" :aria-pressed="playing===grammarArticle[grammarMark].mark" @click="read(grammarArticle[grammarMark].mark)">朗读短语</button>
+              </div>
+              <p>{{grammarArticle[grammarMark].analysis}}</p>
+              <div class="actions"><button @click="lesson=2;chooseQuestion(0)">选择题</button><button class="secondary" @click="lesson=2;chooseQuestion(1)">填空题</button></div>
+            </aside>
+          </div>
+        </template>
         <template v-else><div class="page-head"><div><p>{{lessons.length}} 个语法点 · 结合例句理解用法，再通过选择与填空练习巩固。</p></div><a v-if="section==='practice'" href="#grammar">返回语法详解</a></div>
         <div class="draft-grid library-layout"><aside class="panel stack"><h2>语法目录</h2><input v-model="grammarSearch" aria-label="搜索语法点" placeholder="搜索语法点"><div class="grammar-filters"><button class="plain" :aria-pressed="grammarFilter==='all'" @click="grammarFilter='all'">全部</button><button class="plain" :aria-pressed="grammarFilter==='new'" @click="grammarFilter='new'">需练习</button><button class="plain" :aria-pressed="grammarFilter==='completed'" @click="grammarFilter='completed'">已掌握</button></div><section v-for="group in grammarGroups" :key="group.category" class="stack grammar-group"><h3>{{group.category}} <small>{{group.items.length}}</small></h3><button v-for="{item,index} in group.items" :key="item.title" :class="{selected:index===lesson}" :aria-current="index===lesson ? 'true' : undefined" class="secondary" @click="lesson=index;resetExercise();go('grammar')"><i class="lesson-dot" :class="{mastered:grammarCompleted.includes(item.title)}" aria-hidden="true"></i>{{item.title}}</button></section><p v-if="!visibleLessons.length" class="muted">没有匹配的语法点。</p><small>已标记掌握 {{lessons.filter(x=>grammarCompleted.includes(x.title)).length}} / {{lessons.length}}</small></aside>
-        <div v-if="section!=='practice'" class="stack grammar-detail"><section class="panel stack grammar-overview"><small>语法 / {{lessonData.category}} / {{lessonData.title}}</small><div class="section-head tight"><h2 class="lesson-title">{{lessonData.title}}</h2><div class="grammar-mastery"><button class="secondary" :disabled="busy" :aria-pressed="grammarCompleted.includes(lessonData.title)" @click="markGrammar">{{grammarCompleted.includes(lessonData.title)?'已标记掌握 · 撤回':'标记已掌握'}}</button><small>手动标记，与练习结果分开记录</small></div></div><p class="inset">{{lessonData.hint}}</p><div class="actions"><button class="secondary" :disabled="busy || !engine.text_ready" @click="explainGrammar">让 AI 讲一遍</button><small v-if="!engine.text_ready">在设置中配置文字模型后可使用 AI 讲解</small></div><p v-if="grammarNotes[lessonData.title]" class="translation grammar-note">{{grammarNotes[lessonData.title]}}</p></section><div class="stack grammar-learning"><section class="panel stack"><div class="section-head tight"><h2>在例句中理解</h2><small>{{lessonData.examples.length}} 个例句</small></div><div v-for="([sentence,chinese],i) in lessonData.examples" :key="sentence" class="grammar-example"><span class="example-number">{{String(i+1).padStart(2,'0')}}</span><div><strong lang="en">{{sentence}}</strong><p>{{chinese}}</p></div><button class="secondary" :aria-label="'朗读例句：'+sentence" @click="generateSpeech(sentence)">朗读</button></div></section>
-          <section v-if="lesson===2" class="panel stack"><h2>相关文章 · 现在完成时</h2><a class="related-reading" href="#grammar/reading"><strong lang="en">How learning has changed my life</strong><span>4 处语法标记 · 查看解析 →</span></a></section></div><div class="stack grammar-practice"><section class="panel dark-panel practice-banner"><div><h2>巩固练习</h2><p>在选择和填空中，试着自己用对这个语法。</p></div><div class="actions"><button @click="chooseQuestion(0)">选择练习</button><button class="secondary" @click="chooseQuestion(1)">填空练习</button></div></section><section class="panel stack"><div class="section-head tight"><h2>AI 语法练习</h2><small>围绕当前语法点生成新题</small></div><div class="three-fields"><label>题量<select v-model.number="quizCount"><option :value="3">3 道</option><option :value="5">5 道</option><option :value="8">8 道</option><option :value="10">10 道</option></select></label><label>题型<select v-model="quizType"><option>选择与填空</option><option>选择题</option><option>填空题</option></select></label><label>难度<select v-model="quizLevel"><option>适中</option><option>入门</option><option>进阶</option></select></label></div><div><button :disabled="busy || !engine.text_ready" @click="makeQuiz(lessonData.title+'\n'+lessonData.hint+'\n'+lessonData.examples.map(x=>x.join(' / ')).join('\n'),lessonData.title,'grammar_quiz')">生成语法练习</button></div><a v-if="!engine.text_ready" href="#settings">配置文字模型后可生成新题，内置练习可直接使用。</a></section></div></div>
+        <div v-if="section!=='practice'" class="stack grammar-detail"><section class="panel stack grammar-overview"><small>语法 / {{lessonData.category}} / {{lessonData.title}}</small><div class="section-head tight"><h2 class="lesson-title">{{lessonData.title}}</h2><div class="grammar-mastery"><button class="secondary" :disabled="busy" :aria-pressed="grammarCompleted.includes(lessonData.title)" @click="markGrammar">{{grammarCompleted.includes(lessonData.title)?'已标记掌握 · 撤回':'标记已掌握'}}</button><small>手动标记，与练习结果分开记录</small></div></div><p class="inset">{{lessonData.hint}}</p><div class="actions"><button class="secondary" :disabled="busy || !engine.text_ready" @click="explainGrammar">让 AI 讲一遍</button><small v-if="!engine.text_ready">在设置中配置文字模型后可使用 AI 讲解</small></div><p v-if="grammarNotes[lessonData.title]" class="translation grammar-note">{{grammarNotes[lessonData.title]}}</p></section><div class="stack grammar-learning"><section class="panel stack"><div class="section-head tight"><h2>在例句中理解</h2><small>{{lessonData.examples.length}} 个例句</small></div><div v-for="([sentence,chinese],i) in lessonData.examples" :key="sentence" class="grammar-example"><span class="example-number">{{String(i+1).padStart(2,'0')}}</span><div><strong lang="en">{{sentence}}</strong><p>{{chinese}}</p></div><button class="secondary" :aria-label="'朗读例句：'+sentence" :aria-pressed="playing===sentence" @click="read(sentence)">朗读</button></div></section>
+          <section v-if="lesson===2" class="panel stack"><h2>相关文章 · 现在完成时</h2><a class="related-reading" href="#grammar/reading"><strong lang="en">{{grammarArticleTitle}}</strong><span>4 处语法标记 · 查看解析 →</span></a></section></div><div class="stack grammar-practice"><section class="panel dark-panel practice-banner"><div><h2>巩固练习</h2><p>在选择和填空中，试着自己用对这个语法。</p></div><div class="actions"><button @click="chooseQuestion(0)">选择练习</button><button class="secondary" @click="chooseQuestion(1)">填空练习</button></div></section><section class="panel stack"><div class="section-head tight"><h2>AI 语法练习</h2><small>围绕当前语法点生成新题</small></div><div class="three-fields"><label>题量<select v-model.number="quizCount"><option :value="3">3 道</option><option :value="5">5 道</option><option :value="8">8 道</option><option :value="10">10 道</option></select></label><label>题型<select v-model="quizType"><option>选择与填空</option><option>选择题</option><option>填空题</option></select></label><label>难度<select v-model="quizLevel"><option>适中</option><option>入门</option><option>进阶</option></select></label></div><div><button :disabled="busy || !engine.text_ready" @click="makeQuiz(lessonData.title+'\n'+lessonData.hint+'\n'+lessonData.examples.map(x=>x.join(' / ')).join('\n'),lessonData.title,'grammar_quiz')">生成语法练习</button></div><a v-if="!engine.text_ready" href="#settings">配置文字模型后可生成新题，内置练习可直接使用。</a></section></div></div>
         <form v-else class="panel stack" @submit.prevent="checkGrammar"><div class="tabs tight"><button type="button" :class="{selected:question===0}" @click="chooseQuestion(0)">选择题</button><button type="button" :class="{selected:question===1}" @click="chooseQuestion(1)">填空题</button></div><h2 lang="en">{{exercise.text}}</h2>
           <label v-if="!exercise.options.length">填入单词<input v-model="grammarAnswer" :disabled="checked" autocomplete="off"></label><label v-for="option in exercise.options" :key="option" class="check inset"><input v-model="grammarAnswer" :value="option" type="radio" :disabled="checked">{{option}}</label>
-          <div v-if="!checked"><button :disabled="!grammarAnswer.trim()">检查答案</button></div><div v-else class="inset" role="status"><strong>{{answersMatch(grammarAnswer,exercise.answer)?'答对了':'参考答案 '+exercise.answer}}</strong><p>{{exercise.why}}</p><button type="button" @click="chooseQuestion((question+1)%lessonData.questions.length)">下一题</button></div>
+          <div v-if="!checked"><button :disabled="!grammarAnswer.trim()">检查答案</button></div>
+          <div v-else class="inset stack" role="status">
+            <strong>{{answersMatch(grammarAnswer,exercise.answer)?'答对了':'参考答案 '+exercise.answer}}</strong>
+            <div class="actions">
+              <span lang="en">{{solution}}</span>
+              <button type="button" class="secondary" :aria-pressed="playing===solution" @click="read(solution)">朗读完整句</button>
+            </div>
+            <p>{{exercise.why}}</p>
+            <div><button type="button" @click="chooseQuestion((question+1)%lessonData.questions.length)">下一题</button></div>
+          </div>
         </form></div></template>
 
 </template>
 
 <style>
 /* Keep grammar explanations and practice within easy reach. */
+.page-grammar button.secondary[aria-pressed=true]{background:var(--lime);color:#09704e;border-color:#a2dfc5}
+.page-grammar .reading-block .actions{margin-top:8px}
 .page-grammar>.page-head{margin-bottom:12px}
 .page-grammar .library-layout{gap:14px;grid-template-columns:216px minmax(0,1fr)}
 .page-grammar .library-layout>aside{padding:14px;gap:10px}

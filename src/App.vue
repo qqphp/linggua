@@ -38,6 +38,7 @@ import poster from '../assets/demo-poster.webp'
 import {useDashboard} from './features/dashboard/useDashboard'
 import {useReview} from './features/review/useReview'
 import {useGrammar} from './features/grammar/useGrammar'
+import {grammarArticleTitle} from './features/grammar/audio'
 import {useVideoStudy} from './features/video/useVideoStudy'
 
 const nav = [
@@ -65,7 +66,7 @@ const pageTitle = computed(() => nav.find(item => item[0] === page.value)?.[1] |
 const headerTitle = computed(() => {
   if(page.value==='video')return video.value?.title || pageTitle.value
   if(page.value==='article')return article.value?.title || pageTitle.value
-  if(page.value==='grammar' && section.value==='reading')return 'How learning has changed my life'
+  if(page.value==='grammar' && section.value==='reading')return grammarArticleTitle
   if(page.value==='grammar' && section.value==='practice')return lessonData.value.title+' · 练习'
   if(page.value==='sounds' && section.value==='practice')return '跟读练习 · /'+sound.value[dialect.value==='US'?1:0]+'/'
   if(['videos','articles','words'].includes(page.value)){
@@ -200,7 +201,7 @@ const articleView = reactive({paragraphs,article,assign,busy,engine,folders,gene
 const reviewView = reactive({answer,busy,currentWord,due,nextWord,outcome,queue,reviewAccuracy,reviewContinue,reviewCorrect,reviewDuration,reviewHint,reviewIndex,reviewInput,reviewResults,stamp,submitReview,wordHint})
 const readingView = reactive({...reading,openWord,tokens,engine})
 const translationView = reactive({busy,compareTranslation,comparison,copyTranslation,direction,engine,generateSpeech,hiddenOriginal,history,historyOpen,id,openTranslation,openWord,text,tokens,translate,translation,translationHistory,translationParts,written})
-const grammarView = reactive({answer,answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,filter,generateSpeech,go,grammarAnswer,grammarArticle,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,lessons,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,text,visibleLessons})
+const grammarView = reactive({answer,answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,failure,filter,go,grammarAnswer,grammarArticle,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,lessons,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,text,visibleLessons})
 const soundsView = reactive({audio,busy,dialect,phonemeGroups,practicePairs,practiceSentence,record,recordedPlayer,recording,section,sound,speak,vowels})
 const statsView = reactive({activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSeconds,dashboardWeek,dayTimeline,due,filter,folders,kind,lib,libraryProgress,resume,selectStatsDay,shiftStatsDay,stamp,startReview,stats,timelineMax,todaySeconds})
 const settingsView = reactive({asrKey,busy,engine,modelResult,modelSample,resetSettings,saveSettings,settingsDirty,settingsSection,showAsrKey,showTextKey,testModel,textKey})
