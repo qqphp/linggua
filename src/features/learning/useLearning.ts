@@ -11,7 +11,7 @@ let lastReadActivity = 0
 function isReadingActive(){return Date.now()-lastReadActivity<45000}
 const touchReading = () => { lastReadActivity=Date.now() }
 let lastPracticeActivity=0,lastPracticeRoute=''
-const practiceKind:Record<string,string>={review:'word',grammar:'grammar',sounds:'sound',translation:'translate'}
+const practiceKind:Record<string,string>={video:'video',review:'word',grammar:'grammar',sounds:'sound',translation:'translate'}
 function touchPractice(){
   if(practiceKind[deps.page.value]){lastPracticeActivity=Date.now();lastPracticeRoute=deps.route.value}
 }
@@ -20,11 +20,12 @@ async function activity(kind:string,label:string,seconds=0,item='',position=0) {
 }
 async function persistProgress() {
   if(document.hidden) return
-  if(deps.page.value==='video' && deps.player.value && deps.video.value && !deps.player.value.paused && !deps.player.value.seeking)
+  if(deps.page.value==='video' && deps.player.value && deps.video.value && ((!deps.player.value.paused && !deps.player.value.seeking) ||
+    (lastPracticeRoute===deps.route.value && (Date.now()-lastPracticeActivity<45000 || deps.recording.value))))
     await activity('video',deps.video.value.title,5,deps.video.value.id,deps.player.value.currentTime)
   if(deps.page.value==='article' && deps.article.value && isReadingActive())
     await activity('article',deps.article.value.title,5,String(deps.article.value.id),paragraph.value)
-  if(practiceKind[deps.page.value] && lastPracticeRoute===deps.route.value && (Date.now()-lastPracticeActivity<45000 || deps.recording.value)){
+  if(deps.page.value!=='video' && practiceKind[deps.page.value] && lastPracticeRoute===deps.route.value && (Date.now()-lastPracticeActivity<45000 || deps.recording.value)){
     const label=deps.page.value==='review'?deps.currentWord.value?.term:deps.page.value==='grammar'?deps.lessonData.value.title:deps.page.value==='sounds'?'音标 /'+deps.sound.value[deps.dialect.value==='US'?1:0]+'/':'翻译工作台'
     if(label)await activity(practiceKind[deps.page.value],label,5)
   }

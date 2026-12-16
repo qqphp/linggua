@@ -96,8 +96,10 @@ async function refresh() {
 }
 const {resetBrowser,due,todaySeconds,resume,stamp,kind,folders,filter,search,libraryStatus,librarySort,libraryPage,pageSize,visibleVideos,visibleArticles,visibleWords,libraryCount,libraryPages,manager,folderDescription,folderSort,folderDelete,folderMove,favoritesOnly,isFavorite,toggleFavorite,failedPosters,setCompleted,folderLabel,groups,groupSearch,groupOrder,groupCards,countGroup,editGroup,removeGroup,folderName,folderPrevious,saveFolder,assign} = useLibrary({get lib(){return lib},get stats(){return stats},get page(){return page},get section(){return section},get act(){return act},get refresh(){return refresh},get video(){return video},get article(){return article}})
 const {form,url,collection,preview,inspecting,playlist,playlistSelection,permission,downloadHeight,downloadCodec,downloadTrack,captionFormat,heights,codecs,codecNames,inspect,retryCaptions,download,clearJobs,pasteLink,states,poll,retry,cloudConfirmed,transcribe} = useDownloads({get busy(){return busy},get act(){return act},get refresh(){return refresh},get jobs(){return jobs},get video(){return video},get id(){return id}})
-const {resetVideo,cues, stopVideo, player, transcript, time, loop, speed, showChinese, showCue, selectedCue, explanations, stepCue, explainCue, caption, videoReady, timeUpdate, seek, changeSpeed} = useVideoStudy({video,act,ai})
-const {paragraph,touchReading,touchPractice,activity,persistProgress,savePosition,readCaught} = useLearning({get page(){return page},get route(){return route},get player(){return player},get video(){return video},get article(){return article},get recording(){return recording},get currentWord(){return currentWord},get lessonData(){return lessonData},get sound(){return sound},get dialect(){return dialect},get failure(){return failure}})
+const videoStudy = useVideoStudy({video,act,ai,busy,failure})
+const {resetVideo,stopVideo,player,speed,showChinese} = videoStudy
+const anyRecording = computed(()=>recording.value || videoStudy.recording.value)
+const {paragraph,touchReading,touchPractice,activity,persistProgress,savePosition,readCaught} = useLearning({get page(){return page},get route(){return route},get player(){return player},get video(){return video},get article(){return article},get recording(){return anyRecording},get currentWord(){return currentWord},get lessonData(){return lessonData},get sound(){return sound},get dialect(){return dialect},get failure(){return failure}})
 const {paragraphs,articleDraft,autoChinese,enterCoverLink,chooseCover,saveArticle} = useArticle({get failure(){return failure},get act(){return act},get refresh(){return refresh},get form(){return form},get go(){return go},get engine(){return engine},get ai(){return ai},get article(){return article}})
 const reading = useReading({route})
 async function ai(kind:string,text:string,context='',direction='英译中'){
@@ -178,7 +180,7 @@ onBeforeUnmount(()=>{clearTimeout(messageTimer);clearInterval(pollTimer);clearIn
   stopSpeech()
   window.removeEventListener('hashchange',onHash);window.removeEventListener('pagehide',savePosition)
   window.speechSynthesis?.removeEventListener('voiceschanged',loadVoices)})
-const videoView = reactive({cues,assign,busy,caption,changeSpeed,cloudConfirmed,collection,engine,explainCue,explanations,failure,folders,id,isFavorite,loop,openWord,player,poster,savePosition,seek,selectedCue,setCompleted,showChinese,showCue,speed,stamp,stepCue,time,timeUpdate,toggleFavorite,tokens,transcribe,transcript,translateSegment,video,videoReady})
+const videoView = reactive({...videoStudy,assign,busy,cloudConfirmed,engine,failure,folders,isFavorite,openWord,poster,savePosition,setCompleted,stamp,toggleFavorite,tokens,transcribe,translateSegment,video})
 const articleView = reactive({paragraphs,article,assign,busy,engine,folders,generateSpeech,id,isFavorite,makeQuiz,openWord,paragraph,quizCount,quizLevel,quizType,readAudio,readCaught,setCompleted,showChinese,speechGenerating,speechPlayer,toggleFavorite,tokens,touchReading,translateSegment,url})
 const reviewView = reactive({answer,busy,currentWord,due,nextWord,outcome,queue,reviewAccuracy,reviewContinue,reviewCorrect,reviewDuration,reviewHint,reviewIndex,reviewInput,reviewResults,stamp,submitReview,wordHint})
 const readingView = reactive({...reading,openWord,tokens,engine})
