@@ -1,54 +1,151 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, ref} from 'vue'
+import {computed, nextTick, onMounted, ref, watch} from 'vue'
 import {api} from '../../api'
 import AudioPlayer from '../../components/AudioPlayer.vue'
 
-type Voice={name:string;voice:string;description:string;gender:string;languages:string[];preview_url:string}
-type Catalog={model:string;source_url:string;checked_on:string;voices:Voice[]}
-const props=defineProps<{modelValue:string}>()
-const emit=defineEmits<{(event:'update:modelValue',value:string):void}>()
-const catalog=ref<Catalog>()
-const loading=ref(false),error=ref(''),query=ref(''),gender=ref(''),preview=ref('')
-const player=ref<InstanceType<typeof AudioPlayer>>()
-const selected=computed(()=>catalog.value?.voices.find(voice=>voice.voice===props.modelValue))
-const previewVoice=computed(()=>catalog.value?.voices.find(voice=>voice.voice===(preview.value||props.modelValue)))
-const visible=computed(()=>catalog.value?.voices.filter(voice=>(!gender.value || voice.gender===gender.value) &&
-  [voice.name,voice.voice,voice.description,...voice.languages].join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))||[])
-async function load(){
-  loading.value=true;error.value=''
-  try{catalog.value=await api<Catalog>('settings/tts-voices')}
-  catch(cause){error.value=(cause as Error).message}
-  finally{loading.value=false}
+type Sample = {label: string; url: string}
+type Voice = {
+  name: string; voice: string; local_name?: string; description?: string; gender: string
+  category: string; languages: string[]; regions: string[]; previews: Sample[]
 }
-function select(voice:Voice){preview.value=voice.voice;emit('update:modelValue',voice.voice)}
-async function audition(voice:Voice){
-  preview.value=voice.voice
+type Catalog = {model: string; default_voice: string; source_url: string; voices: Voice[]}
+
+const props = defineProps<{modelValue: string; region: string}>()
+const emit = defineEmits<{(event: 'update:modelValue', value: string): void}>()
+const catalog = ref<Catalog>()
+const loading = ref(false)
+const error = ref('')
+const query = ref('')
+const category = ref('english')
+const gender = ref('')
+const previewId = ref('')
+const sampleIndex = ref(0)
+const player = ref<InstanceType<typeof AudioPlayer>>()
+const detail = ref<HTMLElement>()
+
+const categories = computed(() => [...new Set(catalog.value?.voices.map(voice => voice.category))])
+const selected = computed(() => catalog.value?.voices.find(voice => voice.voice === props.modelValue))
+const previewVoice = computed(() => catalog.value?.voices.find(voice => voice.voice === previewId.value) ?? selected.value)
+const sample = computed(() => previewVoice.value?.previews[sampleIndex.value] ?? previewVoice.value?.previews[0])
+const visible = computed(() => {
+  const search = query.value.trim().toLowerCase()
+  return catalog.value?.voices.filter(voice =>
+    (category.value === 'english' ? canUse(voice) : !category.value || voice.category === category.value) &&
+    (!gender.value || voice.gender === gender.value) &&
+    [voice.name, voice.voice, voice.local_name, voice.description, ...voice.languages]
+      .join(' ').toLowerCase().includes(search)
+  ) ?? []
+})
+
+function canUse(voice: Voice) {
+  return voice.languages.includes('英语') && voice.regions.includes(props.region)
+}
+function availability(voice: Voice) {
+  if (!voice.languages.includes('英语')) return '可试听'
+  if (!voice.regions.includes(props.region)) return '仅北京可用'
+  return '可用于英文配音'
+}
+async function load() {
+  loading.value = true
+  error.value = ''
+  try {
+    catalog.value = await api<Catalog>('settings/tts-voices')
+  } catch (cause) {
+    error.value = (cause as Error).message
+  } finally {
+    loading.value = false
+  }
+}
+function select(voice: Voice) {
+  if (previewId.value !== voice.voice) sampleIndex.value = 0
+  previewId.value = voice.voice
+  emit('update:modelValue', voice.voice)
+}
+async function audition(voice: Voice) {
+  previewId.value = voice.voice
+  sampleIndex.value = 0
   await nextTick()
+  if (window.matchMedia('(max-width: 1050px)').matches) detail.value?.scrollIntoView({block: 'nearest'})
   await player.value?.play()
 }
+watch([() => props.region, catalog], () => {
+  if (catalog.value && selected.value && !canUse(selected.value)) {
+    emit('update:modelValue', catalog.value.default_voice)
+  }
+})
 onMounted(load)
 </script>
 
 <template>
   <section class="panel stack voice-picker" aria-labelledby="tts-voice-heading">
-    <div class="voice-library-heading"><div><span class="voice-eyebrow">QWEN3-TTS-FLASH</span><h2 id="tts-voice-heading">语音合成</h2><p class="muted">选择用于文章、单词和例句朗读的音色。</p></div><a v-if="catalog" :href="catalog.source_url" target="_blank" rel="noopener noreferrer">官方音色文档 ↗</a></div>
+    <header class="voice-library-heading">
+      <div>
+        <h2 id="tts-voice-heading">系统音色</h2>
+        <code v-if="catalog">{{ catalog.model }}</code>
+      </div>
+      <a v-if="catalog" :href="catalog.source_url" target="_blank" rel="noopener noreferrer">官方音色文档 ↗</a>
+    </header>
     <p v-if="loading" class="muted" role="status">正在读取音色库…</p>
-    <div v-if="error" class="message bad" role="alert">{{error}}<button type="button" class="secondary" @click="load">重试</button></div>
+    <div v-if="error" class="message bad" role="alert">
+      {{ error }} <button type="button" class="secondary" @click="load">重试</button>
+    </div>
     <template v-if="catalog">
-      <div class="voice-current"><span class="local-dot"></span><span>当前选择 <strong>{{selected?.name||modelValue}}</strong><code>{{modelValue}}</code></span><small>点击“保存设置”后生效</small></div>
+      <div class="voice-current">
+        <span>当前选择 <strong>{{ selected?.name }}</strong></span>
+        <code>{{ selected?.voice }}</code>
+        <small>保存设置后生效</small>
+      </div>
+      <div class="voice-filters">
+        <label>搜索音色<input v-model="query" type="search" placeholder="名称、音色 ID、口音或语种" @keydown.enter.prevent></label>
+        <label>音色类别
+          <select v-model="category">
+            <option value="english">可用于英文配音</option>
+            <option value="">全部系统音色</option>
+            <option v-for="group in categories" :key="group">{{ group }}</option>
+          </select>
+        </label>
+        <label>声音类型
+          <select v-model="gender">
+            <option value="">全部</option><option>女声</option><option>男声</option><option>童声</option>
+          </select>
+        </label>
+      </div>
       <div class="voice-library-layout">
-        <div class="voice-browser"><div class="voice-filters"><label class="voice-search">搜索音色<input v-model="query" type="search" placeholder="名称、voice 参数、描述或语种" @keydown.enter.prevent></label><label>声音类型<select v-model="gender"><option value="">全部音色</option><option>女声</option><option>男声</option></select></label></div>
-          <p class="voice-result-count">{{visible.length}} / {{catalog.voices.length}} 个音色 <span>试听不会修改当前选择</span></p>
-          <div class="voice-options" aria-label="可选音色"><article v-for="voice in visible" :key="voice.voice" class="voice-option" :class="{selected:modelValue===voice.voice}">
-            <button type="button" class="voice-select" :aria-label="'选择音色 '+voice.name+' '+voice.voice" :aria-pressed="modelValue===voice.voice" @click="select(voice)"><span class="voice-option-name">{{voice.name}}<span class="voice-gender">{{voice.gender}}</span></span><code>{{voice.voice}}</code><span class="voice-option-description">{{voice.description}}</span><span v-if="modelValue===voice.voice" class="voice-selected-mark">已选择</span></button>
-            <button type="button" class="voice-audition" :aria-label="'试听 '+voice.name+' '+voice.voice" @click="audition(voice)"><span aria-hidden="true">▷</span> 试听</button>
-          </article><p v-if="!visible.length" class="voice-empty">未找到匹配音色，请调整搜索词或声音类型。</p></div>
+        <div class="voice-browser">
+          <p class="voice-result-count" role="status">{{ visible.length }} / {{ catalog.voices.length }} 个音色</p>
+          <div class="voice-options" aria-label="可选音色">
+            <article v-for="voice in visible" :key="voice.voice" class="voice-option" :class="{selected: modelValue === voice.voice}">
+              <div class="voice-option-name">
+                <strong>{{ voice.name }}</strong>
+                <small>{{ voice.description || voice.languages[0] || voice.category }} · {{ voice.gender }}</small>
+              </div>
+              <button type="button" class="secondary voice-audition" :aria-label="'试听 '+voice.name+' '+voice.voice" @click="audition(voice)">试听</button>
+              <button type="button" class="secondary voice-select" :disabled="!canUse(voice)"
+                :aria-label="'选择音色 '+voice.name+' '+voice.voice" :aria-pressed="modelValue === voice.voice"
+                @click="select(voice)">{{ modelValue === voice.voice ? '已选' : canUse(voice) ? '选用' : availability(voice) }}</button>
+            </article>
+            <p v-if="!visible.length" class="voice-empty">未找到匹配音色，请调整搜索词或筛选条件。</p>
+          </div>
         </div>
-        <aside v-if="previewVoice" class="voice-detail" aria-label="音色详情与官方试听"><span class="voice-eyebrow">官方音色试听</span><div class="voice-detail-title"><h3>{{previewVoice.name}}</h3><span class="tag">{{previewVoice.gender}}</span></div><code>{{previewVoice.voice}}</code><p class="voice-detail-description">{{previewVoice.description}}</p>
-          <AudioPlayer :src="previewVoice.preview_url" :title="previewVoice.name+' · 官方试听'" :rate="1" ref="player" load-error-message="官方试听加载失败，请稍后重试，或打开官方音频链接。" />
-          <p class="voice-preview-note">使用文档中的固定试听音频，无需 API Key，不调用语音合成接口。</p><a class="voice-audio-link" :href="previewVoice.preview_url" target="_blank" rel="noopener noreferrer">打开官方音频 ↗</a>
-          <div class="voice-languages"><h3>支持语种</h3><div><span v-for="language in previewVoice.languages" :key="language">{{language}}</span></div></div>
-          <button v-if="modelValue!==previewVoice.voice" type="button" class="voice-use" @click="select(previewVoice)">选用 {{previewVoice.name}}</button><p v-else class="voice-selected-note">已选为合成音色 · 保存设置后生效</p>
+        <aside v-if="previewVoice" ref="detail" class="voice-detail" aria-label="音色详情与试听">
+          <div class="voice-detail-title">
+            <h3>{{ previewVoice.name }} <small v-if="previewVoice.local_name">{{ previewVoice.local_name }}</small></h3>
+            <span class="tag">{{ previewVoice.gender }}</span>
+          </div>
+          <code>{{ previewVoice.voice }}</code>
+          <p class="voice-detail-description">{{ previewVoice.description || previewVoice.category }}</p>
+          <label v-if="previewVoice.previews.length > 1">试听样本
+            <select v-model.number="sampleIndex">
+              <option v-for="(clip, index) in previewVoice.previews" :key="clip.url" :value="index">{{ clip.label }}</option>
+            </select>
+          </label>
+          <AudioPlayer v-if="sample" :src="sample.url" :title="previewVoice.name + ' · 官方试听'" ref="player"
+            load-error-message="本地试听加载失败，请刷新页面后重试。" />
+          <div class="voice-languages" v-if="previewVoice.languages.length">
+            <h4>支持语种</h4>
+            <div><span v-for="language in previewVoice.languages" :key="language">{{ language }}</span></div>
+          </div>
+          <p class="voice-availability">{{ availability(previewVoice) }} · {{ previewVoice.regions.length > 1 ? '北京、新加坡' : '北京' }}</p>
         </aside>
       </div>
     </template>

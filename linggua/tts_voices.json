@@ -1,919 +1,3029 @@
 {
-  "model": "qwen3-tts-flash",
-  "source_url": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-tts-voice-list#非实时语音合成",
-  "checked_on": "2026-12-07",
+  "model": "qwen-audio-3.1-tts-flash",
+  "default_voice": "Abby_v3.1",
+  "source_url": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list#qwen-audio-3-1-tts-flash",
   "voices": [
     {
-      "name": "芊悦",
-      "voice": "Cherry",
-      "description": "阳光积极、亲切自然小姐姐（女性）",
+      "voice": "longanhuan_v3.1",
+      "name": "龙安欢",
       "gender": "女声",
+      "category": "多语种与方言音色",
       "languages": [
-        "中文（普通话）",
+        "普通话",
         "英语",
+        "上海话",
+        "广东话",
+        "东北话",
+        "重庆话",
+        "陕西话",
+        "云南话",
+        "宁波话",
+        "甘肃话",
+        "日语",
+        "韩语",
         "法语",
         "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
         "葡萄牙语",
-        "日语",
-        "韩语"
+        "意大利语",
+        "越南语",
+        "印尼语"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250211/tixcef/cherry.wav"
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "重庆话",
+          "url": "/assets/tts-previews/longanhuan_v3.1-1.mp3"
+        },
+        {
+          "label": "宁波话",
+          "url": "/assets/tts-previews/longanhuan_v3.1-2.mp3"
+        },
+        {
+          "label": "韩语",
+          "url": "/assets/tts-previews/longanhuan_v3.1-3.mp3"
+        },
+        {
+          "label": "印尼语",
+          "url": "/assets/tts-previews/longanhuan_v3.1-4.mp3"
+        }
+      ]
     },
     {
-      "name": "苏瑶",
-      "voice": "Serena",
-      "description": "温柔小姐姐（女性）",
+      "voice": "longanlingxin_v3.1",
+      "name": "龙安灵心",
       "gender": "女声",
+      "category": "多语种与方言音色",
       "languages": [
-        "中文（普通话）",
+        "普通话",
         "英语",
+        "上海话",
+        "广东话",
+        "东北话",
+        "重庆话",
+        "陕西话",
+        "云南话",
+        "宁波话",
+        "甘肃话",
+        "日语",
+        "韩语",
         "法语",
         "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
         "葡萄牙语",
-        "日语",
-        "韩语"
+        "意大利语",
+        "越南语",
+        "印尼语"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250211/bxokea/serena.wav"
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "云南话",
+          "url": "/assets/tts-previews/longanlingxin_v3.1-1.mp3"
+        },
+        {
+          "label": "陕西话",
+          "url": "/assets/tts-previews/longanlingxin_v3.1-2.mp3"
+        },
+        {
+          "label": "上海话",
+          "url": "/assets/tts-previews/longanlingxin_v3.1-3.mp3"
+        },
+        {
+          "label": "法语",
+          "url": "/assets/tts-previews/longanlingxin_v3.1-4.mp3"
+        },
+        {
+          "label": "意大利语",
+          "url": "/assets/tts-previews/longanlingxin_v3.1-5.mp3"
+        }
+      ]
     },
     {
-      "name": "晨煦",
-      "voice": "Ethan",
-      "description": "标准普通话，带部分北方口音。阳光、温暖、活力、朝气（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250211/emaqdp/ethan.wav"
-    },
-    {
-      "name": "千雪",
-      "voice": "Chelsie",
-      "description": "二次元虚拟女友（女性）",
+      "voice": "longanfengyue_v3.1",
+      "name": "龙安风悦",
       "gender": "女声",
+      "category": "多语种与方言音色",
       "languages": [
-        "中文（普通话）",
+        "普通话",
         "英语",
+        "上海话",
+        "广东话",
+        "东北话",
+        "重庆话",
+        "陕西话",
+        "云南话",
+        "宁波话",
+        "甘肃话",
+        "日语",
+        "韩语",
         "法语",
         "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
         "葡萄牙语",
-        "日语",
-        "韩语"
+        "意大利语",
+        "越南语",
+        "印尼语"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250211/vnpxgw/chelsie.wav"
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "东北话",
+          "url": "/assets/tts-previews/longanfengyue_v3.1-1.mp3"
+        },
+        {
+          "label": "越南语",
+          "url": "/assets/tts-previews/longanfengyue_v3.1-2.mp3"
+        },
+        {
+          "label": "日语",
+          "url": "/assets/tts-previews/longanfengyue_v3.1-3.mp3"
+        }
+      ]
     },
     {
-      "name": "茉兔",
-      "voice": "Momo",
-      "description": "撒娇搞怪，逗你开心（女性）",
+      "voice": "xunanchuan_v3.1",
+      "name": "许南川",
+      "gender": "男声",
+      "category": "多语种与方言音色",
+      "languages": [
+        "普通话",
+        "英语",
+        "上海话",
+        "广东话",
+        "东北话",
+        "重庆话",
+        "陕西话",
+        "云南话",
+        "宁波话",
+        "甘肃话",
+        "日语",
+        "韩语",
+        "法语",
+        "德语",
+        "葡萄牙语",
+        "意大利语",
+        "越南语",
+        "印尼语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "甘肃话",
+          "url": "/assets/tts-previews/xunanchuan_v3.1-1.mp3"
+        },
+        {
+          "label": "东北话",
+          "url": "/assets/tts-previews/xunanchuan_v3.1-2.mp3"
+        },
+        {
+          "label": "法语",
+          "url": "/assets/tts-previews/xunanchuan_v3.1-3.mp3"
+        },
+        {
+          "label": "葡萄牙语",
+          "url": "/assets/tts-previews/xunanchuan_v3.1-4.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "yuxiaoyun_v3.1",
+      "name": "于小云",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/rvzrcx/Momo.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/yuxiaoyun_v3.1-1.mp3"
+        }
+      ],
+      "description": "元气、亲切、自然"
     },
     {
-      "name": "十三",
-      "voice": "Vivian",
-      "description": "拽拽的、可爱的小暴躁（女性）",
+      "voice": "qiaoxiaojiao_v3.1",
+      "name": "乔小娇",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/eetwkj/Vivian.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/qiaoxiaojiao_v3.1-1.mp3"
+        }
+      ],
+      "description": "俏丽、可爱"
     },
     {
-      "name": "月白",
-      "voice": "Moon",
-      "description": "率性帅气的月白（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/bcaqju/Moon.wav"
-    },
-    {
-      "name": "四月",
-      "voice": "Maia",
-      "description": "知性与温柔的碰撞（女性）",
+      "voice": "xiaxiaochen_v3.1",
+      "name": "夏小晨",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/fewawx/Maia.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/xiaxiaochen_v3.1-1.mp3"
+        }
+      ],
+      "description": "元气、明亮"
     },
     {
-      "name": "凯",
-      "voice": "Kai",
-      "description": "耳朵的一场SPA（男性）",
+      "voice": "anmingyuan_v3.1",
+      "name": "安明远",
       "gender": "男声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/maiqbf/Kai.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/anmingyuan_v3.1-1.mp3"
+        }
+      ],
+      "description": "清亮、自然"
     },
     {
-      "name": "不吃鱼",
-      "voice": "Nofish",
-      "description": "不会翘舌音的设计师（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/xurcmx/Nofish.wav"
-    },
-    {
-      "name": "萌宝",
-      "voice": "Bella",
-      "description": "喝酒不打醉拳的小萝莉（女性）",
+      "voice": "wenhuaiqing_v3.1",
+      "name": "温怀清",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/optibu/Bella.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/wenhuaiqing_v3.1-1.mp3"
+        }
+      ],
+      "description": "清亮、柔和"
     },
     {
-      "name": "詹妮弗",
-      "voice": "Jennifer",
-      "description": "品牌级、电影质感般美语女声（女性）",
+      "voice": "anxiaolan_v3.1",
+      "name": "安小岚",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/fejjiv/Jennifer.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/anxiaolan_v3.1-1.mp3"
+        }
+      ],
+      "description": "清甜、纯净"
     },
     {
-      "name": "甜茶",
-      "voice": "Ryan",
-      "description": "节奏拉满，戏感炸裂，真实与张力共舞（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/wsytum/Ryan.wav"
-    },
-    {
-      "name": "卡捷琳娜",
-      "voice": "Katerina",
-      "description": "御姐音色，韵律回味十足（女性）",
+      "voice": "xieshurou_v3.1",
+      "name": "谢舒柔",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/fschpb/Katerina.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/xieshurou_v3.1-1.mp3"
+        }
+      ],
+      "description": "柔和、自然、知性"
     },
     {
-      "name": "艾登",
-      "voice": "Aiden",
-      "description": "精通厨艺的美语大男孩（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/hgxtqi/Aiden.wav"
-    },
-    {
-      "name": "沧明子",
-      "voice": "Eldric Sage",
-      "description": "沉稳睿智的老者，沧桑如松却心明如镜（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/hbvhwj/Eldric+Sage.wav"
-    },
-    {
-      "name": "乖小妹",
-      "voice": "Mia",
-      "description": "温顺如春水，乖巧如初雪（女性）",
+      "voice": "baiqinglan_v3.1",
+      "name": "白清岚",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/gpvlix/Mia.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/baiqinglan_v3.1-1.mp3"
+        }
+      ],
+      "description": "明亮、清纯"
     },
     {
-      "name": "沙小弥",
-      "voice": "Mochi",
-      "description": "聪明伶俐的小大人，童真未泯却早慧如禅（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/zapcpe/Mochi.wav"
-    },
-    {
-      "name": "燕铮莺",
-      "voice": "Bellona",
-      "description": "声音洪亮，吐字清晰，人物鲜活，听得人热血沸腾；金戈铁马入梦来，字正腔圆间尽显千面人声的江湖（女性）",
+      "voice": "xuyuyuan_v3.1",
+      "name": "许玉远",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/wztwli/Bellona.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/xuyuyuan_v3.1-1.mp3"
+        }
+      ],
+      "description": "知性、成熟、质感"
     },
     {
-      "name": "田叔",
-      "voice": "Vincent",
-      "description": "一口独特的沙哑烟嗓，一开口便道尽了千军万马与江湖豪情（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/skfrkq/Vincent.wav"
-    },
-    {
-      "name": "萌小姬",
-      "voice": "Bunny",
-      "description": "“萌属性”爆棚的小萝莉（女性）",
+      "voice": "anruorou_v3.1",
+      "name": "安若柔",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/aswewm/Bunny.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/anruorou_v3.1-1.mp3"
+        }
+      ],
+      "description": "气声、知性"
     },
     {
-      "name": "阿闻",
-      "voice": "Neil",
-      "description": "平直的基线语调，字正腔圆的咬字发音，这就是最专业的新闻主持人（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/ucmfkt/Neil.wav"
-    },
-    {
-      "name": "墨讲师",
-      "voice": "Elias",
-      "description": "既保持学科严谨性，又通过叙事技巧将复杂知识转化为可消化的认知模块（女性）",
+      "voice": "wenhuaizhi_v3.1",
+      "name": "闻怀之",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/rhbvqx/Elias.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/wenhuaizhi_v3.1-1.mp3"
+        }
+      ],
+      "description": "稳重、成熟"
     },
     {
-      "name": "徐大爷",
-      "voice": "Arthur",
-      "description": "被岁月和旱烟浸泡过的质朴嗓音，不疾不徐地摇开了满村的奇闻异事（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/ynqwyu/Arthur.wav"
-    },
-    {
-      "name": "邻家妹妹",
-      "voice": "Nini",
-      "description": "糯米糍一样又软又黏的嗓音，那一声声拉长了的“哥哥”，甜得能把人的骨头都叫酥了（女性）",
+      "voice": "xiaoxingzhi_v3.1",
+      "name": "萧行之",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/lppeba/Nini.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/xiaoxingzhi_v3.1-1.mp3"
+        }
+      ],
+      "description": "端庄、贵气"
     },
     {
-      "name": "小婉",
-      "voice": "Seren",
-      "description": "温和舒缓的声线，助你更快地进入睡眠，晚安，好梦（女性）",
+      "voice": "guyunshu_v3.1",
+      "name": "顾云舒",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/xlksoe/Seren.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/guyunshu_v3.1-1.mp3"
+        }
+      ],
+      "description": "成熟、稳重"
     },
     {
-      "name": "顽屁小孩",
-      "voice": "Pip",
-      "description": "调皮捣蛋却充满童真的他来了，这是你记忆中的小新吗（男性）",
+      "voice": "huozhuoshi_v3.1",
+      "name": "霍拙石",
       "gender": "男声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/gqxoub/Pip.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/huozhuoshi_v3.1-1.mp3"
+        }
+      ],
+      "description": "清亮"
     },
     {
-      "name": "少女阿月",
-      "voice": "Stella",
-      "description": "平时是甜到发腻的迷糊少女音，但在喊出“代表月亮消灭你”时，瞬间充满不容置疑的爱与正义（女性）",
+      "voice": "yeqinghe_v3.1",
+      "name": "叶清禾",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/azikxr/Stella.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/yeqinghe_v3.1-1.mp3"
+        }
+      ],
+      "description": "亲切、温柔"
     },
     {
-      "name": "博德加",
-      "voice": "Bodega",
-      "description": "热情的西班牙大叔（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/jxnuap/Bodega.wav"
-    },
-    {
-      "name": "索尼莎",
-      "voice": "Sonrisa",
-      "description": "热情开朗的拉美大姐（女性）",
+      "voice": "yunhuanhuan_v3.1",
+      "name": "云欢欢",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/uywoxb/Sonrisa.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/yunhuanhuan_v3.1-1.mp3"
+        }
+      ],
+      "description": "高亢、热情"
     },
     {
-      "name": "阿列克",
-      "voice": "Alek",
-      "description": "一开口，是战斗民族的冷，也是毛呢大衣下的暖（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/wtklus/Alek.wav"
-    },
-    {
-      "name": "多尔切",
-      "voice": "Dolce",
-      "description": "慵懒的意大利大叔（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/pirhim/Dolce.wav"
-    },
-    {
-      "name": "素熙",
-      "voice": "Sohee",
-      "description": "温柔开朗，情绪丰富的韩国欧尼（女性）",
+      "voice": "xuxiaoqiao_v3.1",
+      "name": "徐小俏",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/wwphft/Sohee.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/xuxiaoqiao_v3.1-1.mp3"
+        }
+      ],
+      "description": "自然、俏皮"
     },
     {
-      "name": "小野杏",
-      "voice": "Ono Anna",
-      "description": "鬼灵精怪的青梅竹马（女性）",
+      "voice": "baianran_v3.1",
+      "name": "白安然",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/mvfbxy/Ono+Anna.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/baianran_v3.1-1.mp3"
+        }
+      ],
+      "description": "低沉、浑厚、气声"
     },
     {
-      "name": "莱恩",
-      "voice": "Lenn",
-      "description": "理性是底色，叛逆藏在细节里——穿西装也听后朋克的德国青年（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/arnzdt/Lenn.wav"
-    },
-    {
-      "name": "埃米尔安",
-      "voice": "Emilien",
-      "description": "浪漫的法国大哥哥（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/qltlde/Emilien.wav"
-    },
-    {
-      "name": "安德雷",
-      "voice": "Andre",
-      "description": "声音磁性，自然舒服、沉稳男生（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/hhfogy/Andre.wav"
-    },
-    {
-      "name": "拉迪奥·戈尔",
-      "voice": "Radio Gol",
-      "description": "足球诗人Rádio Gol！今天我要用名字为你们解说足球（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（普通话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20251120/vnezxq/Radio+Gol.wav"
-    },
-    {
-      "name": "上海-阿珍",
-      "voice": "Jada",
-      "description": "风风火火的沪上阿姐（女性）",
+      "voice": "xuyanchu_v3.1",
+      "name": "许言初",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（上海话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/qjfmmi/Jada.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/xuyanchu_v3.1-1.mp3"
+        }
+      ],
+      "description": "沉稳、磁性"
     },
     {
-      "name": "北京-晓东",
-      "voice": "Dylan",
-      "description": "北京胡同里长大的少年（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（北京话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/ultaxm/Dylan.wav"
-    },
-    {
-      "name": "南京-老李",
-      "voice": "Li",
-      "description": "耐心的瑜伽老师（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（南京话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250916/frgdes/Li.wav"
-    },
-    {
-      "name": "陕西-秦川",
-      "voice": "Marcus",
-      "description": "面宽话短，心实声沉——老陕的味道（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（陕西话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/dwnnrg/Marcus.wav"
-    },
-    {
-      "name": "闽南-阿杰",
-      "voice": "Roy",
-      "description": "诙谐直爽、市井活泼的台湾哥仔形象（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（闽南语）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/stsfsz/Roy.wav"
-    },
-    {
-      "name": "天津-李彼得",
-      "voice": "Peter",
-      "description": "天津相声，专业捧哏（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（天津话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/twvnsp/Peter.wav"
-    },
-    {
-      "name": "四川-晴儿",
-      "voice": "Sunny",
-      "description": "甜到你心里的川妹子（女性）",
+      "voice": "yezhiqing_v3.1",
+      "name": "叶知晴",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（四川话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/jtrktt/Sunny.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/yezhiqing_v3.1-1.mp3"
+        }
+      ],
+      "description": "轻快、自然"
     },
     {
-      "name": "四川-程川",
-      "voice": "Eric",
-      "description": "一个跳脱市井的四川成都男子（男性）",
+      "voice": "andi_v3.1",
+      "name": "安迪",
       "gender": "男声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（四川话）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
+        "普通话"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/qhbznw/Eric.wav"
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/andi_v3.1-1.mp3"
+        }
+      ],
+      "description": "ABC口音"
     },
     {
-      "name": "粤语-阿强",
-      "voice": "Rocky",
-      "description": "幽默风趣的阿强，在线陪聊（男性）",
-      "gender": "男声",
-      "languages": [
-        "中文（粤语）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
-        "韩语"
-      ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/kfxxgp/Rocky.wav"
-    },
-    {
-      "name": "粤语-阿清",
-      "voice": "Kiki",
-      "description": "甜美的港妹闺蜜（女性）",
+      "voice": "anyuqing_v3.1",
+      "name": "安语晴",
       "gender": "女声",
+      "category": "精品中文音色",
       "languages": [
-        "中文（粤语）",
-        "英语",
-        "法语",
-        "德语",
-        "俄语",
-        "意大利语",
-        "西班牙语",
-        "葡萄牙语",
-        "日语",
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/anyuqing_v3.1-1.mp3"
+        }
+      ],
+      "description": "甜妹"
+    },
+    {
+      "voice": "linxiaoling_v3.1",
+      "name": "林小灵",
+      "gender": "女声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/linxiaoling_v3.1-1.mp3"
+        }
+      ],
+      "description": "甜妹"
+    },
+    {
+      "voice": "longfeifei_v3.1",
+      "name": "龙菲菲",
+      "gender": "女声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longfeifei_v3.1-1.mp3"
+        }
+      ],
+      "description": "甜妹"
+    },
+    {
+      "voice": "longjing_v3.1",
+      "name": "龙婧",
+      "gender": "女声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longjing_v3.1-1.mp3"
+        }
+      ],
+      "description": "质感、沉稳"
+    },
+    {
+      "voice": "longqiang_v3.1",
+      "name": "龙嫱",
+      "gender": "女声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longqiang_v3.1-1.mp3"
+        }
+      ],
+      "description": "浪漫、风情"
+    },
+    {
+      "voice": "longyan_v3.1",
+      "name": "龙颜",
+      "gender": "女声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longyan_v3.1-1.mp3"
+        }
+      ],
+      "description": "温暖、自然、亲切"
+    },
+    {
+      "voice": "longxiaobai_v3.1",
+      "name": "龙小白",
+      "gender": "女声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longxiaobai_v3.1-1.mp3"
+        }
+      ],
+      "description": "磁性、质感"
+    },
+    {
+      "voice": "longyue_v3.1",
+      "name": "龙悦",
+      "gender": "女声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longyue_v3.1-1.mp3"
+        }
+      ],
+      "description": "温暖、磁性"
+    },
+    {
+      "voice": "longcheng_v3.1",
+      "name": "龙橙",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longcheng_v3.1-1.mp3"
+        }
+      ],
+      "description": "智慧、磁性"
+    },
+    {
+      "voice": "longlaotie_v3.1",
+      "name": "龙老铁",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longlaotie_v3.1-1.mp3"
+        }
+      ],
+      "description": "东北、直率"
+    },
+    {
+      "voice": "longshao_v3.1",
+      "name": "龙邵",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longshao_v3.1-1.mp3"
+        }
+      ],
+      "description": "积极、元气"
+    },
+    {
+      "voice": "longshu_v3.1",
+      "name": "龙书",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longshu_v3.1-1.mp3"
+        }
+      ],
+      "description": "沉稳、磁性"
+    },
+    {
+      "voice": "longze_v3.1",
+      "name": "龙泽",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longze_v3.1-1.mp3"
+        }
+      ],
+      "description": "温暖、元气、自然"
+    },
+    {
+      "voice": "longhao_v3.1",
+      "name": "龙浩",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longhao_v3.1-1.mp3"
+        }
+      ],
+      "description": "多情、忧郁"
+    },
+    {
+      "voice": "longjin_v3.1",
+      "name": "龙津",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longjin_v3.1-1.mp3"
+        }
+      ],
+      "description": "优雅、温润"
+    },
+    {
+      "voice": "longnan_v3.1",
+      "name": "龙楠",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longnan_v3.1-1.mp3"
+        }
+      ],
+      "description": "睿智"
+    },
+    {
+      "voice": "longshuo_v3.1",
+      "name": "龙硕",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longshuo_v3.1-1.mp3"
+        }
+      ],
+      "description": "博才、干练"
+    },
+    {
+      "voice": "longtian_v3.1",
+      "name": "龙天",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longtian_v3.1-1.mp3"
+        }
+      ],
+      "description": "磁性、理智"
+    },
+    {
+      "voice": "longxiaocheng_v3.1",
+      "name": "龙小诚",
+      "gender": "男声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longxiaocheng_v3.1-1.mp3"
+        }
+      ],
+      "description": "磁性、低音"
+    },
+    {
+      "voice": "longke_v3.1",
+      "name": "龙可",
+      "gender": "童声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "普通话",
+          "url": "/assets/tts-previews/longke_v3.1-1.mp3"
+        }
+      ],
+      "description": "懵懂"
+    },
+    {
+      "voice": "loongbella_v3.1",
+      "name": "Bella",
+      "gender": "女声",
+      "category": "精品中文音色",
+      "languages": [
+        "普通话",
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "英文试听",
+          "url": "/assets/tts-previews/loongbella_v3.1-2.mp3"
+        },
+        {
+          "label": "中文试听",
+          "url": "/assets/tts-previews/loongbella_v3.1-1.mp3"
+        }
+      ],
+      "description": "干练、磁性、知性"
+    },
+    {
+      "voice": "Emily_v3.1",
+      "name": "Emily",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Emily_v3.1-1.mp3"
+        }
+      ],
+      "description": "英式女声"
+    },
+    {
+      "voice": "Luna_v3.1",
+      "name": "Luna",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Luna_v3.1-1.mp3"
+        }
+      ],
+      "description": "英式女声"
+    },
+    {
+      "voice": "Eric_v3.1",
+      "name": "Eric",
+      "gender": "男声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Eric_v3.1-1.mp3"
+        }
+      ],
+      "description": "英式男声"
+    },
+    {
+      "voice": "Luca_v3.1",
+      "name": "Luca",
+      "gender": "男声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Luca_v3.1-1.mp3"
+        }
+      ],
+      "description": "英式男声"
+    },
+    {
+      "voice": "Abby_v3.1",
+      "name": "Abby",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Abby_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式女声"
+    },
+    {
+      "voice": "Annie_v3.1",
+      "name": "Annie",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Annie_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式女声"
+    },
+    {
+      "voice": "Ava_v3.1",
+      "name": "Ava",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Ava_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式女声"
+    },
+    {
+      "voice": "Beth_v3.1",
+      "name": "Beth",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Beth_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式女声"
+    },
+    {
+      "voice": "Betty_v3.1",
+      "name": "Betty",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Betty_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式女声"
+    },
+    {
+      "voice": "Cally_v3.1",
+      "name": "Cally",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Cally_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式女声"
+    },
+    {
+      "voice": "Cindy_v3.1",
+      "name": "Cindy",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Cindy_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式女声"
+    },
+    {
+      "voice": "Donna_v3.1",
+      "name": "Donna",
+      "gender": "女声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Donna_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式女声"
+    },
+    {
+      "voice": "Andy_v3.1",
+      "name": "Andy",
+      "gender": "男声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Andy_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式男声"
+    },
+    {
+      "voice": "Brian_v3.1",
+      "name": "Brian",
+      "gender": "男声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/Brian_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式男声"
+    },
+    {
+      "voice": "David_v3.1",
+      "name": "David",
+      "gender": "男声",
+      "category": "精品英文音色",
+      "languages": [
+        "英语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "英语",
+          "url": "/assets/tts-previews/David_v3.1-1.mp3"
+        }
+      ],
+      "description": "美式男声"
+    },
+    {
+      "voice": "longanyuanfei_v3.1",
+      "name": "龙安元妃",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanyuanfei_v3.1-1.mp3"
+        }
+      ],
+      "description": "高傲妃子音"
+    },
+    {
+      "voice": "longjielidou_v3.1",
+      "name": "龙杰力豆",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longjielidou_v3.1-1.mp3"
+        }
+      ],
+      "description": "天真男童音"
+    },
+    {
+      "voice": "longanlingxi_v3.1",
+      "name": "龙安灵希",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanlingxi_v3.1-1.mp3"
+        }
+      ],
+      "description": "可爱甜美音"
+    },
+    {
+      "voice": "longhuohuo_v3.1",
+      "name": "龙火火",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longhuohuo_v3.1-1.mp3"
+        }
+      ],
+      "description": "顽皮少年音"
+    },
+    {
+      "voice": "longyingtao_v3.1",
+      "name": "龙应桃",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longyingtao_v3.1-1.mp3"
+        }
+      ],
+      "description": "温柔淡定女"
+    },
+    {
+      "voice": "longanya_v3.1",
+      "name": "龙安雅",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanya_v3.1-1.mp3"
+        }
+      ],
+      "description": "高雅气质女"
+    },
+    {
+      "voice": "longwan_v3.1",
+      "name": "龙婉",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longwan_v3.1-1.mp3"
+        }
+      ],
+      "description": "细腻柔声女"
+    },
+    {
+      "voice": "longxing_v3.1",
+      "name": "龙星",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longxing_v3.1-1.mp3"
+        }
+      ],
+      "description": "温婉邻家女"
+    },
+    {
+      "voice": "longhua_v3.1",
+      "name": "龙华",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longhua_v3.1-1.mp3"
+        }
+      ],
+      "description": "元气甜美女"
+    },
+    {
+      "voice": "longhan_v3.1",
+      "name": "龙寒",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longhan_v3.1-1.mp3"
+        }
+      ],
+      "description": "温暖痴情男"
+    },
+    {
+      "voice": "longanzhi_v3.1",
+      "name": "龙安智",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanzhi_v3.1-1.mp3"
+        }
+      ],
+      "description": "睿智轻熟男"
+    },
+    {
+      "voice": "longzhe_v3.1",
+      "name": "龙哲",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longzhe_v3.1-1.mp3"
+        }
+      ],
+      "description": "呆板大暖男"
+    },
+    {
+      "voice": "longanyang_v3.1",
+      "name": "龙安洋",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanyang_v3.1-1.mp3"
+        }
+      ],
+      "description": "阳光大男孩"
+    },
+    {
+      "voice": "libai_v3.1",
+      "name": "李白",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/libai_v3.1-1.mp3"
+        }
+      ],
+      "description": "古代诗仙男"
+    },
+    {
+      "voice": "longling_v3.1",
+      "name": "龙铃",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longling_v3.1-1.mp3"
+        }
+      ],
+      "description": "稚气呆板女"
+    },
+    {
+      "voice": "longniuniu_v3.1",
+      "name": "龙牛牛",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longniuniu_v3.1-1.mp3"
+        }
+      ],
+      "description": "阳光男童声"
+    },
+    {
+      "voice": "longshanshan_v3.1",
+      "name": "龙闪闪",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longshanshan_v3.1-1.mp3"
+        }
+      ],
+      "description": "戏剧化童声"
+    },
+    {
+      "voice": "longpaopao_v3.1",
+      "name": "龙泡泡",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longpaopao_v3.1-1.mp3"
+        }
+      ],
+      "description": "飞天泡泡音"
+    },
+    {
+      "voice": "loongstella_v3.1",
+      "name": "loongstella",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/loongstella_v3.1-1.mp3"
+        }
+      ],
+      "description": "飒爽利落女"
+    },
+    {
+      "voice": "longyuan_v3.1",
+      "name": "龙媛",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longyuan_v3.1-1.mp3"
+        }
+      ],
+      "description": "温暖治愈女"
+    },
+    {
+      "voice": "longmiao_v3.1",
+      "name": "龙妙",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longmiao_v3.1-1.mp3"
+        }
+      ],
+      "description": "抑扬顿挫女"
+    },
+    {
+      "voice": "longsanshu_v3.1",
+      "name": "龙三叔",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longsanshu_v3.1-1.mp3"
+        }
+      ],
+      "description": "沉稳质感男"
+    },
+    {
+      "voice": "longanli_v3.1",
+      "name": "龙安莉",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanli_v3.1-1.mp3"
+        }
+      ],
+      "description": "利落从容女"
+    },
+    {
+      "voice": "longanwen_v3.1",
+      "name": "龙安温",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanwen_v3.1-1.mp3"
+        }
+      ],
+      "description": "优雅知性女"
+    },
+    {
+      "voice": "longanlang_v3.1",
+      "name": "龙安朗",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanlang_v3.1-1.mp3"
+        }
+      ],
+      "description": "清爽利落男"
+    },
+    {
+      "voice": "longxiaoxia_v3.1",
+      "name": "龙小夏",
+      "gender": "女声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longxiaoxia_v3.1-1.mp3"
+        }
+      ],
+      "description": "沉稳权威女"
+    },
+    {
+      "voice": "longanchong_v3.1",
+      "name": "龙安冲",
+      "gender": "男声",
+      "category": "其他系统音色",
+      "languages": [],
+      "regions": [
+        "cn-beijing"
+      ],
+      "previews": [
+        {
+          "label": "试听",
+          "url": "/assets/tts-previews/longanchong_v3.1-1.mp3"
+        }
+      ],
+      "description": "激情推销男"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-zora_bg",
+      "name": "Zora",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "保加利亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "保加利亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-zora_bg-1.mp3"
+        }
+      ],
+      "local_name": "Зора"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-linde_nl",
+      "name": "Linde",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "荷兰语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "荷兰语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-linde_nl-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-hajnal_hu",
+      "name": "Hajnal",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "匈牙利语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "匈牙利语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-hajnal_hu-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-senin_ro",
+      "name": "Senin",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "罗马尼亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "罗马尼亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-senin_ro-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-birk_da",
+      "name": "Birk",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "丹麦语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "丹麦语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-birk_da-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-lipa_hr",
+      "name": "Lipa",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "克罗地亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "克罗地亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-lipa_hr-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-avgi_el",
+      "name": "Avgi",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "希腊语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "希腊语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-avgi_el-1.mp3"
+        }
+      ],
+      "local_name": "Αυγή"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-jitrenka_cs",
+      "name": "Jitrenka",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "捷克语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "捷克语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-jitrenka_cs-1.mp3"
+        }
+      ],
+      "local_name": "Jitřenka"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-solglimt_nn",
+      "name": "Solglimt",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "挪威语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "挪威语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-solglimt_nn-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-glimma_sv",
+      "name": "Glimma",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "瑞典语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "瑞典语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-glimma_sv-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-svar_hi",
+      "name": "Svar",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "印地语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "印地语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-svar_hi-1.mp3"
+        }
+      ],
+      "local_name": "स्वर"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-iskra_sk",
+      "name": "Iskra",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "斯洛伐克语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "斯洛伐克语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-iskra_sk-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-aava_fi",
+      "name": "Aava",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "芬兰语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "芬兰语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-aava_fi-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-sahar_ur",
+      "name": "Sahar",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "乌尔都语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "乌尔都语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-sahar_ur-1.mp3"
+        }
+      ],
+      "local_name": "سحر"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-jasna_sr",
+      "name": "Jasna",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "塞尔维亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "塞尔维亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-jasna_sr-1.mp3"
+        }
+      ],
+      "local_name": "Јасна"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-brisa_es_mx",
+      "name": "Brisa",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "墨西哥西班牙语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "墨西哥西班牙语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-brisa_es_mx-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-ausra_lt",
+      "name": "Ausra",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "立陶宛语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "立陶宛语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-ausra_lt-1.mp3"
+        }
+      ],
+      "local_name": "Aušra"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-rasa_lv",
+      "name": "Rasa",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "拉脱维亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "拉脱维亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-rasa_lv-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-deniz_tr",
+      "name": "Deniz",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "土耳其语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "土耳其语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-deniz_tr-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-ava_fa",
+      "name": "Ava",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "波斯语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "波斯语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-ava_fa-1.mp3"
+        }
+      ],
+      "local_name": "آوا"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-or_he",
+      "name": "Or",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "希伯来语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "希伯来语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-or_he-1.mp3"
+        }
+      ],
+      "local_name": "אור"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-ayalguu_mn",
+      "name": "Ayalguu",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "蒙古语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "蒙古语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-ayalguu_mn-1.mp3"
+        }
+      ],
+      "local_name": "Аялгуу"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-zarja_sl",
+      "name": "Zarja",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "斯洛文尼亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "斯洛文尼亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-zarja_sl-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-ishiq_az",
+      "name": "Ishiq",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "阿塞拜疆语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "阿塞拜疆语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-ishiq_az-1.mp3"
+        }
+      ],
+      "local_name": "İşıq"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-zorza_pl",
+      "name": "Zorza",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "波兰语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "波兰语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-zorza_pl-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-alba_ca",
+      "name": "Alba",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "加泰罗尼亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "加泰罗尼亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-alba_ca-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-romduol_km",
+      "name": "Romduol",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "高棉语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "高棉语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-romduol_km-1.mp3"
+        }
+      ],
+      "local_name": "រំដួល"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-aurora_pt_br",
+      "name": "Aurora",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "巴西葡萄牙语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "巴西葡萄牙语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-aurora_pt_br-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-dao_lo",
+      "name": "Dao",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "老挝语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "老挝语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-dao_lo-1.mp3"
+        }
+      ],
+      "local_name": "ດາວ"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-tsiskari_ka",
+      "name": "Tsiskari",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "格鲁吉亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "格鲁吉亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-tsiskari_ka-1.mp3"
+        }
+      ],
+      "local_name": "ცისკარი"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-lente_af",
+      "name": "Lente",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "南非荷兰语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "南非荷兰语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-lente_af-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-kiran_ne",
+      "name": "Kiran",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "尼泊尔语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "尼泊尔语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-kiran_ne-1.mp3"
+        }
+      ],
+      "local_name": "किरण"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-zorka_be",
+      "name": "Zorka",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "白俄罗斯语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "白俄罗斯语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-zorka_be-1.mp3"
+        }
+      ],
+      "local_name": "Зорка"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-nilaav_ml",
+      "name": "Nilaav",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "马拉雅拉姆语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "马拉雅拉姆语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-nilaav_ml-1.mp3"
+        }
+      ],
+      "local_name": "നിലാവ്"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-staer_lb",
+      "name": "Staer",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "卢森堡语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "卢森堡语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-staer_lb-1.mp3"
+        }
+      ],
+      "local_name": "Stär"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-drita_sq",
+      "name": "Drita",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "阿尔巴尼亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "阿尔巴尼亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-drita_sq-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-nila_ta",
+      "name": "Nila",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "泰米尔语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "泰米尔语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-nila_ta-1.mp3"
+        }
+      ],
+      "local_name": "நிலா"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-aruna_si",
+      "name": "Aruna",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "僧伽罗语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "僧伽罗语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-aruna_si-1.mp3"
+        }
+      ],
+      "local_name": "අරුණ"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-vennela_te",
+      "name": "Vennela",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "泰卢固语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "泰卢固语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-vennela_te-1.mp3"
+        }
+      ],
+      "local_name": "వెన్నెల"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-sade_et",
+      "name": "Sade",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "爱沙尼亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "爱沙尼亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-sade_et-1.mp3"
+        }
+      ],
+      "local_name": "Säde"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-bituon_ceb",
+      "name": "Bituon",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "宿务语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "宿务语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-bituon_ceb-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-vedrina_bs",
+      "name": "Vedrina",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "波斯尼亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "波斯尼亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-vedrina_bs-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-layaung_my",
+      "name": "LaYaung",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "缅甸语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "缅甸语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-layaung_my-1.mp3"
+        }
+      ],
+      "local_name": "လရောင်"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-luys_hy",
+      "name": "Luys",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "亚美尼亚语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "亚美尼亚语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-luys_hy-1.mp3"
+        }
+      ],
+      "local_name": "Լույս"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-lumen_la",
+      "name": "Lumen",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "拉丁语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "拉丁语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-lumen_la-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-birta_is",
+      "name": "Birta",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "冰岛语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "冰岛语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-birta_is-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-zerniq_mt",
+      "name": "Zerniq",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "马耳他语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "马耳他语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-zerniq_mt-1.mp3"
+        }
+      ],
+      "local_name": "Żerniq"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-nuru_sw",
+      "name": "Nuru",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "斯瓦希里语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "斯瓦希里语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-nuru_sw-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-arai_kk",
+      "name": "Arai",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "哈萨克语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "哈萨克语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-arai_kk-1.mp3"
+        }
+      ],
+      "local_name": "Арай"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-zetwal_crs",
+      "name": "Zetwal",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "塞舌尔克里奥尔语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "塞舌尔克里奥尔语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-zetwal_crs-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-zoria_uk",
+      "name": "Zoria",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "乌克兰语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "乌克兰语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-zoria_uk-1.mp3"
+        }
+      ],
+      "local_name": "Зоря"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-nagi_ja",
+      "name": "Nagi",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "日语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "日语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-nagi_ja-1.mp3"
+        }
+      ],
+      "local_name": "凪"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-haneul_ko",
+      "name": "Haneul",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
         "韩语"
       ],
-      "preview_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250910/qwinef/KiKi.wav"
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "韩语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-haneul_ko-1.mp3"
+        }
+      ],
+      "local_name": "하늘"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-aube_fr",
+      "name": "Aube",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "法语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "法语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-aube_fr-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-lerche_de",
+      "name": "Lerche",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "德语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "德语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-lerche_de-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-veter_ru",
+      "name": "Veter",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "俄语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "俄语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-veter_ru-1.mp3"
+        }
+      ],
+      "local_name": "Ветер"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-rugiada_it",
+      "name": "Rugiada",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "意大利语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "意大利语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-rugiada_it-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-albor_es",
+      "name": "Albor",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "西班牙语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "西班牙语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-albor_es-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-farol_pt",
+      "name": "Farol",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "葡萄牙语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "葡萄牙语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-farol_pt-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-naseem_ar",
+      "name": "Naseem",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "阿拉伯语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "阿拉伯语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-naseem_ar-1.mp3"
+        }
+      ],
+      "local_name": "نسيم"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-embun_id",
+      "name": "Embun",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "印尼语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "印尼语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-embun_id-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-may_vi",
+      "name": "May",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "越南语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "越南语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-may_vi-1.mp3"
+        }
+      ],
+      "local_name": "Mây"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-bayu_ms",
+      "name": "Bayu",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "马来语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "马来语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-bayu_ms-1.mp3"
+        }
+      ]
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-sailom_th",
+      "name": "Sailom",
+      "gender": "男声",
+      "category": "小语种音色",
+      "languages": [
+        "泰语"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "泰语",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-sailom_th-1.mp3"
+        }
+      ],
+      "local_name": "สายลม"
+    },
+    {
+      "voice": "qwen-audio-3.1-tts-flash-hiraya_tl",
+      "name": "Hiraya",
+      "gender": "女声",
+      "category": "小语种音色",
+      "languages": [
+        "菲律宾语（他加禄语）"
+      ],
+      "regions": [
+        "cn-beijing",
+        "ap-southeast-1"
+      ],
+      "previews": [
+        {
+          "label": "菲律宾语（他加禄语）",
+          "url": "/assets/tts-previews/qwen-audio-3.1-tts-flash-hiraya_tl-1.mp3"
+        }
+      ]
     }
   ]
 }

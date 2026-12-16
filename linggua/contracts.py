@@ -1,6 +1,6 @@
 from typing import Literal
 from pydantic import BaseModel, Field, StringConstraints, field_validator
-from .tts_voices import TTS_VOICE_NAMES
+from .tts_voices import DEFAULT_TTS_VOICE, ENGLISH_TTS_VOICES
 from typing_extensions import Annotated
 
 Short = Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=160)]
@@ -86,14 +86,24 @@ class Preferences(BaseModel):
     rate: float = Field(default=.8,ge=.5,le=1.25)
     text_key: str | None = Field(default=None,max_length=512)
     asr_key: str | None = Field(default=None,max_length=512)
-    tts_voice: str = Field(default="Cherry",max_length=80)
+    tts_voice: str = Field(default=DEFAULT_TTS_VOICE,max_length=80)
 
     @field_validator("tts_voice")
     @classmethod
     def supported_voice(cls, value):
-        if value not in TTS_VOICE_NAMES:
-            raise ValueError("请选择 qwen3-tts-flash 支持的音色。")
+        if value not in ENGLISH_TTS_VOICES:
+            raise ValueError("请选择支持英文配音的系统音色。")
         return value
+
+
+class ProxySettings(BaseModel):
+    mode: Literal["system", "direct", "custom"]
+    url: str | None = None
+
+
+class NetworkSettings(BaseModel):
+    text_model: ProxySettings
+    bailian: ProxySettings
 
 
 class Help(BaseModel):

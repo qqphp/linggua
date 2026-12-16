@@ -72,13 +72,14 @@ class RequestLogTests(unittest.TestCase):
 
         client = httpx.Client
         with patch('linggua.integrations.speech.httpx.Client', side_effect=lambda **kwargs: client(transport=httpx.MockTransport(handler), **kwargs)):
-            speech.synthesize('Read this text.', {'workspace': 'test', 'tts_voice': 'Cherry'}, 'private-key')
+            speech.synthesize('Read this text.', {'workspace': 'test', 'tts_voice': 'Abby_v3.1'}, 'private-key')
         items = self.logs()['items']
         self.assertEqual({item['category'] for item in items}, {'文本大模型', '语音配音'})
         self.assertNotIn('PRIVATE RESPONSE', json.dumps(items))
         self.assertNotIn('private-signature', json.dumps(items))
         synthesis = next(item for item in items if item['category'] == '语音配音')
-        self.assertEqual(synthesis['parameters']['json']['input']['voice'], 'Cherry')
+        self.assertEqual(synthesis['parameters']['json']['input']['voice'], 'Abby_v3.1')
+        self.assertEqual(synthesis['parameters']['json']['model'], 'qwen-audio-3.1-tts-flash')
 
     def test_irrelevant_categories_are_not_written(self):
         excluded=['分级新闻','语音试听','视频封面','外部资源','YouTube字幕','YouTube下载',

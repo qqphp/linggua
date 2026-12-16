@@ -117,25 +117,27 @@ def cache(key, data):
         c.execute("INSERT OR REPLACE INTO cache VALUES(?,?,?)",(key,json.dumps(data,ensure_ascii=False),saved))
     return {"data":data,"saved":saved}
 
-def settings():
+def settings(preference_key="preferences"):
     with db() as c:
-        row = c.execute("SELECT value FROM setting WHERE key='preferences'").fetchone()
+        row = c.execute("SELECT value FROM setting WHERE key=?",(preference_key,)).fetchone()
     return json.loads(row[0]) if row else {}
 
 def secret(name):
-    import win32crypt
     with db() as c:
         row = c.execute("SELECT value FROM setting WHERE key=?",(name,)).fetchone()
-    return win32crypt.CryptUnprotectData(row[0],None,None,None,1)[1].decode() if row else ""
+    if not row:
+        return ""
+    import win32crypt
+    return win32crypt.CryptUnprotectData(row[0],None,None,None,1)[1].decode()
 
-def save_settings(data, keys):
+def save_settings(data, keys, *, preference_key="preferences"):
     encrypted = {}
     for name,value in keys.items():
         if value:
             import win32crypt
             encrypted[name] = win32crypt.CryptProtectData(value.encode(),"Linggua",None,None,None,1)
     with db() as c:
-        c.execute("INSERT OR REPLACE INTO setting VALUES('preferences',?)",(json.dumps(data),))
+        c.execute("INSERT OR REPLACE INTO setting VALUES(?,?)",(preference_key,json.dumps(data)))
         for name,value in keys.items():
             if value == "":
                 c.execute("DELETE FROM setting WHERE key=?",(name,))

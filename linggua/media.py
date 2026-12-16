@@ -14,6 +14,7 @@ from datetime import datetime
 import httpx
 
 from .db import media_dir, NOW, db, secret, settings, cache, cached
+from .integrations.network import proxy_options
 from .task_state import TaskError
 from .captions import PARSER_VERSION, parse_vtt, format_captions
 
@@ -289,7 +290,7 @@ def transcribe(job, stop):
     auth = {"Authorization":"Bearer "+token}
     model = "fun-asr"
     cloud = job["cloud_id"]
-    with httpx.Client(timeout=30) as client:
+    with httpx.Client(timeout=30,**proxy_options("bailian")) as client:
         if not cloud:
             with tempfile.TemporaryDirectory(dir=media_dir()) as name:
                 audio = Path(name)/(uuid.uuid4().hex+".mp3")

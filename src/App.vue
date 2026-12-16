@@ -115,7 +115,10 @@ const practiceSentence=computed(()=>sound.value[0]===vowels[1][0]?'Sit down and 
   "Listen to " + sound.value[2] + ", then listen to " + sound.value[3] + ".")
 const practicePairs=computed(()=>sound.value[0]===vowels[1][0]?
   [['sit','seat'],['ship','sheep'],['chip','cheap'],['fill','feel']]:[[sound.value[2],sound.value[3]]])
-const settingsSection=computed(()=>section.value==='logs'?'logs':section.value==='voice'?'voice':'model')
+const settingsSection=computed(() => {
+  const current = section.value
+  return current === 'logs' || current === 'voice' || current === 'network' ? current : 'model'
+})
 const modelSample=ref('A little progress every day adds up to fluency.')
 const modelResult=ref('')
 watch([()=>engine.value.text_url,()=>engine.value.model,textKey,modelSample],()=>modelResult.value='')

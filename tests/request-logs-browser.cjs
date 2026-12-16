@@ -7,12 +7,6 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
   let browserReports=0;page.on('request',r=>{if(r.url().includes('/request-logs/browser'))browserReports++});
-  const wav=Buffer.alloc(44+1600);
-  wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
-  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
-  wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);
-  wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
-  await page.route('https://help-static-aliyun-doc.aliyuncs.com/**',r=>r.fulfill({contentType:'audio/wav',body:wav}));
   await page.route('https://media.example/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'}));
   await page.goto(server.url+'/#settings/logs');
   await page.getByText('暂无请求日志。',{exact:true}).waitFor();

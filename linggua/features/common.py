@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from fastapi import HTTPException
 from ..db import db, settings
 from ..contracts import Preferences
-from ..tts_voices import TTS_VOICE_NAMES
+from ..tts_voices import effective_voice
 
 def error(message,code=400):
     raise HTTPException(code,message)
@@ -23,8 +23,7 @@ def settings_public():
     saved = settings()
     for field in fields.keys() & saved.keys():
         fields[field] = saved[field]
-    if fields["tts_voice"] not in TTS_VOICE_NAMES:
-        fields["tts_voice"] = "Cherry"
+    fields["tts_voice"] = effective_voice(fields["tts_voice"], fields["region"])
     return {**fields,"text_ready":"text_key" in keys,"asr_ready":"asr_key" in keys,
             "tts_ready":"asr_key" in keys and bool(fields["workspace"]),
             "ffmpeg":bool(shutil.which("ffmpeg") and shutil.which("ffprobe")),"node":bool(shutil.which("node"))}

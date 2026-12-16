@@ -27,7 +27,7 @@ class ReadingTests(unittest.TestCase):
         self.translation = {"title": "中文标题", "summary": "中文摘要", "paragraphs": ["完整的中文正文。"]}
         prefs = patch.multiple(reading, settings=lambda: {"text_url": "https://model.example/v1", "model": "test"},
                                secret=lambda name: "test-token",
-                               settings_public=lambda: {"tts_ready": True, "tts_voice": "Cherry", "workspace": "test"})
+                               settings_public=lambda: {"tts_ready": True, "tts_voice": "Abby_v3.1", "workspace": "test"})
         prefs.start()
         self.addCleanup(prefs.stop)
 
@@ -165,7 +165,7 @@ class ReadingTests(unittest.TestCase):
             self.assertNotIn("Source:", synthesize.call_args.args[0])
             self.assertNotIn("https://", synthesize.call_args.args[0])
             self.assertIn("Level 1", synthesize.call_args.args[0])
-            self.assertEqual(synthesize.call_args.args[1]["tts_voice"], "Cherry")
+            self.assertEqual(synthesize.call_args.args[1]["tts_voice"], "Abby_v3.1")
             self.client.post(path + "/translation", json={})
             self.client.post(path + "/speech", json={})
             self.assertEqual(translate.call_count, 1)

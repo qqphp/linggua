@@ -532,11 +532,14 @@ class LearnTest(unittest.TestCase):
         def handler(request):
             if request.method=="POST":
                 self.assertEqual(request.url.host,"ws-test.ap-southeast-1.maas.aliyuncs.com")
+                self.assertEqual(request.url.path,"/api/v1/services/audio/tts/SpeechSynthesizer")
                 self.assertEqual(request.headers["Authorization"],"Bearer test-key")
                 payload=json.loads(request.content)
-                self.assertEqual(payload["model"],"qwen3-tts-flash")
-                self.assertEqual(payload["input"]["voice"],"Serena")
-                self.assertEqual(payload["input"]["language_type"],"English")
+                self.assertEqual(payload["model"],"qwen-audio-3.1-tts-flash")
+                self.assertEqual(payload["input"]["voice"],"Emily_v3.1")
+                self.assertEqual(payload["input"]["language_hints"],["en"])
+                self.assertEqual(payload["input"]["format"],"wav")
+                self.assertEqual(payload["input"]["sample_rate"],24000)
                 chunks.append(payload["input"]["text"])
                 return httpx.Response(200,json={"output":{"audio":{"url":"http://mock.oss.aliyuncs.com/speech.wav"}}})
             self.assertEqual(request.url.scheme,"https")
@@ -545,7 +548,7 @@ class LearnTest(unittest.TestCase):
 
         client=httpx.Client
         with patch("linggua.integrations.text_model.httpx.Client",new=lambda **kwargs:client(transport=httpx.MockTransport(handler),**kwargs)):
-            result=synthesize("Hello "*120,{"workspace":"ws-test","region":"ap-southeast-1","tts_voice":"Serena"},"test-key")
+            result=synthesize("Hello "*120,{"workspace":"ws-test","region":"ap-southeast-1","tts_voice":"Emily_v3.1"},"test-key")
         self.assertEqual(len(chunks),2)
         self.assertTrue(all(len(chunk)<=600 for chunk in chunks))
         self.assertEqual(" ".join(chunks),("Hello "*120).strip())
