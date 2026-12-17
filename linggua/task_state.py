@@ -26,3 +26,14 @@ def recovery_action(job):
     if job["error_code"] == "cloud_failed":
         return "none"
     return "resume" if job["cloud_id"] else "retry"
+
+
+def available_action(job):
+    action = recovery_action(job)
+    if job["superseded"]:
+        return "none"
+    if job["kind"] == "download" and job["downloaded"] and job["state"] == "failed":
+        return "none"
+    if job["has_captions"] and action != "manual_check":
+        return "none"
+    return action

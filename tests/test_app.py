@@ -87,8 +87,7 @@ class LearnTest(unittest.TestCase):
     def test_grammar_help_and_quiz_validate_model_output(self):
         questions=[{'question':'She ___ here for ten years.','options':[],'answer':'has lived','explanation':'has + 过去分词，表示延续至今。'}]
         with TestClient(app) as client, \
-             patch('linggua.features.ai.settings',return_value={'text_url':'https://mock.example/v1','model':'mock'}), \
-             patch('linggua.features.ai.secret',return_value='mock-key'), \
+             patch('linggua.features.ai.text_model_settings',return_value=({'text_url':'https://mock.example/v1','model':'mock'},'mock-key')), \
              patch('linggua.integrations.text_model.explain') as explain:
             explain.return_value='核心结构：have / has + 过去分词。'
             result=client.post('/api/help',json={'kind':'grammar','text':'现在完成时'})
@@ -214,12 +213,14 @@ class LearnTest(unittest.TestCase):
 
     def test_model_test_uses_draft_without_saving_or_reusing_key_on_new_host(self):
         from linggua.db import settings
-        with TestClient(app) as client:
-            before=settings()
+        with tempfile.TemporaryDirectory() as directory, storage_context(directory), TestClient(create_app(directory,start_worker=False)) as client:
             saved={'text_url':'https://saved.example/v1','model':'saved-model'}
+            with db() as c:
+                c.execute("INSERT OR REPLACE INTO setting VALUES('preferences',?)",(json.dumps(saved),))
+                c.execute("INSERT INTO setting VALUES('text_key',?)",(b'encrypted',))
+            before=settings()
             draft={'text_url':'https://draft.example/v1','model':'draft-model','text_key':'mock-draft-key','text':'Hello.'}
-            with patch('linggua.features.settings.settings',return_value=saved), \
-                 patch('linggua.features.settings.secret',return_value='mock-saved-key') as key, \
+            with patch('linggua.db.decrypt_secret',return_value='mock-saved-key') as key, \
                  patch('linggua.integrations.text_model.explain',return_value='你好。') as explain:
                 result=client.post('/api/settings/test-model',json=draft)
                 self.assertEqual(result.json(),{'text':'你好。'})
@@ -232,7 +233,7 @@ class LearnTest(unittest.TestCase):
                 explain.assert_not_called()
                 result=client.post('/api/settings/test-model',json={**draft,'text_url':saved['text_url'],'text_key':None})
                 self.assertEqual(result.status_code,200)
-                key.assert_called_once_with('text_key')
+                key.assert_called_once_with(b'encrypted')
                 self.assertEqual(explain.call_args.args[-1],'mock-saved-key')
                 self.assertEqual(client.post('/api/settings/test-model',json={**draft,'text_key':''}).status_code,400)
             self.assertEqual(settings(),before)
@@ -260,8 +261,7 @@ class LearnTest(unittest.TestCase):
     def test_generated_vocabulary_validates_and_preserves_review_progress(self):
         payload={'meaning':'n. 好奇心','phonetic':'/ˌkjʊəriˈɒsəti/','sentence':'Curiosity helps us learn.'}
         with TestClient(app) as client, \
-             patch('linggua.features.ai.settings',return_value={'text_url':'https://mock.example/v1','model':'mock'}), \
-             patch('linggua.features.ai.secret',return_value='mock-key'), \
+             patch('linggua.features.ai.text_model_settings',return_value=({'text_url':'https://mock.example/v1','model':'mock'},'mock-key')), \
              patch('linggua.integrations.text_model.explain') as explain:
             explain.return_value='```json\n'+json.dumps(payload)+'\n```'
             result=client.post('/api/help',json={'kind':'vocabulary','text':'curiosity'})

@@ -126,10 +126,20 @@ def settings(preference_key="preferences"):
 def secret(name):
     with db() as c:
         row = c.execute("SELECT value FROM setting WHERE key=?",(name,)).fetchone()
-    if not row:
-        return ""
+    return decrypt_secret(row[0]) if row else ""
+
+def decrypt_secret(value):
     import win32crypt
-    return win32crypt.CryptUnprotectData(row[0],None,None,None,1)[1].decode()
+    return win32crypt.CryptUnprotectData(value,None,None,None,1)[1].decode()
+
+def text_model_settings(endpoint=None):
+    # Read both values from one snapshot, even if settings change during decryption.
+    with db() as c:
+        values = dict(c.execute("SELECT key,value FROM setting WHERE key IN ('preferences','text_key')"))
+    prefs = json.loads(values.get("preferences","{}"))
+    if "text_key" not in values or (endpoint is not None and not same_model_endpoint(prefs, endpoint)):
+        return prefs, ""
+    return prefs, decrypt_secret(values["text_key"])
 
 def same_model_endpoint(saved, url):
     return saved.get("text_url","").rstrip("/") == url.rstrip("/")

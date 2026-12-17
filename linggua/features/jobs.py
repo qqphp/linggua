@@ -2,7 +2,7 @@ import json
 import shutil
 from ..contracts import TaskView, Download
 from .. import tasks, media
-from ..task_state import latest_transcription, recovery_action
+from ..task_state import available_action, latest_transcription, recovery_action
 from fastapi import APIRouter
 from .common import error, folder_add, settings_public
 from ..db import NOW, db, rows
@@ -76,6 +76,7 @@ def clear_completed():
     return {"ok":True}
 
 # A historical failure can outlive both a later attempt and its completed queue entry.
+HISTORY_LIMIT = 30
 JOB_QUERY = """
     SELECT j.id,j.kind,j.video_id,j.state,j.progress,j.detail,j.updated,j.cloud_id,j.error_code,
            v.id IS NOT NULL AS downloaded, v.subtitle <> '[]' AS has_captions,
@@ -84,29 +85,24 @@ JOB_QUERY = """
     FROM job j LEFT JOIN video v ON v.id=j.video_id
 """
 
-def available_action(job):
-    action = recovery_action(job)
-    if job["superseded"]:
-        return "none"
-    if job["kind"] == "download" and job["downloaded"] and job["state"] == "failed":
-        return "none"
-    if job["has_captions"] and action != "manual_check":
-        return "none"
-    return action
-
 @router.get("/api/jobs", response_model=list[TaskView])
 def jobs():
     with db() as c:
         items = rows(c, JOB_QUERY + """
-            WHERE j.id IN (SELECT id FROM job ORDER BY id DESC LIMIT 30)
+            WHERE j.id IN (SELECT id FROM job ORDER BY id DESC LIMIT ?)
                OR j.state IN ('queued','running','merging')
                OR (j.kind='transcribe' AND j.state='failed'
                    AND (j.cloud_id IS NOT NULL OR j.error_code='submission_unknown'))
-            ORDER BY j.id DESC""")
-    for item in items:
-        item["recovery_action"] = available_action(item)
-        item["resumable"] = int(item["recovery_action"] == "resume")
-    return items
+            ORDER BY j.id DESC""", (HISTORY_LIMIT,))
+    visible = []
+    for index, item in enumerate(items):
+        action = available_action(item)
+        if index >= HISTORY_LIMIT and item["state"] == "failed" and action not in {"manual_check","resume"}:
+            continue
+        item["recovery_action"] = action
+        item["resumable"] = int(action == "resume")
+        visible.append(item)
+    return visible
 
 @router.post("/api/jobs/{job_id}/retry",status_code=202)
 def retry(job_id: int):

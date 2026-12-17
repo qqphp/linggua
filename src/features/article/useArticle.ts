@@ -6,6 +6,7 @@ function emptyDraft(){
 }
 
 export function useArticle(deps: {
+  route:Ref<string>
   failure:Ref<string>
   act:(action:()=>Promise<void>,success?:string)=>Promise<void>
   refresh:()=>Promise<void>
@@ -34,7 +35,7 @@ async function saveArticle() {
     const result=await api<{id:number}>('article',articleDraft.value)
     articleDraft.value=emptyDraft()
     autoChinese.value=false
-    deps.go('article/'+result.id)
+    if(deps.route.value==='articles/add')deps.go('article/'+result.id)
     await deps.refresh()
     if(translate)await deps.translateArticle(result.id)
   },'文章已入库')

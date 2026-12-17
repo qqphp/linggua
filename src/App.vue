@@ -125,7 +125,7 @@ const videoStudy=useVideoStudy({video,act,ai,busy,failure})
 const {resetVideo,stopVideo,player,speed}=videoStudy
 const {savedEngine:engine,loadSettings,form:settingsForm}=useSettings({speed,section,act})
 const {translateSegment,translateArticle}=useSegmentTranslation({article,video,act,ai})
-const {paragraphs,showChinese,editor}=useArticle({failure,act,refresh,go,engine,translateArticle,article})
+const {paragraphs,showChinese,editor}=useArticle({route,failure,act,refresh,go,engine,translateArticle,article})
 const reading=useReading({route})
 const {wordOpen,wordPage,wordDialog,wordDraft,tokens,openWord,fillMeaning,saveWord}=
   useVocabulary({page,section,folders,failure,act,refresh,go})

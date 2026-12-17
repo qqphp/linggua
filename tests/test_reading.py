@@ -25,7 +25,7 @@ class ReadingTests(unittest.TestCase):
                       for slug in ("first", "second")]
         self.calls = []
         self.translation = {"title": "中文标题", "summary": "中文摘要", "paragraphs": ["完整的中文正文。"]}
-        prefs = patch.multiple(reading, settings=lambda: {"text_url": "https://model.example/v1", "model": "test"},
+        prefs = patch.multiple(reading, text_model_settings=lambda: ({"text_url": "https://model.example/v1", "model": "test"}, "test-token"),
                                secret=lambda name: "test-token",
                                settings_public=lambda: {"tts_ready": True, "tts_voice": "Abby_v3.1", "workspace": "test"})
         prefs.start()
@@ -233,7 +233,8 @@ class ReadingTests(unittest.TestCase):
 
     def test_missing_configuration_and_invalid_routes_do_not_generate(self):
         path = self.prepare_study()
-        with patch.object(reading, "secret", return_value=""), \
+        with patch.object(reading, "text_model_settings", return_value=({}, "")), \
+                patch.object(reading, "secret", return_value=""), \
                 patch.object(reading.text_model, "explain") as translate, \
                 patch.object(reading.speech, "synthesize") as synthesize:
             self.assertEqual(self.client.post(path + "/translation", json={}).status_code, 400)

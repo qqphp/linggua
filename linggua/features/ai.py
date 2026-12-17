@@ -5,15 +5,15 @@ from ..integrations import text_model, speech as speech_provider
 from fastapi import APIRouter
 from ..contracts import Help, Speech, Vocabulary
 from .common import error, settings_public
-from ..db import NOW, db, secret, settings
+from ..db import NOW, db, secret, text_model_settings
 from fastapi.responses import Response
 
 router = APIRouter()
 
 @router.post("/api/help")
 def help_text(data: Help):
-    prefs = settings()
-    if not prefs.get("text_url") or not prefs.get("model") or not (key := secret("text_key")):
+    prefs, key = text_model_settings()
+    if not prefs.get("text_url") or not prefs.get("model") or not key:
         error("请先在设置中填写文字模型接口、模型名称和 API Key。")
     try:
         result=text_model.explain(data.kind,data.text,data.context,data.direction,prefs,key,use_cache=data.kind not in {"vocabulary","quiz","grammar_quiz"})

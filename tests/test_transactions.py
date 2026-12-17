@@ -109,3 +109,14 @@ class TransactionTests(unittest.TestCase):
         with db() as c:
             row = c.execute('SELECT state,cloud_id FROM job WHERE id=?',(job,)).fetchone()
             self.assertEqual(tuple(row),('queued','existing'))
+
+    def test_old_terminal_and_superseded_cloud_jobs_leave_history(self):
+        with db() as c:
+            c.execute("UPDATE video SET subtitle='[]' WHERE id='demo'")
+            c.executemany("""INSERT INTO job(kind,video_id,payload,state,updated,error_code,cloud_id)
+                VALUES('transcribe',?,'{}','failed','',?,?)""", [
+                    ('demo','network_error','old'),('demo','cloud_failed','terminal'),
+                    ('other','cloud_failed','other')])
+            c.executemany("""INSERT INTO job(kind,video_id,payload,state,updated)
+                VALUES('download',?,'{}','succeeded','')""", [(str(i),) for i in range(30)])
+        self.assertEqual(len(self.client.get('/api/jobs').json()),30)

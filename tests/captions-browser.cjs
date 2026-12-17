@@ -44,7 +44,30 @@ try{
   await page.locator('.toast').filter({hasText:'字幕已补全'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'重试获取字幕',exact:true}).count(),0);
   assert.equal(retries,3);
+  // An earlier poll can still be the freshest response while a later one is pending.
+  const slow=await browser.newPage();
+  slow.setDefaultTimeout(5000);
+  await slow.clock.install();
+  const polls=Array.from({length:3},()=>Promise.withResolvers());
+  let index=0;
+  await slow.route('**/api/jobs',r=>polls[index++]?.resolve(r));
+  await slow.goto(server.url+'/#videos/download');
+  const first=await polls[0].promise;
+  await slow.clock.runFor(3500);
+  const second=await polls[1].promise;
+  await first.fulfill({json:[{...job,detail:'first response'}]});
+  await slow.getByText(/first response/).waitFor();
+  await slow.clock.runFor(3500);
+  const third=await polls[2].promise;
+  await third.fulfill({json:[{...job,detail:'latest response'}]});
+  await slow.getByText(/latest response/).waitFor();
+  const finished=slow.waitForEvent('requestfinished',req=>req===second.request());
+  await second.fulfill({json:[{...job,detail:'obsolete response'}]});
+  await finished;
+  await slow.clock.runFor(100);
+  assert.match(await slow.locator('.job-item').innerText(),/latest response/);
+  await slow.close();
   assert.deepEqual(errors,[]);
-  console.log('PASS: immediate manual caption retry after 429, no cooldown or automatic retries, caption-only recovery, four widths');
+  console.log('PASS: immediate manual caption retry after 429, no cooldown or automatic retries, caption-only recovery, overlapping polls, four widths');
 }finally{await browser.close();await server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -55,11 +55,12 @@ async function download() {
 async function clearJobs(){await deps.act(async()=>{await api('jobs/completed',{},'DELETE');await poll()})}
 async function pasteLink(){await deps.act(async()=>{url.value=(await navigator.clipboard.readText()).trim()})}
 const states:Record<string,string> = {queued:'等待中',running:'处理中',merging:'合并与校验',failed:'失败',succeeded:'已完成'}
-let pollVersion=0
+let pollVersion=0, appliedVersion=0
 async function poll() {
   const version=++pollVersion
   const items=await api<Job[]>('jobs')
-  if(version!==pollVersion)return
+  if(version<appliedVersion)return
+  appliedVersion=version
   const nextStates=new Map(items.map(job=>[job.id,job.state]))
   const completed=jobs.value.filter(job=>{
     const state=nextStates.get(job.id)

@@ -15,7 +15,7 @@ from fastapi import APIRouter, HTTPException, Path, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, StringConstraints
 
-from ..db import cache, cached, db, media_dir, secret, settings
+from ..db import cache, cached, db, media_dir, secret, text_model_settings
 from ..integrations import speech, text_model
 from .common import settings_public
 
@@ -162,8 +162,8 @@ def translate(slug: Slug, level: Level):
         saved = cached(key)
         if saved:
             return saved["data"]
-        prefs = settings()
-        if not prefs.get("text_url") or not prefs.get("model") or not (token := secret("text_key")):
+        prefs, token = text_model_settings()
+        if not prefs.get("text_url") or not prefs.get("model") or not token:
             raise HTTPException(400, "请先在设置中填写文字模型接口、模型名称和 API Key。")
         try:
             result = text_model.explain("reading_translation", json.dumps(material, ensure_ascii=False),
