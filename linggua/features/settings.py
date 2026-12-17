@@ -3,7 +3,7 @@ from ..integrations import text_model
 from fastapi import APIRouter
 from ..contracts import ModelTest, NetworkSettings, Preferences
 from .common import error, settings_public, validate_text_url
-from ..db import save_settings, secret, settings
+from ..db import same_model_endpoint, save_settings, secret, settings
 from ..integrations.network import NETWORK_PREFERENCES, PROXY_KEYS, proxy_address
 from ..tts_voices import ENGLISH_TTS_VOICES, TTS_VOICES
 
@@ -22,7 +22,10 @@ def put_settings(data: Preferences):
     validate_text_url(data.text_url)
     if data.region not in ENGLISH_TTS_VOICES[data.tts_voice]:
         error("所选音色不支持当前百炼地域，请重新选择。", 422)
-    save_settings(data.model_dump(exclude={"text_key","asr_key"}),{"text_key":data.text_key,"asr_key":data.asr_key})
+    try:
+        save_settings(data.model_dump(exclude={"text_key","asr_key"}),{"text_key":data.text_key,"asr_key":data.asr_key})
+    except ValueError as exc:
+        error(str(exc))
     return settings_public()
 
 
@@ -63,7 +66,7 @@ def test_model(data: ModelTest):
     validate_text_url(data.text_url)
     prefs={"text_url":data.text_url,"model":data.model}
     key=data.text_key
-    if key is None and settings().get("text_url","").rstrip("/")==data.text_url.rstrip("/"):
+    if key is None and same_model_endpoint(settings(),data.text_url):
         key=secret("text_key")
     if not key:
         error("请填写当前接口的 API Key。更换接口地址时需重新填写密钥。")

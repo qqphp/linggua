@@ -133,9 +133,10 @@ def audio_path(identity):
 
 
 def saved_study(slug, version):
-    _, identity = study_material(slug, version)
+    material, identity = study_material(slug, version)
     translation = cached("reading:translation:v1:" + identity)
-    return {"translation": translation["data"] if translation else None,
+    return {"paragraphs": material["paragraphs"],
+            "translation": translation["data"] if translation else None,
             "audio_url": f"/api/reading/article/{slug}/level/{version['level']}/audio" if audio_path(identity).is_file() else ""}
 
 
@@ -149,8 +150,7 @@ def article(slug: Slug):
 def reading_level(slug: Slug, level: Level):
     data = article(slug)["data"]
     version = next(item for item in data["levels"] if item["level"] == level)
-    return {"data": {**version, "slug": slug, "article_title": data["title"],
-                     "paragraphs": re.split(r"\n\s*\n", version["content"])}}
+    return {"data": {**version, "slug": slug, "article_title": data["title"]}}
 
 
 @router.post("/article/{slug}/level/{level}/translation")

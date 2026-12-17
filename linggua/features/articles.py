@@ -38,6 +38,7 @@ def add_article(data: Article):
     if not body:
         error("请输入英文正文。")
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         existing = c.execute("SELECT id FROM article WHERE url=?",(data.url,)).fetchone() if data.url else None
         if existing:
             return {"id":existing["id"]}

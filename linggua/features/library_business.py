@@ -1,6 +1,7 @@
 from ..contracts import FolderKind, Short, Folder, FolderRemoval
 from .common import error, folder_add
 from ..db import db, rows
+from .words_business import merge_meanings
 
 def folder_transaction(data: Folder):
     reserved = {"video":"未归入合集","article":"未分类"}.get(data.kind)
@@ -8,6 +9,9 @@ def folder_transaction(data: Folder):
         error("系统默认分类不可修改。")
     field,table = {"video":("collection","video"),"article":("category","article"),"word":("deck","word")}[data.kind]
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if data.previous and not c.execute("SELECT 1 FROM folder WHERE kind=? AND name=?",(data.kind,data.previous)).fetchone():
+            error("找不到分类。",404)
         if not data.previous and c.execute("SELECT 1 FROM folder WHERE kind=? AND name=?",(data.kind,data.name)).fetchone():
             error("已有同名分类。",409)
         if data.previous and data.previous!=data.name:
@@ -37,9 +41,9 @@ def remove_folder_transaction(kind: FolderKind,name: Short,data: FolderRemoval):
                     c.execute("UPDATE word SET deck=? WHERE id=?",(data.move_to,old["id"]))
                     continue
                 c.execute("INSERT OR IGNORE INTO example SELECT ?,sentence,source FROM example WHERE word_id=?",(current["id"],old["id"]))
-                meanings="；".join(dict.fromkeys((current["meaning"]+"；"+old["meaning"]).split("；")))
+                meanings=merge_meanings(current["meaning"],old["meaning"])
                 c.execute("UPDATE word SET meaning=?,due=?,step=?,phonetic=? WHERE id=?",
-                          (meanings[:500],min(current["due"],old["due"]),min(current["step"],old["step"]),current["phonetic"] or old["phonetic"],current["id"]))
+                          (meanings,min(current["due"],old["due"]),min(current["step"],old["step"]),current["phonetic"] or old["phonetic"],current["id"]))
                 c.execute("DELETE FROM word WHERE id=?",(old["id"],))
         else:
             field = "category" if kind=="article" else "collection"

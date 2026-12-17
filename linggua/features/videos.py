@@ -10,6 +10,7 @@ from ..db import media_dir, NOW, ROOT, db
 from pathlib import Path
 from .. import media
 from ..request_log import record
+from ..task_state import latest_transcription, recovery_action
 
 router = APIRouter()
 
@@ -17,9 +18,14 @@ router = APIRouter()
 def video(video_id: str):
     with db() as c:
         row = c.execute("SELECT * FROM video WHERE id=?",(video_id,)).fetchone()
-    if not row:
-        error("找不到视频。",404)
-    return {**dict(row),"subtitle":json.loads(row["subtitle"])}
+        if not row:
+            error("找不到视频。",404)
+        item = {**dict(row),"subtitle":json.loads(row["subtitle"])}
+        if not item["subtitle"]:
+            previous = latest_transcription(c, video_id)
+            if previous and recovery_action(previous) == "manual_check":
+                item["unconfirmed_job_id"] = previous["id"]
+        return item
 
 @router.get("/api/video/{video_id}/media")
 def video_file(video_id: str):

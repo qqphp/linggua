@@ -2,17 +2,16 @@ import threading
 import subprocess
 import httpx
 from .db import db, NOW
+from . import media
+from .task_state import update
 
 WAKE = threading.Event()
 
-def update(job_id,state,detail="",progress=None,error_code=""):
-    with db() as c:
-        c.execute("UPDATE job SET state=?,detail=?,progress=?,updated=?,error_code=? WHERE id=?",
-                  (state,detail,progress,NOW(),error_code,job_id))
-
 def worker(stop):
-    from . import media
     with db() as c:
+        c.execute("""UPDATE job SET state='failed',error_code='submission_unknown',
+                  detail='百炼提交结果未知，请先在百炼控制台确认是否已生成任务。'
+                  WHERE state='running' AND error_code='submitting' AND cloud_id IS NULL""")
         c.execute("""UPDATE job SET state=CASE WHEN cloud_id IS NULL THEN 'failed' ELSE 'queued' END,
                   error_code='interrupted', detail=CASE WHEN cloud_id IS NULL THEN '上次运行中断，请检查后重试' ELSE '等待续查百炼' END
                   WHERE state IN ('running','merging')""")

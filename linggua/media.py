@@ -15,12 +15,11 @@ import httpx
 
 from .db import media_dir, NOW, db, secret, settings, cache, cached
 from .integrations.network import proxy_options
-from .task_state import TaskError
+from .task_state import TaskError, update
 from .captions import PARSER_VERSION, parse_vtt, format_captions
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YTDLP = [sys.executable,"-m","yt_dlp","--ignore-config","--no-playlist","--js-runtimes","node","--socket-timeout","20","--encoding","utf-8","--extractor-args","youtube:skip=translated_subs"]
-from .tasks import update
 POSTER_LOCK = threading.Lock()
 CAPTION_LOCK = threading.Lock()
 
@@ -308,17 +307,19 @@ def transcribe(job, stop):
                 with audio.open("rb") as f:
                     client.post(policy["upload_host"],data={**form,"key":key,"success_action_status":"200"},
                                 files={"file":(audio.name,f,"audio/mpeg")},timeout=180).raise_for_status()
-                update(job_id,"running","正在提交百炼任务")
+                update(job_id,"running","正在提交百炼任务",error_code="submitting")
                 try:
                     result = client.post(origin+"/services/audio/asr/transcription",headers={**auth,
                         "X-DashScope-Async":"enable","X-DashScope-OssResourceResolve":"enable"},
                         json={"model":model,"input":{"file_urls":["oss://"+key]},
                               "parameters":{"channel_id":[0],"language_hints":["en"]}}).raise_for_status().json()
                     cloud = result["output"]["task_id"]
-                except (httpx.TransportError,KeyError,ValueError) as exc:
+                    if not isinstance(cloud, str) or not cloud.strip():
+                        raise ValueError("缺少云端任务编号")
+                except (httpx.HTTPError,KeyError,TypeError,ValueError) as exc:
                     raise TaskError("百炼提交结果未知，请先在百炼控制台确认是否已生成任务。","submission_unknown") from exc
                 with db() as c:
-                    c.execute("UPDATE job SET cloud_id=? WHERE id=?",(cloud,job_id))
+                    c.execute("UPDATE job SET cloud_id=?,error_code='' WHERE id=?",(cloud,job_id))
         update(job_id,"running","百炼正在转写，可关闭页面后继续查看")
         deadline = time.monotonic()+3600
         while not stop.is_set() and time.monotonic()<deadline:
@@ -327,7 +328,7 @@ def transcribe(job, stop):
             if state=="SUCCEEDED":
                 result = response["results"][0]
                 if result["subtask_status"]!="SUCCEEDED":
-                    raise ValueError("百炼未能转写该音轨。")
+                    raise TaskError("百炼未能转写该音轨。","cloud_failed")
                 link = result["transcription_url"]
                 if not aliyun_host(link):
                     raise ValueError("百炼返回的字幕地址无效。")
@@ -336,7 +337,7 @@ def transcribe(job, stop):
                         for track in data["transcripts"] for s in track.get("sentences",[])
                         if s["end_time"]>s["begin_time"]>=0 and s["text"].strip()]
                 if not cues:
-                    raise ValueError("百炼未识别出带时间戳的英文句子。")
+                    raise TaskError("百炼未识别出带时间戳的英文句子。","cloud_failed")
                 with db() as c:
                     c.execute("UPDATE video SET subtitle=? WHERE id=? AND subtitle='[]'",
                               (json.dumps(sorted(cues),ensure_ascii=False),video_id))

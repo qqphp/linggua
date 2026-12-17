@@ -6,14 +6,21 @@ from datetime import date, timedelta
 def normalize(value):
     return " ".join(value.casefold().replace("’","'").split())
 
+def merge_meanings(current, incoming):
+    parts = (part.strip() for part in (current+"；"+incoming).split("；"))
+    return "；".join(dict.fromkeys(part for part in parts if part))[:500]
+
 def save_word_transaction(data: Word):
     with db() as c:
         folder_add(c,"word",data.deck)
+        normalized = normalize(data.term)
+        existing = c.execute("SELECT meaning FROM word WHERE deck=? AND normalized=?",
+                             (data.deck,normalized)).fetchone()
+        meaning = merge_meanings(existing["meaning"] if existing else "", data.meaning)
         row = c.execute("""INSERT INTO word(deck,term,normalized,meaning,due,phonetic) VALUES(?,?,?,?,?,?)
-             ON CONFLICT(deck,normalized) DO UPDATE SET meaning=CASE WHEN instr(word.meaning,excluded.meaning)>0
-             THEN word.meaning ELSE substr(word.meaning || '；' || excluded.meaning,1,500) END,
+             ON CONFLICT(deck,normalized) DO UPDATE SET meaning=excluded.meaning,
              phonetic=CASE WHEN excluded.phonetic<>'' THEN excluded.phonetic ELSE word.phonetic END RETURNING id""",
-             (data.deck,data.term,normalize(data.term),data.meaning,current_day(),data.phonetic)).fetchone()
+             (data.deck,data.term,normalized,meaning,current_day(),data.phonetic)).fetchone()
         if data.sentence:
             c.execute("INSERT OR IGNORE INTO example VALUES(?,?,?)",(row["id"],data.sentence,data.source))
     return {"id":row["id"]}

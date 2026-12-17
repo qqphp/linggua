@@ -62,6 +62,7 @@ def initialize():
         CREATE TABLE IF NOT EXISTS job(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,video_id TEXT NOT NULL,
           payload TEXT NOT NULL,state TEXT NOT NULL, progress INTEGER, detail TEXT NOT NULL DEFAULT '',
           cloud_id TEXT, updated TEXT NOT NULL);
+        CREATE INDEX IF NOT EXISTS job_history ON job(kind,video_id,id);
         CREATE UNIQUE INDEX IF NOT EXISTS active_job ON job(kind,video_id) WHERE state IN ('queued','running','merging');
         CREATE TABLE IF NOT EXISTS setting(key TEXT PRIMARY KEY,value BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY,body TEXT NOT NULL,saved TEXT NOT NULL);
@@ -130,6 +131,10 @@ def secret(name):
     import win32crypt
     return win32crypt.CryptUnprotectData(row[0],None,None,None,1)[1].decode()
 
+def same_model_endpoint(saved, url):
+    return saved.get("text_url","").rstrip("/") == url.rstrip("/")
+
+
 def save_settings(data, keys, *, preference_key="preferences"):
     encrypted = {}
     for name,value in keys.items():
@@ -137,6 +142,13 @@ def save_settings(data, keys, *, preference_key="preferences"):
             import win32crypt
             encrypted[name] = win32crypt.CryptProtectData(value.encode(),"Linggua",None,None,None,1)
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if preference_key == "preferences" and keys.get("text_key") is None:
+            previous = c.execute("SELECT value FROM setting WHERE key='preferences'").fetchone()
+            saved = json.loads(previous[0]) if previous else {}
+            if not same_model_endpoint(saved, data.get("text_url","")) and c.execute(
+                    "SELECT 1 FROM setting WHERE key='text_key'").fetchone():
+                raise ValueError("更换文字接口地址时，请重新填写或清除原密钥。")
         c.execute("INSERT OR REPLACE INTO setting VALUES(?,?)",(preference_key,json.dumps(data)))
         for name,value in keys.items():
             if value == "":

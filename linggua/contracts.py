@@ -137,6 +137,7 @@ class VideoDetail(BaseModel):
     duration: float
     collection: str
     subtitle: list[tuple[int,int,str,str,str]]
+    unconfirmed_job_id: int | None = None
     position: float
     updated: str
     demo: int

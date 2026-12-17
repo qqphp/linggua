@@ -388,6 +388,8 @@ class LearnTest(unittest.TestCase):
                 return httpx.Response(200)
             if request.url.path.endswith('/asr/transcription'):
                 self.assertEqual(request.headers['X-DashScope-OssResourceResolve'],'enable')
+                with db() as c:
+                    self.assertEqual(c.execute('SELECT error_code FROM job WHERE id=?',(job_id,)).fetchone()[0],'submitting')
                 payload = json.loads(request.content)
                 self.assertEqual(payload['model'],'fun-asr')
                 self.assertTrue(payload['input']['file_urls'][0].startswith('oss://dashscope-instant/test/'))

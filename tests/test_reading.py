@@ -69,7 +69,8 @@ class ReadingTests(unittest.TestCase):
                 self.assertIn("Source:", story["levels"][0]["content"])
                 for level in (1, 2, 3):
                     result = reopened.get(f"/api/reading/article/{item['slug']}/level/{level}").json()["data"]
-                    self.assertEqual(result["paragraphs"][0], "Full English paragraph.")
+                    self.assertEqual(result["paragraphs"], ["Full English paragraph."])
+                    self.assertEqual(result["paragraphs"], story["levels"][level-1]["paragraphs"])
             self.assertEqual(len(reopened.get("/api/reading/search?q=SPACE&topic=science&level=2").json()["data"]), 2)
             self.assertEqual(reopened.post("/api/reading/sync", json={}).json()["saved"], 2)
         with storage_context(self.directory.name):

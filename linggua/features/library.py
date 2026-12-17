@@ -10,6 +10,7 @@ router = APIRouter()
 @router.get("/api/library")
 def library():
     with db() as c:
+        c.execute("BEGIN")
         videos = rows(c,"SELECT id,title,duration,collection,position,updated,demo,completed FROM video ORDER BY demo DESC,rowid DESC")
         articles = rows(c,"SELECT id,title,category,source,url,published,position,updated,demo,completed,json_array_length(body) AS paragraphs,CASE WHEN length(cover)>0 THEN 1 ELSE 0 END AS has_cover FROM article ORDER BY demo DESC,id DESC")
         words = rows(c,"SELECT * FROM word ORDER BY due,id")
@@ -52,6 +53,8 @@ def favorite(kind: Literal["article","video"],item: str,enabled: bool):
 
 @router.put("/api/folders/{kind}/{item}")
 def assign(kind: Literal["video","article"],item: str,data: Folder):
+    if data.kind != kind:
+        error("分类类型与内容不匹配。")
     field = "collection" if kind=="video" else "category"
     with db() as c:
         folder_add(c,kind,data.name)
