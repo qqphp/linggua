@@ -14,8 +14,6 @@ export function useSounds(deps: {
 const voices=ref<SpeechSynthesisVoice[]>([])
 const dialect=ref<'US'|'GB'>('US')
 const sound=ref(vowels[1])
-const practiceSentence=computed(()=>sound.value[0]===vowels[1][0]?'Sit down and take a seat — this is the cheapest chip.':
-  "Listen to " + sound.value[2] + ", then listen to " + sound.value[3] + ".")
 const practicePairs=computed(()=>sound.value[0]===vowels[1][0]?
   [['sit','seat'],['ship','sheep'],['chip','cheap'],['fill','feel']]:[[sound.value[2],sound.value[3]]])
 const phonemeGroups = [{ label: '元音', items: vowels }, { label: '辅音', items: consonants }]
@@ -33,12 +31,18 @@ const previewPlayer=ref<HTMLAudioElement>()
 function stopPreview(){previewPlayer.value?.pause()}
 watch([dialect,deps.route,capture.recording],stopPreview)
 onBeforeUnmount(stopPreview)
-async function preview(word?:string){
+function preview(word?:string){
+  return playSample(dialect.value+'/'+(word?'words/'+word:'phonemes/'+symbol.value))
+}
+function playSentence(rate?:number){
+  return playSample('sentences/'+sound.value[0],rate)
+}
+async function playSample(path:string,rate=deps.engine.value.rate){
   window.speechSynthesis?.cancel()
   capture.recordedPlayer.value?.pause()
   const player=previewPlayer.value!
-  player.src='/assets/sounds/'+dialect.value+'/'+(word?'words/'+word:'phonemes/'+symbol.value)+'.mp3'
-  player.playbackRate=deps.engine.value.rate
+  player.src='/assets/sounds/'+path+'.mp3?human'
+  player.playbackRate=rate
   try {await player.play()}
   catch(error){
     if((error as Error).name!=='AbortError')deps.failure.value='无法播放本地发音示范，请检查音频文件。'
@@ -56,5 +60,5 @@ function speak(text:string, variant=dialect.value, rate=deps.engine.value.rate){
   utterance.onerror=event=>{if(!['interrupted','canceled'].includes(event.error)) deps.failure.value='朗读失败，请检查系统语音设置。'}
   speechSynthesis.cancel(); speechSynthesis.speak(utterance)
 }
-return {...capture,speak,preview,previewPlayer,symbol,dialect,sound,phonemeGroups,practiceSentence,practicePairs,vowels}
+return {...capture,speak,preview,previewPlayer,symbol,dialect,sound,phonemeGroups,playSentence,practicePairs,vowels}
 }

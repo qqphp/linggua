@@ -67,19 +67,19 @@ export const lessons = [
     questions:[{text:'The room ___ every day.',options:['is cleaned','cleaned','is cleaning'],answer:'is cleaned',why:'房间是被打扫的，every day 对应一般现在时的被动语态。'},{text:'The letter was ___ yesterday. (send)',options:[],answer:'sent',why:'被动结构 was 后用 send 的过去分词 sent。'}]}
 ]
 export const vowels = [
- ['iː','i','sheep','ship'],['ɪ','ɪ','ship','sheep'],['e','ɛ','bed','bad'],['æ','æ','bad','bed'],['ʌ','ʌ','cup','cop'],
- ['ɒ','ɑ','cot','cut'],['ɔː','ɔ','caught','cot'],['ɑː','ɑ','father','further'],['ʊ','ʊ','full','fool'],['uː','u','fool','full'],
- ['ɜː','ɝ','bird','bed'],['ə','ə','about','abound'],['eɪ','eɪ','late','let'],['aɪ','aɪ','light','late'],
- ['ɔɪ','ɔɪ','boy','buy'],['əʊ','oʊ','coat','cot'],['aʊ','aʊ','house','hose'],
- ['ɪə','ɪr','near','knee'],['eə','ɛr','hair','hey'],['ʊə','ʊr','tour','two']
+ ['iː','i','sheep','ship',"Ziri breeds sheep."],['ɪ','ɪ','ship','sheep',"If you want to sit, bring yourself a chair."],['e','ɛ','bed','bad',"As I was tired, I went to bed."],['æ','æ','bad','bed',"Everything's bad."],['ʌ','ʌ','cup','cop',"The cup is light."],
+ ['ɒ','ɑ','cot','cut',"The milk is hot."],['ɔː','ɔ','caught','cot',"The police caught him."],['ɑː','ɑ','father','further',"He's our father."],['ʊ','ʊ','full','fool',"He lay on the mat at full length."],['uː','u','fool','full',"That food is delicious."],
+ ['ɜː','ɝ','bird','bed',"Feed the bird!"],['ə','ə','about','abound',"I'll write about this."],['eɪ','eɪ','late','let',"She came late as usual."],['aɪ','aɪ','light','late',"I buy butter."],
+ ['ɔɪ','ɔɪ','boy','buy',"He remembers Walid as a boy."],['əʊ','oʊ','coat','cot',"She's not home."],['aʊ','aʊ','house','hose',"It's a big house."],
+ ['ɪə','ɪr','near','knee',"My house is near Tokyo Tower."],['eə','ɛr','hair','hey',"She has yellow hair."],['ʊə','ʊr','tour','two',"What do you say to a bus tour next Saturday?"]
 ]
 export const consonants = [
- ['p','p','pat','bat'],['b','b','bat','pat'],['t','t','tie','die'],['d','d','die','tie'],
- ['k','k','coat','goat'],['ɡ','ɡ','goat','coat'],['f','f','fan','van'],['v','v','van','fan'],
- ['θ','θ','thin','sin'],['ð','ð','then','den'],['s','s','sip','zip'],['z','z','zip','sip'],
- ['ʃ','ʃ','ship','sip'],['ʒ','ʒ','measure','major'],['h','h','heat','eat'],['tʃ','tʃ','cheap','jeep'],
- ['dʒ','dʒ','jeep','cheap'],['m','m','map','nap'],['n','n','nap','map'],['ŋ','ŋ','sing','sin'],
- ['l','l','light','right'],['r','r','right','light'],['j','j','yes','less'],['w','w','west','vest']
+ ['p','p','pat','bat',"Please respond."],['b','b','bat','pat',"It's blue."],['t','t','tie','die',"Tom's the only one wearing a tie."],['d','d','die','tie',"The dog is big."],
+ ['k','k','coat','goat',"My cat is sick."],['ɡ','ɡ','goat','coat',"Here we go!"],['f','f','fan','van',"I'm going first."],['v','v','van','fan',"You're very calm."],
+ ['θ','θ','thin','sin',"She disappeared into thin air."],['ð','ð','then','den',"Then do it!"],['s','s','sip','zip',"The sun rose from the sea."],['z','z','zip','sip',"Music is boring."],
+ ['ʃ','ʃ','ship','sip',"She paid."],['ʒ','ʒ','measure','major',"It will be my pleasure."],['h','h','heat','eat',"It needs to cook over low heat."],['tʃ','tʃ','cheap','jeep',"Watch where you step!"],
+ ['dʒ','dʒ','jeep','cheap',"Juice, please."],['m','m','map','nap',"She's my mother."],['n','n','nap','map',"No parking."],['ŋ','ŋ','sing','sin',"My soul sings."],
+ ['l','l','light','right',"Light the stove."],['r','r','right','light',"Read that!"],['j','j','yes','less',"Yes, why not?"],['w','w','west','vest',"We work."]
 ]
 
 export const grammarArticle = [
