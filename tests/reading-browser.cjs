@@ -9,7 +9,7 @@ try{
   require('node:fs').mkdirSync('.qa-architecture',{recursive:true});
   page.on('pageerror',e=>errors.push(e.message));
   const stories=Array.from({length:25},(_,i)=>({slug:'story-'+i,title:'English story '+i,topic:i%2?'Science':'World',excerpt:'A short story for English learners.',created_at:'2026-12-07 10:00:00'}));
-  const levels=[1,2,3].map(level=>({level,title:'Reading level '+level,summary:'Summary '+level,content:'Paragraph for level '+level+'.\n\nSource: Original reporting.\nhttps://example.com/source'}));
+  const levels=[1,2,3].map(level=>({level,title:'Reading level '+level,summary:'Summary '+level,paragraphs:['Paragraph for level '+level+'.'],content:'Paragraph for level '+level+'.\n\nSource: Original reporting.\nhttps://example.com/source'}));
   const wav=Buffer.alloc(44+8000*2*5);
   wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
   wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);

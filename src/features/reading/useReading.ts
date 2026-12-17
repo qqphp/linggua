@@ -6,7 +6,7 @@ export interface ReadingStory {
   created_at?:string; date_published?:string;
 }
 interface ReadingTranslation {title:string;summary:string;paragraphs:string[]}
-export interface ReadingLevel {level:number; title:string; summary:string; content:string; paragraphs?:string[]; translation?:ReadingTranslation|null; audio_url?:string}
+export interface ReadingLevel {level:number; title:string; summary:string; content:string; paragraphs:string[]; translation?:ReadingTranslation|null; audio_url?:string}
 export interface ReadingArticle extends ReadingStory {levels:ReadingLevel[]}
 
 export function useReading({route}:{route:Ref<string>}) {
@@ -28,7 +28,7 @@ export function useReading({route}:{route:Ref<string>}) {
     (!searched.value || (item.title+' '+(item.excerpt || item.summary || '')).toLowerCase().includes(searched.value))))
   const pages=computed(()=>Math.max(1,Math.ceil(filtered.value.length/12)))
   const visible=computed(()=>filtered.value.slice((currentPage.value-1)*12,currentPage.value*12))
-  const paragraphs=computed(()=>version.value?.paragraphs || version.value?.content.split(/\n\s*\n/).filter(Boolean) || [])
+  const paragraphs=computed(()=>version.value?.paragraphs || [])
   const readingUrl=computed(()=>article.value?'https://newsbylevels.com/news/'+article.value.slug+'/level-'+level.value+'/':'')
   const worksheetUrl=computed(()=>article.value?'https://newsbylevels.com/worksheet.php?'+new URLSearchParams({slug:article.value.slug,level:String(level.value)}):'')
   async function load() {
@@ -52,10 +52,7 @@ export function useReading({route}:{route:Ref<string>}) {
       if(slug) {
         const story=await api<{data:ReadingArticle}>('reading/article/'+encodeURIComponent(slug))
         if(request===requestId && route.value===path){
-          article.value={...story.data,levels:story.data.levels.map(item=>{
-            const content=item.content.split(/^\s*Sources?\s*:/im)[0].trim()
-            return {...item,content,paragraphs:content.split(/\n\s*\n/).filter(Boolean)}
-          })}
+          article.value=story.data
           version.value=article.value.levels.find(item=>item.level===level.value)
         }
       } else if(!stories.value.length) {

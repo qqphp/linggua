@@ -1,32 +1,20 @@
 <script setup lang="ts">
-import type {Library, Stats} from '../../api'
+import {toRefs, type UnwrapRef} from 'vue'
+import type {useDashboard} from '../dashboard/useDashboard'
+import type {Kind, Library, Stats, Word} from '../../api'
 
-import {type Kind} from '../../api'
-
-import {toRefs, type UnwrapRef, type Ref, type ComputedRef} from 'vue'
-const props=defineProps<{state:{activityNames: UnwrapRef<Record<string, string>>;
-busy: boolean;
-changeStatsDate: UnwrapRef<(event: Event) => void>;
-dashboard: UnwrapRef<ComputedRef<Stats>>;
-dashboardDate: UnwrapRef<ComputedRef<string>>;
-dashboardSeconds: UnwrapRef<ComputedRef<number>>;
-dashboardWeek: UnwrapRef<ComputedRef<{ date: string; label: string; seconds: number; }[]>>;
-dayTimeline: UnwrapRef<ComputedRef<{ hour: number; items: { hour: number; kind: string; seconds: number; }[]; seconds: number; }[]>>;
-due: UnwrapRef<ComputedRef<{ phonetic?: string | undefined; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string; }[]; }[]>>;
-filter: UnwrapRef<Ref<string, string>>;
-folders: UnwrapRef<(target: Kind) => string[]>;
-kind: UnwrapRef<ComputedRef<Kind>>;
-lib: Library;
-libraryProgress: UnwrapRef<ComputedRef<{ label: string; count: number; total: number; kind: string; }[]>>;
-resume: UnwrapRef<ComputedRef<{ path: string; kind: string; completed?: number | undefined; id: string; title: string; position: number; duration: number; collection: string; updated: string; demo: number; subtitle?: [number, number, string, string, string][] | undefined; } | { path: string; kind: string; completed?: number | undefined; paragraphs?: number | undefined; cover?: string | undefined; has_cover?: number | undefined; id: number; title: string; category: string; source: string; url: string; published: string; updated: string; position: number; demo: number; body?: [string, string][] | undefined; }>>;
-selectStatsDay: UnwrapRef<(day: string) => Promise<void>>;
-shiftStatsDay: UnwrapRef<(offset: number) => void>;
-stamp: UnwrapRef<(seconds: number) => string>;
-startReview: UnwrapRef<() => void>;
-stats: Stats;
-timelineMax: UnwrapRef<ComputedRef<number>>;
-todaySeconds: UnwrapRef<ComputedRef<number>>}}>()
-const {activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSeconds,dashboardWeek,dayTimeline,due,filter,folders,kind,lib,libraryProgress,resume,selectStatsDay,shiftStatsDay,stamp,startReview,stats,timelineMax,todaySeconds}=toRefs(props.state)
+const props=defineProps<{state:UnwrapRef<ReturnType<typeof useDashboard>> & {
+  busy: boolean
+  due: Word[]
+  folders: (target:Kind)=>string[]
+  lib: Library
+  resume: {path:string;kind:string;title:string} | undefined
+  stamp: (seconds:number)=>string
+  startReview: ()=>void
+  stats: Stats
+  todaySeconds: number
+}}>()
+const {activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSeconds,dashboardWeek,dayTimeline,due,folders,lib,libraryProgress,resume,selectStatsDay,shiftStatsDay,stamp,startReview,stats,timelineMax,todaySeconds}=toRefs(props.state)
 </script>
 <template>
 
@@ -46,7 +34,7 @@ const {activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSecon
               <p v-if="dashboard.untimed_seconds && dashboard.hours?.length" class="muted timeline-note">另有 {{stamp(dashboard.untimed_seconds)}} 的早期记录未保存具体时间，已计入总时长。</p>
               <details class="daily-records"><summary>查看当日学习记录 · {{dashboard.recent.length}} 项</summary><div v-for="(event,i) in dashboard.recent" :key="i" class="list-row activity-row"><span class="activity-dot" :class="'color-'+event.kind"></span><div><strong>{{event.label}}</strong><small>{{activityNames[event.kind] || event.kind}}</small></div><span class="muted">{{event.seconds?stamp(event.seconds):event.entries+' 次'}}</span></div><p v-if="!dashboard.recent.length" class="muted">这一天还没有学习记录。</p></details>
             </section>
-            <section class="panel"><div class="section-head tight"><h2>继续学习</h2><a href="#words">单词本 →</a></div><div class="continue-grid"><a class="continue-card" :href="resume?'#'+resume.path:'#videos'"><span class="tag">{{resume?resume.kind:'视频精听'}}</span><h3>{{resume?.title || '从咖啡店的一句问候开始'}}</h3><p>接着上一次的进度，一点点听懂、读懂。</p><span>开始学习 →</span></a><div class="continue-card"><span class="tag green-tag">单词复习</span><h3>{{due.length?'有 '+due.length+' 个单词等你复习':'今天的复习已完成'}}</h3><p>在原句里回忆，用拼写加深记忆。</p><button class="plain" :disabled="!due.length" @click="filter='';startReview()">开始复习 →</button></div></div></section>
+            <section class="panel"><div class="section-head tight"><h2>继续学习</h2><a href="#words">单词本 →</a></div><div class="continue-grid"><a class="continue-card" :href="resume?'#'+resume.path:'#videos'"><span class="tag">{{resume?resume.kind:'视频精听'}}</span><h3>{{resume?.title || '从咖啡店的一句问候开始'}}</h3><p>接着上一次的进度，一点点听懂、读懂。</p><span>开始学习 →</span></a><div class="continue-card"><span class="tag green-tag">单词复习</span><h3>{{due.length?'有 '+due.length+' 个单词等你复习':'今天的复习已完成'}}</h3><p>在原句里回忆，用拼写加深记忆。</p><button class="plain" :disabled="!due.length" @click="startReview()">开始复习 →</button></div></div></section>
           </div>
           <aside class="stack">
             <section class="panel dark-panel"><h2>内容库学习进度</h2><div v-for="item in libraryProgress" :key="item.kind" class="progress-item"><div><span>{{item.label}}</span><small>{{item.count}} / {{item.total}}</small></div><progress :class="'color-'+item.kind" :value="item.count" :max="item.total || 1" :aria-label="item.label"></progress></div></section>

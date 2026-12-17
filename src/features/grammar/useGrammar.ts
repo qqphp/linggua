@@ -1,5 +1,5 @@
 import type {Library} from '../../api'
-import {computed, ref, watch, type Ref} from 'vue'
+import {computed, ref, type Ref} from 'vue'
 import {api} from '../../api'
 import {lessons} from '../../content'
 
@@ -7,7 +7,7 @@ type Act = (action: () => Promise<void>, success?: string) => Promise<void>
 type AI = (kind:string,text:string,context?:string,direction?:string) => Promise<string>
 type Activity = (kind:string,label:string,seconds?:number,item?:string,position?:number) => Promise<void>
 
-export function useGrammar({lib,act,ai,go,activity,quiz,quizChecked,refresh,failure}: {lib:Ref<Library>;act:Act;ai:AI;go:(path:string)=>void;activity:Activity;quiz:Ref<unknown[]>;quizChecked:Ref<boolean>;refresh:() => Promise<void>;failure:Ref<string>}) {
+export function useGrammar({lib,act,ai,go,activity,refresh,failure}: {lib:Ref<Library>;act:Act;ai:AI;go:(path:string)=>void;activity:Activity;refresh:() => Promise<void>;failure:Ref<string>}) {
 const lesson=ref(2)
 const question=ref(0)
 function chooseQuestion(i:number){question.value=i;grammarAnswer.value='';checked.value=false;go('grammar/practice')}
@@ -29,7 +29,7 @@ async function markGrammar(){
   await act(async()=>{await api('grammar/progress',{lesson:title,completed:!grammarCompleted.value.includes(title)},'PUT');await refresh()},'语法掌握标记已更新')
 }
 const exercise=computed(()=>lessonData.value.questions[question.value])
-watch(lesson,()=>{quiz.value=[];quizChecked.value=false})
+const grammarMark=ref(0)
 function resetExercise(){ question.value=0; grammarAnswer.value=''; checked.value=false }
 function checkGrammar(){
   if(checked.value || !grammarAnswer.value.trim())return
@@ -37,5 +37,5 @@ function checkGrammar(){
   void activity('grammar',lessonData.value.title).catch(error=>failure.value=error.message)
 }
 
-return {lesson,question,grammarAnswer,checked,lessonData,grammarSearch,grammarFilter,grammarCompleted,visibleLessons,grammarGroups,grammarNotes,exercise,chooseQuestion,explainGrammar,markGrammar,resetExercise,checkGrammar}
+return {grammarMark,lesson,question,grammarAnswer,checked,lessonData,grammarSearch,grammarFilter,grammarCompleted,visibleLessons,grammarGroups,grammarNotes,exercise,chooseQuestion,explainGrammar,markGrammar,resetExercise,checkGrammar}
 }

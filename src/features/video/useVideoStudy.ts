@@ -18,7 +18,6 @@ const transcript=ref<HTMLElement>()
 const time=ref(0)
 const loop=ref<number|null>(null)
 const speed=ref(.8)
-const showChinese=ref(true)
 const mode=ref<'listen'|'intensive'|'dictation'|'shadow'>('intensive')
 const subtitleMode=ref<'english'|'bilingual'|'hidden'>('english')
 const pauseAtEnd=ref(false)
@@ -120,6 +119,6 @@ function changeSpeed(){ if(player.value) player.value.playbackRate=speed.value }
 
 function stopVideo(){player.value?.pause();loop.value=null;capture.resetRecording()}
 function resetVideo(){stopVideo();time.value=0;selectedCue.value=0;cueSearch.value='';dictation.value='';dictationChecked.value=false}
-return {...capture,record,resetVideo,cues,stopVideo,player, transcript, time, loop, speed, showChinese, showCue, selectedCue, explanations, stepCue, explainCue, caption, videoReady, timeUpdate, seek, changeSpeed,
+return {...capture,record,resetVideo,cues,stopVideo,player, transcript, time, loop, speed, showCue, selectedCue, explanations, stepCue, explainCue, caption, videoReady, timeUpdate, seek, changeSpeed,
   mode,subtitleMode,pauseAtEnd,followTranscript,cueSearch,practiceCue,visibleCues,textVisible,dictation,dictationChecked,dictationCorrect,checkDictation,syncSeek,onPlay}
 }

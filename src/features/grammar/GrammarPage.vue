@@ -1,42 +1,24 @@
 <script setup lang="ts">
+import {toRefs, type UnwrapRef} from 'vue'
+import type {useGrammar} from './useGrammar'
+import {computed, onBeforeUnmount, ref, watch} from 'vue'
 import type {EngineSettings} from '../../api'
-
+import {grammarArticle, lessons} from '../../content'
 import {completedSentence, grammarArticleTitle, grammarAudioPath} from './audio'
-import {computed, onBeforeUnmount, ref, toRefs, watch, type UnwrapRef, type Ref, type ComputedRef} from 'vue'
-const props=defineProps<{state:{answer: UnwrapRef<Ref<string, string>>;
-answersMatch: UnwrapRef<(answer: string, expected: string) => boolean>;
-busy: boolean;
-checkGrammar: UnwrapRef<() => void>;
-checked: UnwrapRef<Ref<boolean, boolean>>;
-chooseQuestion: UnwrapRef<(i: number) => void>;
-engine: EngineSettings;
-exercise: UnwrapRef<ComputedRef<{ text: string; options: string[]; answer: string; why: string; }>>;
-explainGrammar: UnwrapRef<() => Promise<void>>;
-filter: UnwrapRef<Ref<string, string>>;
-failure: string;
-go: UnwrapRef<(path: string) => void>;
-grammarAnswer: UnwrapRef<Ref<string, string>>;
-grammarArticle: UnwrapRef<{ en: string; zh: string; mark: string; analysis: string; }[]>;
-grammarCompleted: UnwrapRef<ComputedRef<string[]>>;
-grammarFilter: UnwrapRef<Ref<string, string>>;
-grammarGroups: UnwrapRef<ComputedRef<{ category: string; items: { item: { category: string; title: string; hint: string; examples: string[][]; questions: { text: string; options: string[]; answer: string; why: string; }[]; }; index: number; }[]; }[]>>;
-grammarMark: UnwrapRef<Ref<number, number>>;
-grammarNotes: UnwrapRef<Ref<Record<string, string>, Record<string, string>>>;
-grammarSearch: UnwrapRef<Ref<string, string>>;
-lesson: UnwrapRef<Ref<number, number>>;
-lessonData: UnwrapRef<ComputedRef<{ category: string; title: string; hint: string; examples: string[][]; questions: { text: string; options: string[]; answer: string; why: string; }[]; }>>;
-lessons: UnwrapRef<{ category: string; title: string; hint: string; examples: string[][]; questions: { text: string; options: string[]; answer: string; why: string; }[]; }[]>;
-makeQuiz: UnwrapRef<(material: string, label: string, kind?: "quiz" | "grammar_quiz") => Promise<void>>;
-markGrammar: UnwrapRef<() => Promise<void>>;
-question: UnwrapRef<Ref<number, number>>;
-quizCount: UnwrapRef<Ref<number, number>>;
-quizLevel: UnwrapRef<Ref<string, string>>;
-quizType: UnwrapRef<Ref<string, string>>;
-resetExercise: UnwrapRef<() => void>;
-section: string;
-text: UnwrapRef<Ref<string, string>>;
-visibleLessons: UnwrapRef<ComputedRef<{ item: { category: string; title: string; hint: string; examples: string[][]; questions: { text: string; options: string[]; answer: string; why: string; }[]; }; index: number; }[]>>}}>()
-const {answer,answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,failure,filter,go,grammarAnswer,grammarArticle,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,lessons,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,text,visibleLessons}=toRefs(props.state)
+
+const props=defineProps<{state:UnwrapRef<ReturnType<typeof useGrammar>> & {
+  answersMatch: (answer:string,expected:string)=>boolean
+  busy: boolean
+  engine: EngineSettings
+  failure: string
+  go: (path:string)=>void
+  section: string
+  makeQuiz: (material:string,label:string,kind?:'quiz'|'grammar_quiz')=>Promise<void>
+  quizCount: number
+  quizLevel: string
+  quizType: string
+}}>()
+const {answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,failure,go,grammarAnswer,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,visibleLessons}=toRefs(props.state)
 const solution=computed(()=>completedSentence(exercise.value))
 const player=ref<HTMLAudioElement>()
 const playing=ref('')

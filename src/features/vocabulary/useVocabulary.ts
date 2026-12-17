@@ -1,11 +1,15 @@
-import type {Video, Article} from '../../api'
-
-import {computed, nextTick, ref, watch} from 'vue'
+import {computed, nextTick, ref, watch, type Ref} from 'vue'
 import {api, type Kind} from '../../api'
 
-import type {Ref, ComputedRef} from 'vue'
-
-export function useVocabulary(deps: {page:ComputedRef<string>;section:ComputedRef<string>;filter:Ref<string, string>;folders:(target: Kind) => string[];failure:Ref<string, string>;act:(action: () => Promise<void>, success?: string) => Promise<void>;refresh:() => Promise<void>;go:(path: string) => void;video:Ref<Video | undefined, Video | undefined>;article:Ref<Article | undefined, Article | undefined>;ai:(kind: string, text: string, context?: string, direction?: string) => Promise<string>}) {
+export function useVocabulary(deps: {
+  page:Ref<string>
+  section:Ref<string>
+  folders:(target:Kind)=>string[]
+  failure:Ref<string>
+  act:(action:()=>Promise<void>,success?:string)=>Promise<void>
+  refresh:()=>Promise<void>
+  go:(path:string)=>void
+}) {
 const wordOpen=ref(false)
 const wordPage=computed(()=>deps.page.value==='words' && deps.section.value==='add')
 const wordDialog=ref<HTMLDialogElement>()
@@ -28,7 +32,7 @@ const tokens = (text:string) => text.split(/([A-Za-z]+(?:['’-][A-Za-z]+)*)/g)
 function openWord(term='',sentence='',title=''){
   generatedWord.value=undefined
   wordOpener=wordPage.value?null:document.activeElement instanceof HTMLElement?document.activeElement:null
-  wordDraft.value={term,meaning:'',sentence,source:title,deck:deps.filter.value || deps.folders('word')[0] || '我的单词',phonetic:''}
+  wordDraft.value={term,meaning:'',sentence,source:title,deck:deps.folders('word')[0] || '我的单词',phonetic:''}
   deps.failure.value=''; wordOpen.value=true
 }
 async function enrichWord(){
@@ -47,16 +51,6 @@ async function saveWord() {
     await api('word',wordDraft.value,'PUT');wordOpen.value=false;await deps.refresh();if(wordPage.value)deps.go('words')
   },'已收藏到单词本')
 }
-async function translateSegment(kind:'video'|'article',index:number,english:string) {
-  const item=kind==='video'?deps.video.value:deps.article.value
-  if(!item) return
-  await deps.act(async()=>{
-    const chinese=await deps.ai('paragraph',english)
-    await api('chinese/'+kind+'/'+item.id,{index,english,chinese},'PUT')
-    if(kind==='video' && deps.video.value?.id===item.id && deps.video.value.subtitle?.[index]) deps.video.value.subtitle[index][3]=chinese
-    if(kind==='article' && deps.article.value?.id===item.id && deps.article.value.body?.[index]) deps.article.value.body[index][1]=chinese
-  })
-}
 
-return {wordOpen,wordPage,wordDialog,wordDraft,generatedWord,tokens,openWord,enrichWord,fillMeaning,saveWord,translateSegment}
+return {wordOpen,wordPage,wordDialog,wordDraft,tokens,openWord,fillMeaning,saveWord}
 }

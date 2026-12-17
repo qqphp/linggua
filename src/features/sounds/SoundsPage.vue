@@ -1,19 +1,11 @@
 <script setup lang="ts">
+import {toRefs, type UnwrapRef} from 'vue'
+import type {useSounds} from './useSounds'
 
-import {toRefs, type UnwrapRef, type Ref, type ComputedRef} from 'vue'
-const props=defineProps<{state:{audio: UnwrapRef<Ref<string, string>>;
-busy: boolean;
-dialect: UnwrapRef<Ref<"US" | "GB", "US" | "GB">>;
-phonemeGroups: UnwrapRef<{ label: string; items: string[][]; }[]>;
-practicePairs: UnwrapRef<ComputedRef<string[][]>>;
-practiceSentence: UnwrapRef<ComputedRef<string>>;
-record: UnwrapRef<() => Promise<void>>;
-recordedPlayer: UnwrapRef<Ref<HTMLAudioElement | undefined, HTMLAudioElement | undefined>>;
-recording: UnwrapRef<Ref<boolean, boolean>>;
-section: string;
-sound: UnwrapRef<Ref<string[], string[]>>;
-speak: UnwrapRef<(text: string, variant?: "US" | "GB", rate?: number) => void>;
-vowels: UnwrapRef<string[][]>}}>()
+const props=defineProps<{state:UnwrapRef<ReturnType<typeof useSounds>> & {
+  busy: boolean
+  section: string
+}}>()
 const {audio,busy,dialect,phonemeGroups,practicePairs,practiceSentence,record,recordedPlayer,recording,section,sound,speak,vowels}=toRefs(props.state)
 </script>
 <template>

@@ -1,18 +1,14 @@
 import type {Video, Job} from '../../api'
 
-import {computed, ref} from 'vue'
+import {computed, ref, watch, type Ref} from 'vue'
 import {api} from '../../api'
-
-import type {Ref, ComputedRef} from 'vue'
 
 export interface Playlist {title:string;entries:{id:string;title:string;duration:number}[];limited:boolean}
 export interface Preview { id:string;title:string;duration:number;source:string; channel?:string; uploaded?:string; views?:number; thumbnail?:string; description?:string; tracks:{id:string;label:string}[]; profiles:{height:number;codec:string}[]; chapters:{start:number;title:string}[] }
-export function useDownloads(deps: {busy:Ref<boolean>;act:(action: () => Promise<void>, success?: string) => Promise<void>;refresh:() => Promise<void>;jobs:Ref<Job[]>;video:Ref<Video | undefined>;id:ComputedRef<string>}) {
-const form = ref('')
+export function useDownloads(deps: {busy:Ref<boolean>;act:(action: () => Promise<void>, success?: string) => Promise<void>;refresh:() => Promise<void>;video:Ref<Video | undefined>}) {
+const jobs = ref<Job[]>([])
 const url = ref('')
 const collection = ref('入门练习')
-interface Playlist {title:string;entries:{id:string;title:string;duration:number}[];limited:boolean}
-interface Preview { id:string;title:string;duration:number;source:string; channel?:string; uploaded?:string; views?:number; thumbnail?:string; description?:string; tracks:{id:string;label:string}[]; profiles:{height:number;codec:string}[]; chapters:{start:number;title:string}[] }
 const preview = ref<Preview>()
 const inspecting=ref(false)
 const playlist = ref<Playlist>()
@@ -25,6 +21,12 @@ const captionFormat=ref('srt')
 const heights=computed(()=>[...new Set(preview.value?.profiles.map(x=>x.height)||[720])])
 const codecs=computed(()=>[...new Set(preview.value?.profiles.filter(x=>x.height===downloadHeight.value).map(x=>x.codec)||[])])
 const codecNames:Record<string,string>={avc:'AVC (H.264)',vp9:'VP9',av1:'AV1'}
+watch(url,()=>{
+  preview.value=undefined
+  playlist.value=undefined
+  playlistSelection.value=[]
+  permission.value=false
+},{flush:'sync'})
 async function inspect() {
   if(deps.busy.value)return
   inspecting.value=true
@@ -32,12 +34,13 @@ async function inspect() {
   await deps.act(async()=>{
     preview.value=undefined;playlist.value=undefined
     const result=await api<Preview|Playlist>('preview',{url:url.value})
+    downloadCodec.value='auto';downloadTrack.value=null
     if('entries' in result){
+      downloadHeight.value=720
       playlist.value=result;playlistSelection.value=[];permission.value=false;return
     }
     preview.value=result
     downloadHeight.value=heights.value.find(x=>x<=720)||heights.value.at(-1)||720
-    downloadCodec.value='auto';downloadTrack.value=null
   })
   } finally {inspecting.value=false}
 }
@@ -47,25 +50,47 @@ async function retryCaptions(job:Job){
 async function download() {
   await deps.act(async()=>{ await api('download',{url:url.value,collection:collection.value,permission:permission.value,
      height:downloadHeight.value,codec:downloadCodec.value,track:downloadTrack.value,caption_format:captionFormat.value,entries:playlist.value?playlistSelection.value:[]})
-    preview.value=undefined;playlist.value=undefined; permission.value=false; url.value=''; await poll() },'已加入下载队列')
+    url.value=''; await poll() },'已加入下载队列')
 }
 async function clearJobs(){await deps.act(async()=>{await api('jobs/completed',{},'DELETE');await poll()})}
-async function pasteLink(){await deps.act(async()=>{url.value=(await navigator.clipboard.readText()).trim();preview.value=undefined;playlist.value=undefined})}
+async function pasteLink(){await deps.act(async()=>{url.value=(await navigator.clipboard.readText()).trim()})}
 const states:Record<string,string> = {queued:'等待中',running:'处理中',merging:'合并与校验',failed:'失败',succeeded:'已完成'}
+let pollVersion=0
 async function poll() {
-  const previous=deps.jobs.value
-  deps.jobs.value=await api<Job[]>('jobs')
-  const completed=deps.jobs.value.filter(x=>x.state==='succeeded' && previous.some(old=>old.id===x.id && old.state!=='succeeded'))
-  if(completed.length){
-    await deps.refresh()
-    if(deps.video.value && completed.some(x=>x.video_id===deps.video.value?.id)) deps.video.value=await api('video/'+deps.video.value.id)
+  const version=++pollVersion
+  const items=await api<Job[]>('jobs')
+  if(version!==pollVersion)return
+  const nextStates=new Map(items.map(job=>[job.id,job.state]))
+  const completed=jobs.value.filter(job=>{
+    const state=nextStates.get(job.id)
+    return job.state!=='succeeded' && (state==='succeeded' ||
+      (!state && job.state!=='failed')) // Older completed jobs can leave the history window.
+  })
+  jobs.value=items
+  if(!completed.length)return
+  await deps.refresh()
+  const current=deps.video.value
+  if(current && completed.some(job=>job.video_id===current.id)){
+    const updated=await api<Video>('video/'+current.id)
+    if(deps.video.value===current)current.subtitle=updated.subtitle
   }
 }
 function retry(job: Job) { void deps.act(async()=>{ await api('jobs/'+job.id+'/retry',{}); await poll() },'已重新排队') }
 const cloudConfirmed=ref(false)
 async function transcribe() {
-  await deps.act(async()=>{ await api('transcribe/'+deps.id.value,{}); await poll(); cloudConfirmed.value=false },'已加入转写队列')
+  const current=deps.video.value
+  if(!current || !cloudConfirmed.value || current.subtitle?.length)return
+  const confirmation=current.unconfirmed_job_id?'?confirmed_job_id='+current.unconfirmed_job_id:''
+  await deps.act(async()=>{
+    await api('transcribe/'+current.id+confirmation,{})
+    current.unconfirmed_job_id=null
+    cloudConfirmed.value=false
+    await poll()
+  },'已加入转写队列')
 }
 
-return {form,url,collection,preview,inspecting,playlist,playlistSelection,permission,downloadHeight,downloadCodec,downloadTrack,captionFormat,heights,codecs,codecNames,inspect,retryCaptions,download,clearJobs,pasteLink,states,poll,retry,cloudConfirmed,transcribe}
+const form={url,collection,preview,inspecting,playlist,playlistSelection,permission,downloadHeight,
+  downloadCodec,downloadTrack,captionFormat,heights,codecs,codecNames,inspect,retryCaptions,
+  download,clearJobs,pasteLink,states,jobs,retry}
+return {form,poll,cloudConfirmed,transcribe}
 }

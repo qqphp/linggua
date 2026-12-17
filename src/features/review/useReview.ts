@@ -5,7 +5,7 @@ import {api, type Word} from '../../api'
 
 type Act = (action: () => Promise<void>, success?: string) => Promise<void>
 
-export function useReview({route,page,busy,act,due,refresh,go,filter}: {route:Ref<string>;page:ComputedRef<string>;busy:Ref<boolean>;act:Act;due:ComputedRef<Word[]>;refresh:() => Promise<void>;go:(path:string)=>void;filter:Ref<string>}) {
+export function useReview({route,page,busy,act,due,refresh,go}: {route:Ref<string>;page:ComputedRef<string>;busy:Ref<boolean>;act:Act;due:ComputedRef<Word[]>;refresh:() => Promise<void>;go:(path:string)=>void}) {
 const queue=ref<Word[]>([])
 const reviewIndex=ref(0)
 const answer=ref('')
@@ -29,8 +29,8 @@ const reviewHint=computed(()=>{
   const pattern = item.term.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&')
   return item.examples[0].sentence.replace(new RegExp('\\b'+pattern+'\\b','gi'),'______')
 })
-function startReview(){
-  queue.value=due.value.filter(word=>!filter.value || word.deck===filter.value)
+function startReview(deck = ''){
+  queue.value=due.value.filter(word=>!deck || word.deck===deck)
   reviewResults.value=[];reviewStarted.value=Date.now();reviewDuration.value=0
   reviewIndex.value=0; answer.value='';wordHint.value=false; outcome.value=undefined; go('review')
 }

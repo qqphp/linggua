@@ -80,9 +80,13 @@ async function saveFolder() {
     await deps.refresh(); editGroup() },'分类已保存')
 }
 async function assign(target:'video'|'article', item:string|number, event:Event) {
-  await deps.act(async()=>{ await api('folders/'+target+'/'+item,{kind:target,name:(event.target as HTMLSelectElement).value},'PUT'); await deps.refresh()
-    if(target==='video' && deps.video.value) deps.video.value=await api('video/'+item)
-    if(target==='article' && deps.article.value) deps.article.value=await api('article/'+item) },'分类已更新')
+  const name=(event.target as HTMLSelectElement).value
+  await deps.act(async()=>{
+    await api('folders/'+target+'/'+item,{kind:target,name},'PUT')
+    if(target==='video' && deps.video.value?.id===item)deps.video.value.collection=name
+    if(target==='article' && deps.article.value?.id===item)deps.article.value.category=name
+    await deps.refresh()
+  },'分类已更新')
 }
 
 function resetBrowser(){libraryStatus.value='all';librarySort.value='default';libraryPage.value=1;groupSearch.value='';groupOrder.value='default';filter.value='';search.value='';favoritesOnly.value=false;editGroup();folderDelete.value=''}

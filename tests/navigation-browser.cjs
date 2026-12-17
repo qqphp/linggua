@@ -1,0 +1,55 @@
+const assert=require('node:assert/strict')
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
+
+;(async()=>{
+  const server=await require('./browser-fixture.cjs').fixture()
+  const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE || undefined})
+  try {
+    const page=await browser.newPage()
+    page.setDefaultTimeout(6000)
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    const go=route=>page.goto(server.url+'/#'+route)
+    const article=await (await page.request.get(server.url+'/api/article/1')).json()
+    await page.route('**/api/article/2',r=>r.fulfill({json:{...article,id:2,title:'Second article'}}))
+    await go('article/1')
+    await page.getByRole('heading',{name:article.title}).waitFor()
+    const assigning=new Promise(resolve=>page.route('**/api/folders/article/1',r=>resolve(r)))
+    await page.locator('.page-head select').selectOption({label:'真实资讯'})
+    const request=await assigning
+    await go('article/2')
+    await page.getByRole('heading',{name:'Second article'}).waitFor()
+    await request.fulfill({json:{ok:true}})
+    await page.getByText('分类已更新',{exact:false}).waitFor()
+    assert.equal(await page.locator('h1').innerText(),'Second article')
+
+    const delayed=new Promise(resolve=>page.route('**/api/article/3',r=>resolve(r)))
+    await go('article/3')
+    const old=await delayed
+    await go('article/2')
+    await page.getByRole('heading',{name:'Second article'}).waitFor()
+    const finished=page.waitForEvent('requestfinished',req=>req.url().endsWith('/api/article/3'))
+    await old.fulfill({status:404,json:{detail:'stale error'}})
+    await finished
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+    assert.equal(await page.getByText('stale error').count(),0)
+
+    await go('videos')
+    await page.locator('.collection-card').filter({hasText:'入门练习'}).click()
+    await go('article/1')
+    await page.locator('.token').first().click()
+    assert.equal(await page.locator('.word-dialog select').inputValue(),'我的单词')
+    await page.keyboard.press('Escape')
+    await page.unroute('**/api/article/2')
+    await go('articles/add')
+    await page.locator('input[maxlength="160"]').fill('New entry')
+    await page.getByLabel('英文正文').fill('A new paragraph.')
+    await page.getByRole('button',{name:'保存并精读'}).click()
+    await page.getByRole('heading',{name:'New entry'}).waitFor()
+    await page.route('**/api/help',r=>r.fulfill({json:{text:'段落翻译'}}))
+    await page.getByRole('button',{name:'生成中文'}).first().click()
+    await page.getByText('段落翻译',{exact:true}).waitFor()
+    assert.deepEqual(errors,[])
+    console.log('PASS: navigation during assignment, late errors, independent word deck, add and translate article')
+  } finally {await browser.close();await server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

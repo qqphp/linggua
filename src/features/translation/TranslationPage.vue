@@ -1,28 +1,16 @@
 <script setup lang="ts">
+import {toRefs, type UnwrapRef} from 'vue'
+import type {useTranslation} from './useTranslation'
 import type {EngineSettings} from '../../api'
 
-import {toRefs, type UnwrapRef, type Ref, type ComputedRef} from 'vue'
-const props=defineProps<{state:{busy: boolean;
-compareTranslation: UnwrapRef<() => Promise<void>>;
-comparison: UnwrapRef<Ref<string, string>>;
-copyTranslation: UnwrapRef<() => Promise<void>>;
-direction: UnwrapRef<Ref<string, string>>;
-engine: EngineSettings;
-generateSpeech: UnwrapRef<(text: string, play?: boolean) => Promise<void>>;
-hiddenOriginal: UnwrapRef<Ref<boolean, boolean>>;
-history: UnwrapRef<Ref<{ id: number; source: string; direction: string; result: string; created: string; }[], { id: number; source: string; direction: string; result: string; created: string; }[] | { id: number; source: string; direction: string; result: string; created: string; }[]>>;
-historyOpen: UnwrapRef<Ref<boolean, boolean>>;
-id: string;
-openTranslation: UnwrapRef<(item: (typeof history.value)[number]) => void>;
-openWord: UnwrapRef<(term?: string, sentence?: string, title?: string) => void>;
-text: UnwrapRef<Ref<string, string>>;
-tokens: UnwrapRef<(text: string) => string[]>;
-translate: UnwrapRef<() => Promise<void>>;
-translation: UnwrapRef<Ref<string, string>>;
-translationHistory: UnwrapRef<() => Promise<void>>;
-translationParts: UnwrapRef<ComputedRef<string[]>>;
-written: UnwrapRef<Ref<string, string>>}}>()
-const {busy,compareTranslation,comparison,copyTranslation,direction,engine,generateSpeech,hiddenOriginal,history,historyOpen,id,openTranslation,openWord,text,tokens,translate,translation,translationHistory,translationParts,written}=toRefs(props.state)
+const props=defineProps<{state:UnwrapRef<ReturnType<typeof useTranslation>> & {
+  busy: boolean
+  engine: EngineSettings
+  generateSpeech: (text:string)=>Promise<void>
+  openWord: (term?:string,sentence?:string,title?:string)=>void
+  tokens: (text:string)=>string[]
+}}>()
+const {busy,compareTranslation,comparison,copyTranslation,direction,engine,generateSpeech,hiddenOriginal,history,historyOpen,openTranslation,openWord,text,tokens,translate,translation,translationHistory,translationParts,written}=toRefs(props.state)
 </script>
 <template>
 

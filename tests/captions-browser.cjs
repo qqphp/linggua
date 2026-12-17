@@ -9,7 +9,9 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   let retries=0,success=false;
   const job={id:1,video_id:'demo',kind:'download',state:'succeeded',progress:100,detail:'视频已保留，字幕请求限流（HTTP 429）',resumable:0,error_code:'caption_fetch_failed',recovery_action:'fetch_captions',caption_retry_after:300};
-  await page.route('**/api/jobs',r=>r.fulfill({json:[job]}));
+  const manual={...job,id:2,state:'failed',kind:'transcribe',detail:'请核实请求',recovery_action:'manual_check'};
+  const resume={...manual,id:3,detail:'结果未知',recovery_action:'resume'};
+  await page.route('**/api/jobs',r=>r.fulfill({json:[job,manual,resume]}));
   await page.route('**/api/video/demo/captions/retry',r=>{
     retries++;
     if(success){job.error_code='';job.recovery_action='none';return r.fulfill({json:{count:2}});}
@@ -19,6 +21,8 @@ try{
   await page.getByRole('button',{name:'重试获取字幕',exact:true}).waitFor();
   assert(await page.getByRole('button',{name:'重试获取字幕',exact:true}).isEnabled(),'legacy cooldown values do not disable retries');
   assert.equal(retries,0);
+  assert.equal(await page.locator('.job-item').nth(1).locator('button').count(),0);
+  assert.equal(await page.locator('.job-item').nth(2).getByRole('button',{name:'继续查询'}).count(),1);
   await page.getByRole('button',{name:'重试获取字幕',exact:true}).click();
   await page.locator('.toast.bad').waitFor();
   assert(await page.getByRole('button',{name:'重试获取字幕',exact:true}).isEnabled());

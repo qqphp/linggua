@@ -1,27 +1,12 @@
 <script setup lang="ts">
+import {toRefs, type UnwrapRef} from 'vue'
+import type {useReview} from './useReview'
 
-import {type Word} from '../../api'
-
-import {toRefs, type UnwrapRef, type Ref, type ComputedRef} from 'vue'
-const props=defineProps<{state:{answer: UnwrapRef<Ref<string, string>>;
-busy: boolean;
-currentWord: UnwrapRef<ComputedRef<{ phonetic?: string | undefined; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string; }[]; }>>;
-due: UnwrapRef<ComputedRef<{ phonetic?: string | undefined; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string; }[]; }[]>>;
-nextWord: UnwrapRef<() => void>;
-outcome: UnwrapRef<Ref<{ correct: boolean; term: string; due: string; } | undefined, { correct: boolean; term: string; due: string; } | undefined>>;
-queue: UnwrapRef<Ref<{ phonetic?: string | undefined; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string; }[]; }[], Word[] | { phonetic?: string | undefined; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string; }[]; }[]>>;
-reviewAccuracy: UnwrapRef<ComputedRef<number>>;
-reviewContinue: UnwrapRef<Ref<HTMLButtonElement | undefined, HTMLButtonElement | undefined>>;
-reviewCorrect: UnwrapRef<ComputedRef<number>>;
-reviewDuration: UnwrapRef<Ref<number, number>>;
-reviewHint: UnwrapRef<ComputedRef<string>>;
-reviewIndex: UnwrapRef<Ref<number, number>>;
-reviewInput: UnwrapRef<Ref<HTMLInputElement | undefined, HTMLInputElement | undefined>>;
-reviewResults: UnwrapRef<Ref<boolean[], boolean[]>>;
-stamp: UnwrapRef<(seconds: number) => string>;
-submitReview: UnwrapRef<(reveal?: boolean) => Promise<void>>;
-wordHint: UnwrapRef<Ref<boolean, boolean>>}}>()
-const {answer,busy,currentWord,due,nextWord,outcome,queue,reviewAccuracy,reviewContinue,reviewCorrect,reviewDuration,reviewHint,reviewIndex,reviewInput,reviewResults,stamp,submitReview,wordHint}=toRefs(props.state)
+const props=defineProps<{state:UnwrapRef<ReturnType<typeof useReview>> & {
+  busy: boolean
+  stamp: (seconds:number)=>string
+}}>()
+const {answer,busy,currentWord,nextWord,outcome,queue,reviewAccuracy,reviewContinue,reviewCorrect,reviewDuration,reviewHint,reviewIndex,reviewInput,reviewResults,stamp,submitReview,wordHint}=toRefs(props.state)
 </script>
 <template>
 

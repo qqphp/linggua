@@ -4,18 +4,21 @@ import HomePage from './features/daily/HomePage.vue'
 import LessonPage from './features/daily/LessonPage.vue'
 import {useDaily} from './features/daily/useDaily'
 import orange from './features/daily/orange.svg'
+import DownloadPage from './features/downloads/DownloadPage.vue'
+import AddArticlePage from './features/article/AddArticlePage.vue'
 import LibraryPage from './features/library/LibraryPage.vue'
 
 import {useQuiz} from './features/quiz/useQuiz'
 
 import {useVocabulary} from './features/vocabulary/useVocabulary'
 
-import {useLearning} from './features/learning/useLearning'
+import {activity, useLearning} from './features/learning/useLearning'
 
 import {useSounds} from './features/sounds/useSounds'
 import {useSpeech} from './features/speech/useSpeech'
 import {useArticle} from './features/article/useArticle'
 import {useTranslation} from './features/translation/useTranslation'
+import {useSegmentTranslation} from './features/translation/useSegmentTranslation'
 import {useLibrary} from './features/library/useLibrary'
 import SettingsPage from './features/settings/SettingsPage.vue'
 import StatsPage from './features/stats/StatsPage.vue'
@@ -30,9 +33,8 @@ import {useReading} from './features/reading/useReading'
 import {useDownloads} from './features/downloads/useDownloads'
 import {useSettings} from './features/settings/useSettings'
 import {reactive, computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
-import {api, type Article, type Job, type Library, type Stats, type Video} from './api'
-import {consonants, grammarArticle, lessons, vowels} from './content'
-import {answersMatch, pageItems} from './library'
+import {api, type Article, type Library, type Stats, type Video} from './api'
+import {answersMatch} from './library'
 import poster from '../assets/demo-poster.webp'
 
 import {useDashboard} from './features/dashboard/useDashboard'
@@ -61,7 +63,6 @@ const navIconPaths: Record<string,string> = {
 const route = ref(location.hash.slice(1) || 'home')
 const page = computed(() => route.value.split('/')[0])
 const section = computed(() => route.value.split('/')[1] || '')
-const id = computed(() => route.value.split('/')[1])
 const pageTitle = computed(() => nav.find(item => item[0] === page.value)?.[1] || ({video:'视频精听',article:'文章精读',review:'拼写复习'} as Record<string,string>)[page.value] || '今天学什么')
 const headerTitle = computed(() => {
   if(page.value==='video')return video.value?.title || pageTitle.value
@@ -79,11 +80,9 @@ const headerTitle = computed(() => {
 function go(path: string) { location.hash = path }
 const lib = ref<Library>({ videos:[], articles:[], words:[], folders:[], favorites:[], today:'' })
 const stats = ref<Stats>({ days:[], recent:[], reviews:0 })
-const {statsDay,pastStats,dashboard,dashboardDate,dashboardSeconds,dayTimeline,timelineMax,activityNames,dashboardWeek,libraryProgress,selectStatsDay,shiftStatsDay,changeStatsDate} = useDashboard({lib,stats,act})
+const dashboard = useDashboard({lib,stats,act})
 const video = ref<Video>()
 const article = ref<Article>()
-const jobs = ref<Job[]>([])
-const {engine,savedEngine,textKey,asrKey,showTextKey,showAsrKey,settingsDirty,resetSettings,loadSettings} = useSettings({get speed(){return speed},get modelResult(){return modelResult}})
 const notifications = ref('')
 const failure = ref('')
 const daily=reactive(useDaily(lib,failure))
@@ -91,7 +90,6 @@ const dateLabel=computed(()=>new Date(daily.date+'T12:00:00').toLocaleDateString
 function savePhrase(en:string,zh:string){
   openWord(en,en,daily.lesson.title)
   wordDraft.value.meaning=zh
-  wordDraft.value.deck=folders('word')[0] || '我的单词'
 }
 let messageTimer=0
 watch([failure,notifications],()=>{
@@ -106,65 +104,64 @@ async function act(action: () => Promise<void>, success = '') {
   catch (error) { failure.value = (error as Error).message }
   finally { busy.value = false }
 }
+let refreshVersion=0
 async function refresh() {
-  ;[lib.value, stats.value] = await Promise.all([api<Library>('library'),api<Stats>('stats')])
+  const version=++refreshVersion
+  const [libraryData,statsData]=await Promise.all([api<Library>('library'),api<Stats>('stats')])
+  if(version===refreshVersion){
+    lib.value=libraryData
+    stats.value=statsData
+  }
 }
-const {resetBrowser,due,todaySeconds,resume,stamp,kind,folders,filter,search,libraryStatus,librarySort,libraryPage,pageSize,visibleVideos,visibleArticles,visibleWords,libraryCount,libraryPages,manager,folderDescription,folderSort,folderDelete,folderMove,favoritesOnly,isFavorite,toggleFavorite,failedPosters,setCompleted,folderLabel,groups,groupSearch,groupOrder,groupCards,countGroup,editGroup,removeGroup,folderName,folderPrevious,saveFolder,assign} = useLibrary({get lib(){return lib},get stats(){return stats},get page(){return page},get section(){return section},get act(){return act},get refresh(){return refresh},get video(){return video},get article(){return article}})
-const {form,url,collection,preview,inspecting,playlist,playlistSelection,permission,downloadHeight,downloadCodec,downloadTrack,captionFormat,heights,codecs,codecNames,inspect,retryCaptions,download,clearJobs,pasteLink,states,poll,retry,cloudConfirmed,transcribe} = useDownloads({get busy(){return busy},get act(){return act},get refresh(){return refresh},get jobs(){return jobs},get video(){return video},get id(){return id}})
-const videoStudy = useVideoStudy({video,act,ai,busy,failure})
-const {resetVideo,stopVideo,player,speed,showChinese} = videoStudy
-const anyRecording = computed(()=>recording.value || videoStudy.recording.value)
-const {paragraph,touchReading,touchPractice,activity,persistProgress,savePosition,readCaught} = useLearning({get page(){return page},get route(){return route},get player(){return player},get video(){return video},get article(){return article},get recording(){return anyRecording},get currentWord(){return currentWord},get lessonData(){return lessonData},get sound(){return sound},get dialect(){return dialect},get failure(){return failure}})
-const {paragraphs,articleDraft,autoChinese,enterCoverLink,chooseCover,saveArticle} = useArticle({get failure(){return failure},get act(){return act},get refresh(){return refresh},get form(){return form},get go(){return go},get engine(){return engine},get ai(){return ai},get article(){return article}})
-const reading = useReading({route})
 async function ai(kind:string,text:string,context='',direction='英译中'){
   return (await api<{text:string}>('help',{kind,text,context,direction})).text
 }
-const {wordOpen,wordPage,wordDialog,wordDraft,generatedWord,tokens,openWord,fillMeaning,saveWord,translateSegment} = useVocabulary({get page(){return page},get section(){return section},get filter(){return filter},get folders(){return folders},get failure(){return failure},get act(){return act},get refresh(){return refresh},get go(){return go},get video(){return video},get article(){return article},get ai(){return ai}})
-const {queue,reviewIndex,answer,wordHint,outcome,reviewResults,reviewStarted,reviewDuration,reviewInput,reviewContinue,reviewCorrect,reviewAccuracy,currentWord,reviewHint,startReview,submitReview,nextWord} = useReview({route,page,busy,act,due,refresh,go,filter})
-const {text,direction,translation,history,historyOpen,translationParts,written,hiddenOriginal,comparison,openTranslation,compareTranslation,translationHistory,copyTranslation,translate} = useTranslation({get act(){return act},get ai(){return ai},get activity(){return activity}})
-const {resetQuiz,quizCount,quizType,quizLevel,quiz,quizInputs,quizChecked,quizSection,quizTitle,quizCorrect,makeQuiz,grammarMark} = useQuiz({get act(){return act},get route(){return route},get lessonData(){return lessonData},get page(){return page},get activity(){return activity}})
-const {lesson,question,grammarAnswer,checked,lessonData,grammarSearch,grammarFilter,grammarCompleted,visibleLessons,grammarGroups,grammarNotes,exercise,chooseQuestion,explainGrammar,markGrammar,resetExercise,checkGrammar} = useGrammar({lib,act,ai,go,activity,quiz,quizChecked,refresh,failure})
-const voices=ref<SpeechSynthesisVoice[]>([])
-const dialect=ref<'US'|'GB'>('US')
-const sound=ref(vowels[1])
-const practiceSentence=computed(()=>sound.value[0]===vowels[1][0]?'Sit down and take a seat — this is the cheapest chip.':
-  "Listen to " + sound.value[2] + ", then listen to " + sound.value[3] + ".")
-const practicePairs=computed(()=>sound.value[0]===vowels[1][0]?
-  [['sit','seat'],['ship','sheep'],['chip','cheap'],['fill','feel']]:[[sound.value[2],sound.value[3]]])
-const settingsSection=computed(() => {
-  const current = section.value
-  return current === 'general' || current === 'logs' || current === 'voice' || current === 'network' ? current : 'model'
-})
-const modelSample=ref('A little progress every day adds up to fluency.')
-const modelResult=ref('')
-watch([()=>engine.value.text_url,()=>engine.value.model,textKey,modelSample],()=>modelResult.value='')
-async function testModel(){await act(async()=>{
-  const result=await api<{text:string}>('settings/test-model',{text_url:engine.value.text_url,model:engine.value.model,text_key:textKey.value,text:modelSample.value})
-  modelResult.value=result.text
-})}
 
-const phonemeGroups = [{ label: '元音', items: vowels }, { label: '辅音', items: consonants }]
-const {stopSpeech,readAudio,speechGenerating,speechPlayer,generateSpeech} = useSpeech({get page(){return page},get busy(){return busy},get engine(){return engine},get speak(){return speak},get act(){return act}})
-const {recording,audio,recordedPlayer,speak,resetRecording,record} = useSounds({get voices(){return voices},get dialect(){return dialect},get engine(){return engine},get failure(){return failure},get busy(){return busy},get act(){return act},get route(){return route},get activity(){return activity},get sound(){return sound}})
-async function saveSettings(){
-  await act(async()=>{
-    engine.value=await api('settings',{...engine.value,text_key:textKey.value,asr_key:asrKey.value},'PUT')
-    savedEngine.value={...engine.value}
-    textKey.value=undefined; asrKey.value=undefined; speed.value=engine.value.rate
-  },'设置已保存')
-}
+const library=useLibrary({lib,stats,page,section,act,refresh,video,article})
+const {resetBrowser,due,todaySeconds,resume,stamp,folders,manager,folderLabel,
+  assign,isFavorite,toggleFavorite,setCompleted}=library
+const {form:downloadForm,poll,cloudConfirmed,transcribe}=useDownloads({busy,act,refresh,video})
+const videoStudy=useVideoStudy({video,act,ai,busy,failure})
+const {resetVideo,stopVideo,player,speed}=videoStudy
+const {savedEngine:engine,loadSettings,form:settingsForm}=useSettings({speed,section,act})
+const {translateSegment,translateArticle}=useSegmentTranslation({article,video,act,ai})
+const {paragraphs,showChinese,editor}=useArticle({failure,act,refresh,go,engine,translateArticle,article})
+const reading=useReading({route})
+const {wordOpen,wordPage,wordDialog,wordDraft,tokens,openWord,fillMeaning,saveWord}=
+  useVocabulary({page,section,folders,failure,act,refresh,go})
+const review=useReview({route,page,busy,act,due,refresh,go})
+const {startReview,currentWord}=review
+const translation=useTranslation({act,ai,activity})
+const grammar=useGrammar({lib,act,ai,go,activity,refresh,failure})
+const {lessonData}=grammar
+const lessonTitle=computed(()=>lessonData.value.title)
+const {quizCount,quizType,quizLevel,quiz,quizInputs,quizChecked,quizSection,quizTitle,quizCorrect,makeQuiz}=
+  useQuiz({act,route,lessonTitle,activity})
+const sounds=useSounds({engine,failure,busy,act,route,activity})
+const {dialect,sound,speak,resetRecording}=sounds
+const {stopSpeech,readAudio,speechGenerating,speechPlayer,generateSpeech}=useSpeech({page,busy,engine,speak,act})
+const recording=computed(()=>sounds.recording.value || videoStudy.recording.value)
+const practiceLabel=computed(()=>{
+  if(page.value==='review')return currentWord.value?.term
+  if(page.value==='grammar')return lessonTitle.value
+  if(page.value==='sounds')return '音标 /'+sound.value[dialect.value==='US'?1:0]+'/'
+  if(page.value==='translation')return '翻译工作台'
+})
+const {paragraph,touchReading,touchPractice,persistProgress,savePosition,readParagraph}=
+  useLearning({page,route,player,video,article,recording,practiceLabel,failure})
 
 function onHash(){
   if(page.value==='video'){savePosition();stopVideo()}
   menuOpen.value=false
   route.value=location.hash.slice(1)||'home'
 }
-watch(route,async(path, previous)=>{
+watch(route,async(path, previous,onCleanup)=>{
+  let active=true
+  onCleanup(()=>{active=false})
   if(['videos','articles','words'].includes(page.value))resetBrowser()
-  if(path==='stats'){statsDay.value='';pastStats.value=undefined}
-  form.value=path==='articles/add'?'article':''
-  if(['article','grammar'].includes(page.value))resetQuiz()
+  if(path==='stats'){dashboard.statsDay.value='';dashboard.pastStats.value=undefined}
+  video.value=undefined
+  article.value=undefined
   wordOpen.value=false
   if(path==='words/add')openWord()
   stopSpeech()
@@ -172,22 +169,22 @@ watch(route,async(path, previous)=>{
   failure.value=''; if(page.value==='video')resetVideo(); cloudConfirmed.value=false
   window.scrollTo(0,0)
   try {
-    if(page.value==='video'){ video.value=undefined; const item=await api<Video>('video/'+id.value); if(route.value===path)video.value=item }
-    if(page.value==='article'){
-      article.value=undefined
-      const item=await api<Article>('article/'+id.value)
-      if(route.value===path){article.value=item; paragraph.value=item.position;touchReading()}
+    if(page.value==='video'){
+      const item=await api<Video>('video/'+section.value)
+      if(active)video.value=item
     }
-    if(page.value==='reading') await reading.load()
-    if(previous && ['home','stats','words','videos','articles'].includes(page.value)) await refresh()
-  } catch(error){failure.value=(error as Error).message}
+    else if(page.value==='article'){
+      const item=await api<Article>('article/'+section.value)
+      if(active){article.value=item; paragraph.value=item.position;touchReading()}
+    }
+    else if(page.value==='reading') await reading.load()
+    else if(previous && ['home','stats','words','videos','articles'].includes(page.value)) await refresh()
+  } catch(error){if(active)failure.value=(error as Error).message}
 },{immediate:true})
 let pollTimer=0, activityTimer=0
-function loadVoices(){ voices.value=window.speechSynthesis?.getVoices() || [] }
 onMounted(()=>{
   window.addEventListener('hashchange',onHash)
   window.addEventListener('pagehide',savePosition)
-  window.speechSynthesis?.addEventListener('voiceschanged',loadVoices);loadVoices()
   void Promise.all([loadSettings(),poll(),refresh()]).catch(error=>failure.value=error.message)
   pollTimer=window.setInterval(()=>void poll().catch(()=>{}),3500)
   activityTimer=window.setInterval(()=>void persistProgress().catch(()=>{}),5000)
@@ -195,17 +192,116 @@ onMounted(()=>{
 onBeforeUnmount(()=>{clearTimeout(messageTimer);clearInterval(pollTimer);clearInterval(activityTimer);resetRecording();stopVideo()
   stopSpeech()
   window.removeEventListener('hashchange',onHash);window.removeEventListener('pagehide',savePosition)
-  window.speechSynthesis?.removeEventListener('voiceschanged',loadVoices)})
+})
 const videoView = reactive({...videoStudy,assign,busy,cloudConfirmed,engine,failure,folders,isFavorite,openWord,poster,savePosition,setCompleted,stamp,toggleFavorite,tokens,transcribe,translateSegment,video})
-const articleView = reactive({paragraphs,article,assign,busy,engine,folders,generateSpeech,id,isFavorite,makeQuiz,openWord,paragraph,quizCount,quizLevel,quizType,readAudio,readCaught,setCompleted,showChinese,speechGenerating,speechPlayer,toggleFavorite,tokens,touchReading,translateSegment,url})
-const reviewView = reactive({answer,busy,currentWord,due,nextWord,outcome,queue,reviewAccuracy,reviewContinue,reviewCorrect,reviewDuration,reviewHint,reviewIndex,reviewInput,reviewResults,stamp,submitReview,wordHint})
+const articleView = reactive({paragraphs,article,assign,busy,engine,folders,generateSpeech,isFavorite,makeQuiz,
+  openWord,paragraph,quizCount,quizLevel,quizType,readAudio,readParagraph,setCompleted,showChinese,
+  speechGenerating,speechPlayer,toggleFavorite,tokens,touchReading,translateSegment})
+const reviewView = reactive({...review,busy,stamp})
 const readingView = reactive({...reading,openWord,tokens,engine})
-const translationView = reactive({busy,compareTranslation,comparison,copyTranslation,direction,engine,generateSpeech,hiddenOriginal,history,historyOpen,id,openTranslation,openWord,text,tokens,translate,translation,translationHistory,translationParts,written})
-const grammarView = reactive({answer,answersMatch,busy,checkGrammar,checked,chooseQuestion,engine,exercise,explainGrammar,failure,filter,go,grammarAnswer,grammarArticle,grammarCompleted,grammarFilter,grammarGroups,grammarMark,grammarNotes,grammarSearch,lesson,lessonData,lessons,makeQuiz,markGrammar,question,quizCount,quizLevel,quizType,resetExercise,section,text,visibleLessons})
-const soundsView = reactive({audio,busy,dialect,phonemeGroups,practicePairs,practiceSentence,record,recordedPlayer,recording,section,sound,speak,vowels})
-const statsView = reactive({activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSeconds,dashboardWeek,dayTimeline,due,filter,folders,kind,lib,libraryProgress,resume,selectStatsDay,shiftStatsDay,stamp,startReview,stats,timelineMax,todaySeconds})
-const settingsView = reactive({asrKey,busy,engine,modelResult,modelSample,resetSettings,saveSettings,settingsDirty,settingsSection,showAsrKey,showTextKey,testModel,textKey})
-const libraryView = reactive({articleDraft,autoChinese,busy,captionFormat,chooseCover,clearJobs,codecNames,codecs,collection,countGroup,download,downloadCodec,downloadHeight,downloadTrack,due,editGroup,engine,enterCoverLink,failedPosters,favoritesOnly,filter,folderDelete,folderDescription,folderLabel,folderMove,folderName,folderPrevious,folderSort,folders,form,generateSpeech,go,groupCards,groupOrder,groupSearch,groups,heights,id,inspect,inspecting,jobs,kind,lib,libraryCount,libraryPage,libraryPages,librarySort,libraryStatus,manager,navIconPaths,page,pageItems,pageSize,pageTitle,pasteLink,permission,playlist,playlistSelection,poster,preview,removeGroup,retry,retryCaptions,saveArticle,saveFolder,search,section,stamp,startReview,states,text,url,visibleArticles,visibleVideos,visibleWords})
+const translationView = reactive({...translation,busy,engine,generateSpeech,openWord,tokens})
+const grammarView = reactive({...grammar,answersMatch,busy,engine,failure,go,
+  makeQuiz,quizCount,quizLevel,quizType,section})
+const soundsView = reactive({...sounds,busy,section})
+const statsView = reactive({...dashboard,busy,due,folders,lib,resume,stamp,startReview,stats,todaySeconds})
+const settingsView = reactive({...settingsForm,busy})
+const libraryView = reactive({...library,busy,generateSpeech,go,lib,navIconPaths,page,pageTitle,poster,section,startReview})
+const downloadView = reactive(downloadForm)
+const editorView = reactive(editor)
 </script>
-<template src="./app.html"></template>
+<template>
+<div class="shell" @keydown.esc="menuOpen=false">
+  <aside class="sidebar">
+    <a class="brand" href="#home" aria-label="灵瓜英语首页" @click="menuOpen=false"><img :src="orange" alt=""><strong>灵瓜英语</strong></a>
+    <button class="menu-btn" aria-label="主菜单" aria-controls="navigation" :aria-expanded="menuOpen" @click="menuOpen=!menuOpen"><Glyph name="menu"/></button>
+    <nav id="navigation" aria-label="主导航" :class="{expanded:menuOpen}" @click="menuOpen=false">
+      <template v-for="[key,label] in nav" :key="key">
+        <div v-if="key==='sounds'" class="nav-divider">学习工具</div>
+        <div v-if="key==='settings'" class="level">
+          <div><Glyph name="sprout"/> Lv.{{1+Math.floor(daily.progress.xp/100)}} <span>{{daily.progress.xp%100}} / 100 XP</span></div>
+          <div class="level-bar"><i :style="{width:daily.progress.xp%100+'%'}"/></div>
+        </div>
+        <a :href="'#'+key" :aria-current="page===key || (key==='home' && page==='lesson') || (key==='videos' && page==='video') || (key==='articles' && page==='article') || (key==='words' && page==='review') ? 'page' : undefined">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="navIconPaths[key]"/></svg>{{label}}
+          <span v-if="key==='words' && due.length" class="due-count" :title="due.length+' 个单词待复习'">{{due.length}}</span>
+        </a>
+      </template>
+    </nav>
+  </aside>
+  <div class="workspace">
+    <header class="topbar" :class="{welcome:page==='home'}">
+      <h1>{{page==='lesson'?daily.lesson.title:headerTitle}}</h1>
+      <template v-if="page==='home'">
+        <time :datetime="daily.date">{{dateLabel}}</time>
+        <div class="points">
+          <span title="连续打卡"><Glyph name="fire"/>{{daily.progress.streak}} 天</span>
+          <span title="累计经验值"><Glyph name="bolt"/>{{daily.progress.xp}} XP</span>
+          <a href="#stats" aria-label="我的学习记录"><img :src="orange" alt=""></a>
+        </div>
+      </template>
+      <span v-else class="top-status"><span class="local-dot"></span>今日 {{Math.floor(todaySeconds/60)}} 分钟</span>
+    </header>
+    <main :class="'page-'+page" @pointerdown="touchPractice" @keydown="touchPractice" @wheel.passive="touchPractice">
+      <div v-if="(failure || notifications) && (!wordOpen || wordPage)" class="message toast" :class="{bad:failure}" :role="failure?'alert':'status'">
+        {{failure || notifications}} <button class="plain" aria-label="关闭提示" @click="failure='';notifications=''">×</button>
+      </div>
 
+      <HomePage v-if="page==='home'" :daily="daily" :videos="lib.videos" :stamp="stamp" @save="savePhrase"/>
+
+      <template v-else-if="page==='lesson'">
+        <LessonPage v-if="lib.today" :key="daily.date+section" :daily="daily" :videos="lib.videos" :section="section" @save="savePhrase"/>
+        <p v-else role="status">正在加载课程…</p>
+      </template>
+
+      <DownloadPage v-else-if="route==='videos/download'" :state="downloadView" :busy="busy"
+        :videos="lib.videos" :collections="folders('video')" :stamp="stamp"/>
+      <AddArticlePage v-else-if="route==='articles/add'" :state="editorView" :busy="busy"
+        :categories="folders('article')" :text-ready="engine.text_ready"/>
+
+      <LibraryPage v-else-if="['videos','articles','words'].includes(page)" :state="libraryView"/>
+
+      <VideoPage v-else-if="page==='video' && video" :state="videoView"/>
+
+      <ArticlePage v-else-if="page==='article' && article" :state="articleView"/>
+
+      <ReviewPage v-else-if="page==='review'" :state="reviewView"/>
+
+      <ReadingPage v-else-if="page==='reading'" :state="readingView"/>
+
+
+      <TranslationPage v-else-if="page==='translation'" :state="translationView"/>
+
+      <GrammarPage v-else-if="page==='grammar'" :state="grammarView"/>
+
+      <SoundsPage v-else-if="page==='sounds'" :state="soundsView"/>
+
+      <StatsPage v-else-if="page==='stats'" :state="statsView"/>
+
+      <SettingsPage v-else-if="page==='settings'" :state="settingsView"/>
+
+      <section v-else-if="!['video','article'].includes(page)" class="panel"><a href="#home">返回首页</a></section>
+      <p v-else-if="!failure" class="muted" role="status">正在载入学习内容…</p>
+      <section v-if="quiz.length && ['article','grammar'].includes(page)" ref="quizSection" class="panel stack quiz-section"><div class="section-head tight"><h2>{{page==='grammar'?'语法练习':'阅读理解练习'}} · {{quizTitle}}</h2><span v-if="quizChecked" class="tag green-tag" role="status">答对 {{quizCorrect}} / {{quiz.length}} 题</span></div><form class="stack" @submit.prevent="quizChecked=true">
+          <fieldset v-for="(item,i) in quiz" :key="i" class="stack"><legend>{{i+1}}. {{item.question}}</legend><label v-for="option in item.options" :key="option" class="check"><input v-model="quizInputs[i]" :value="option" required type="radio" :name="'quiz-'+i" :disabled="quizChecked">{{option}}</label>
+          <label v-if="!item.options.length">填写答案<input v-model="quizInputs[i]" required :disabled="quizChecked"></label><div v-if="quizChecked" class="inset"><strong>{{answersMatch(quizInputs[i]||'',item.answer)?'回答正确':'参考答案 · '+item.answer}}</strong><p>{{item.explanation}}</p></div></fieldset>
+          <div><button v-if="!quizChecked">交卷并查看解析</button></div></form></section>
+  <component v-if="wordOpen" :is="wordPage?'section':'dialog'" ref="wordDialog" :class="wordPage?'word-form-page':'word-dialog'" aria-labelledby="word-title" @cancel="wordOpen=false" @click.self="wordPage?undefined:wordOpen=false">
+    <template v-if="wordPage"><a class="back" href="#words">← 返回单词本</a></template>
+    <form class="panel dialog stack" @submit.prevent="saveWord">
+      <div class="section-head"><h2 id="word-title">{{wordPage?'生成你的下一张词卡':'收藏到单词本'}}</h2><button v-if="!wordPage" class="plain" type="button" @click="wordOpen=false" aria-label="关闭词卡">×</button></div>
+      <fieldset class="settings-fields" :disabled="busy">
+      <label>归入词典<select v-model="wordDraft.deck"><option v-for="group in folders('word')" :key="group">{{group}}</option></select></label>
+      <label>英文单词或短语<input v-model.trim="wordDraft.term" required maxlength="160" autocomplete="off" autofocus></label>
+      <p class="muted word-form-hint">{{engine.text_ready?'只填英文也可以。保存时自动生成中文释义、音标和例句。':'填写中文释义即可保存。配置文字模型后，可以自动生成词卡。'}}</p>
+      <details class="word-fields" :open="!engine.text_ready || !!wordDraft.meaning"><summary>释义、音标与原句 · 可手动填写</summary><div class="stack"><label>中文释义<input v-model.trim="wordDraft.meaning" :required="!engine.text_ready" maxlength="160"></label><label>音标<input v-model.trim="wordDraft.phonetic" maxlength="120" placeholder="例如 /kɒfi/"></label><label>原句或例句<textarea v-model="wordDraft.sentence" rows="2" maxlength="3000"></textarea></label></div></details>
+      <p v-if="wordDraft.source" class="muted">出处 {{wordDraft.source}}</p><div v-if="(failure || notifications) && !wordPage" class="message toast" :class="{bad:failure}" :role="failure?'alert':'status'">{{failure || notifications}}<button class="plain" type="button" aria-label="关闭提示" @click="failure='';notifications=''">×</button></div>
+      <div class="actions"><button>{{busy?'处理中…':'保存词卡'}}</button><button type="button" class="secondary" :disabled="!engine.text_ready || !wordDraft.term" @click="fillMeaning">先生成预览</button></div>
+      <small>同一词典中的重复单词会合并，已有原句和复习进度会保留。</small>
+      </fieldset>
+    </form>
+  </component>
+    </main>
+  </div>
+
+</div>
+</template>

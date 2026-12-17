@@ -151,6 +151,13 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
     await page.getByRole('checkbox',{name:'同意上传音轨并转写'}).check()
     assert(await page.getByRole('button',{name:'百炼转写',exact:true}).isEnabled())
 
+    await page.route('**/api/video/demo',r=>r.fulfill({json:{...original,subtitle:[],unconfirmed_job_id:7}}))
+    await page.route('**/api/transcribe/**',r=>r.fulfill({json:{id:8}}))
+    await page.reload()
+    await page.getByRole('checkbox',{name:/已核实/}).check()
+    const submitted=page.waitForRequest('**/api/transcribe/**')
+    await page.getByRole('button',{name:'百炼转写',exact:true}).click()
+    assert.equal(new URL((await submitted).url()).searchParams.get('confirmed_job_id'),'7')
     await page.unroute('**/api/video/demo')
     const activities=[]
     await page.route('**/api/activity',r=>{activities.push(r.request().postDataJSON());return r.fulfill({json:{ok:true}})})

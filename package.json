@@ -6,7 +6,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "test": "node --test tests/*.test.mjs",
     "test:render": "node tests/architecture-render.cjs",
-    "test:browser": "node tests/daily-browser.cjs && node tests/architecture-browser.cjs && node tests/video-study-browser.cjs && node tests/audio-player.cjs && node tests/reading-browser.cjs && node tests/voice-picker.cjs && node tests/request-logs-browser.cjs && node tests/captions-browser.cjs"
+    "test:browser": "node tests/daily-browser.cjs && node tests/architecture-browser.cjs && node tests/video-study-browser.cjs && node tests/audio-player.cjs && node tests/reading-browser.cjs && node tests/voice-picker.cjs && node tests/request-logs-browser.cjs && node tests/captions-browser.cjs && node tests/navigation-browser.cjs"
   },
   "dependencies": {
     "vue": "^3.5.0"

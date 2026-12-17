@@ -1,24 +1,12 @@
 <script setup lang="ts">
-import type {EngineSettings} from '../../api'
-
+import {toRefs, type UnwrapRef} from 'vue'
+import type {useSettings} from './useSettings'
 import VoicePicker from './VoicePicker.vue'
 import RequestLogs from './RequestLogs.vue'
 import NetworkSettings from './NetworkSettings.vue'
 
-import {toRefs, type UnwrapRef, type Ref, type ComputedRef} from 'vue'
-const props=defineProps<{state:{asrKey: UnwrapRef<Ref<string | undefined, string | undefined>>;
-busy: boolean;
-engine: EngineSettings;
-modelResult: UnwrapRef<Ref<string, string>>;
-modelSample: UnwrapRef<Ref<string, string>>;
-resetSettings: UnwrapRef<() => void>;
-saveSettings: UnwrapRef<() => Promise<void>>;
-settingsDirty: UnwrapRef<ComputedRef<boolean>>;
-settingsSection: UnwrapRef<ComputedRef<"general" | "voice" | "model" | "network" | "logs">>;
-showAsrKey: UnwrapRef<Ref<boolean, boolean>>;
-showTextKey: UnwrapRef<Ref<boolean, boolean>>;
-testModel: UnwrapRef<() => Promise<void>>;
-textKey: UnwrapRef<Ref<string | undefined, string | undefined>>;
+const props=defineProps<{state:UnwrapRef<ReturnType<typeof useSettings>['form']> & {
+  busy: boolean
 }}>()
 const {asrKey,busy,engine,modelResult,modelSample,resetSettings,saveSettings,settingsDirty,settingsSection,showAsrKey,showTextKey,testModel,textKey}=toRefs(props.state)
 </script>

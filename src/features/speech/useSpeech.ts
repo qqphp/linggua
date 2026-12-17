@@ -7,7 +7,13 @@ import AudioPlayer from '../../components/AudioPlayer.vue'
 import type {Ref, ComputedRef} from 'vue'
 
 export function useSpeech(deps: {page:ComputedRef<string>;busy:Ref<boolean>;engine:Ref<EngineSettings>;speak:(text: string, variant?: "US" | "GB", rate?: number) => void;act:(action: () => Promise<void>, success?: string) => Promise<void>}) {
-function stopSpeech(){speechRequest?.abort();voicePlayback?.pause();if(readAudio.value){URL.revokeObjectURL(readAudio.value);readAudio.value=''}}
+function stopSpeech(){
+  speechRequest?.abort()
+  voicePlayback?.pause()
+  speechPlayer.value?.pause()
+  window.speechSynthesis?.cancel()
+  if(readAudio.value){URL.revokeObjectURL(readAudio.value);readAudio.value=''}
+}
 const readAudio=ref('')
 const speechGenerating=ref(false)
 const speechPlayer=ref<InstanceType<typeof AudioPlayer>>()

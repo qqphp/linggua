@@ -124,7 +124,7 @@ function lookup(term:string,sentence:string){
           </div>
           <div v-if="!visibleCues.length" class="transcript-empty"><p>没有找到匹配的字幕</p><button class="plain" @click="cueSearch=''">清除搜索</button></div>
         </template>
-        <div v-else class="stack transcript-empty"><h3>先准备英文字幕</h3><p>视频仍可播放。可以到任务队列重试获取字幕，或使用百炼转写；音轨会上传，可能产生费用。</p><a href="#videos/download">查看任务队列</a><label class="check"><input v-model="cloudConfirmed" type="checkbox">同意上传音轨并转写</label><button :disabled="busy || !cloudConfirmed" @click="transcribe">{{busy?'正在提交…':'百炼转写'}}</button></div>
+        <div v-else class="stack transcript-empty"><h3>先准备英文字幕</h3><p>视频仍可播放。可以到任务队列重试获取字幕，或使用百炼转写；音轨会上传，可能产生费用。</p><a href="#videos/download">查看任务队列</a><label class="check"><input v-model="cloudConfirmed" type="checkbox">{{video.unconfirmed_job_id?'已核实百炼控制台无上次任务，同意重新上传音轨并转写':'同意上传音轨并转写'}}</label><button :disabled="busy || !cloudConfirmed" @click="transcribe">{{busy?'正在提交…':'百炼转写'}}</button></div>
       </section>
     </div>
 
