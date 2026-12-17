@@ -55,7 +55,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Start-Linggua.ps1
 
 ## 还可以练什么
 
-- **语法与发音**　22 个语法点配有 [97 段本地配音](public/assets/grammar-audio)。例句可直接听，练习提交后可听完整答案，关联短文还能单独听重点短语。音标页支持 Windows 本机英音、美音示范和录音对比。
+- **语法与发音**　22 个语法点配有 [97 段本地配音](public/assets/grammar-audio)。例句可直接听，练习提交后可听完整答案，关联短文还能单独听重点短语。音标页可切换英音和美音，点击 44 个音标和 62 个例词即可试听[本地音频](public/assets/sounds)（由 [eSpeak NG](https://github.com/espeak-ng/espeak-ng) 合成）。跟读练习支持 Windows 本机语音示范和录音对比。
 - **阅读与单词**　内置文章提供中英对照。News by Levels 支持三档难度，首次联网导入后可在本机搜索和阅读。点词收藏时会保留原句，单词本会安排复习。
 - **学习记录**　按日期查看学习时长，接着上次的位置播放或阅读。自由练习也计入学习记录，每日打卡只统计完成整课的日期。
 

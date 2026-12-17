@@ -29,6 +29,35 @@ await page.getByRole('button',{name:'取消更改',exact:true}).click();
 assert.equal(await bailianMode.inputValue(),'custom');
 await page.goto(server.url+'/#video/demo');await page.getByRole('button',{name:'播放第 3 句',exact:true}).click();await page.waitForFunction(()=>document.querySelector('video')?.currentTime>=8.3);assert(await page.locator('.cue.active').count());await page.waitForFunction(()=>document.querySelector('.caption')?.textContent.includes('Can I have'));await page.evaluate(()=>window.qaVideo=document.querySelector('video'));await page.getByRole('link',{name:'语法',exact:true}).click();await page.waitForFunction(()=>window.qaVideo.paused);
 await page.getByPlaceholder('搜索语法点').fill('介词');await page.getByRole('button',{name:'介词',exact:true}).click();await page.getByRole('button',{name:'填空练习',exact:true}).click();await page.getByRole('textbox',{name:'填入单词'}).fill('at');await page.getByRole('button',{name:'检查答案',exact:true}).click();await page.getByText('答对了',{exact:true}).waitFor();
+await page.goto(server.url+'/#sounds');
+await page.locator('.phoneme-grid button').first().waitFor();
+for(const [tab,accent] of [['美音 US','US'],['英音 UK','GB']]){
+  await page.getByRole('button',{name:tab}).click();
+  const count=await page.evaluate(async accent=>{
+    const player=document.querySelector('main audio'),paths=new Set();
+    for(const button of document.querySelectorAll('.phoneme-grid button')){
+      button.click();
+      await Promise.resolve();
+      const symbol=button.firstChild.textContent.trim();
+      if(!decodeURI(player.src).endsWith('/sounds/'+accent+'/phonemes/'+symbol+'.mp3'))throw Error(player.src);
+      paths.add(player.src);
+      for(const word of document.querySelectorAll('aside .sound-word,aside .two button')){
+        word.click();
+        const label=word.textContent.trim().split(' ')[0].replace('听示范','');
+        if(!player.src.endsWith('/sounds/'+accent+'/words/'+label+'.mp3'))throw Error(player.src);
+        paths.add(player.src);
+      }
+    }
+    const ctx=new AudioContext();
+    for(const url of paths){
+      const clip=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+      if(!clip.getChannelData(0).some(x=>Math.abs(x)>.05))throw Error(url);
+    }
+    await ctx.close();
+    return paths.size;
+  },accent);
+  assert.equal(count,accent==='US'?105:106);
+}
 await page.addInitScript(()=>{
   window.qaStopped=0;window.qaDeny=false;
   Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>{if(window.qaDeny)throw new DOMException('Denied','NotAllowedError');return {getTracks:()=>[{stop(){window.qaStopped++}}]}}});
