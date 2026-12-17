@@ -1,17 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
-  <title id="title">灵瓜</title>
-  <desc id="description">Windows 本机英语学习工具。图中的英文取自内置文章 A Small Morning Walk。</desc>
-  <rect width="1200" height="300" rx="24" fill="#18191c"/>
-  <path d="M64 70h56" stroke="#e9542b" stroke-width="8" stroke-linecap="round"/>
-  <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" fill="#f7f7f5">
-    <text x="63" y="169" font-size="86" font-weight="700">灵瓜</text>
-    <text x="68" y="225" font-size="31">Windows 本机英语学习</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="232" viewBox="0 0 1200 232" role="img" aria-labelledby="title description">
+  <title id="title">灵瓜英语 · 每天跟着视频练三句</title>
+  <desc id="description">戴耳机的小橘子旁是语法例句 Do you like coffee? 以及这句配音的音频波形。</desc>
+  <rect width="1200" height="232" rx="28" fill="#143b32"/>
+
+  <!-- Inline copy of the app logo so the image works through GitHub's proxy. -->
+  <g id="mascot" transform="translate(52 45) scale(1.3)">
+    <defs>
+      <radialGradient id="skin" cx=".36" cy=".24" r=".8"><stop stop-color="#ffdd57"/><stop offset=".75" stop-color="#ffb224"/><stop offset="1" stop-color="#ff8b16"/></radialGradient>
+      <linearGradient id="pads" x2=".3" y2="1"><stop stop-color="#365565"/><stop offset="1" stop-color="#182f40"/></linearGradient>
+    </defs>
+    <path d="M10 66C6 0 114 0 110 66" fill="none" stroke="#193347" stroke-width="8"/>
+    <path d="M11 54C16 4 103 4 109 54" fill="none" stroke="#46637a" stroke-width="3"/>
+    <path fill="url(#skin)" d="M11 69C11 42 30 26 60 26s49 17 49 43q0 36-49 36T11 69"/>
+    <path fill="#fff6a4" d="M24 50q-2-5 8-11t6 1q-10 10-14 10"/><circle fill="#fff5a2" cx="42" cy="36" r="2"/>
+    <path d="M60 28Q59 2 30 6q4 23 30 22" fill="#249154"/>
+    <path d="M60 28Q53 3 30 6q14 5 30 22" fill="#65c843"/>
+    <path d="M59 28Q59-2 95 2 89 29 59 28" fill="#49b544"/>
+    <path d="M59 28Q74 9 95 2 90 29 59 28" fill="#188955"/>
+    <path d="M60 26q5-12 19-17" stroke="#a5df57" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g id="ear" transform="rotate(9 12 70)">
+      <rect x="5" y="52" width="17" height="35" rx="8" fill="#192e40"/>
+      <rect x="1" y="54" width="14" height="30" rx="7" fill="url(#pads)"/>
+      <rect x="3" y="57" width="5" height="19" rx="2.5" fill="#547485"/>
+    </g>
+    <use href="#ear" transform="translate(120) scale(-1 1)"/>
+    <g id="eye"><ellipse cx="41" cy="65" rx="5.7" ry="7.6" fill="#262a2c"/><circle cx="43" cy="62" r="2.1" fill="white"/></g><ellipse cx="32" cy="75" rx="7" ry="4.3" fill="#ff803f"/>
+    <use href="#eye" x="38"/><ellipse cx="88" cy="75" rx="7" ry="4.3" fill="#ff803f"/>
+    <path d="M53 71q7 3 14 0c-1 13-13 13-14 0" fill="#552e27" stroke="#552e27" stroke-width="2" stroke-linejoin="round"/><path d="M55 77q5-5 10 0-5 7-10 0" fill="#ff745c"/>
   </g>
-  <rect x="540" y="51" width="607" height="198" rx="17" fill="#f7f7f5"/>
-  <path d="M572 80v140" stroke="#e9542b" stroke-width="4" stroke-linecap="round"/>
   <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
-    <text x="598" y="106" fill="#626b78" font-size="20" font-weight="600">内置文章 · A Small Morning Walk</text>
-    <text x="598" y="167" fill="#1b1d21" font-size="39" font-weight="600">I get up at seven.</text>
-    <text x="600" y="208" fill="#626b78" font-size="26">我七点起床。</text>
+    <text x="238" y="117" font-size="76" font-weight="700" fill="#ffffff">灵瓜英语</text>
+    <text x="242" y="173" font-size="35" font-weight="500" fill="#c2f1d9">每天跟着视频练三句</text>
+    <text x="900" y="103" text-anchor="middle" font-size="49" font-weight="600" fill="#ffffff">Do you like <tspan fill="#ffcf65">coffee?</tspan></text>
+  </g>
+  <!-- 48 RMS samples from public/assets/grammar-audio/do-you-like-coffee.mp3. -->
+  <g transform="translate(665 156)" stroke-width="6" stroke-linecap="round">
+    <path stroke="#73e0ab" d="M0 -1v2M10 -1v2M20 -1v2M30 -15v30M40 -18v36M50 -13v26M60 -20v40M70 -25v50M80 -24v48M90 -18v36M100 -15v30M110 -20v40M120 -23v46M130 -24v48M140 -23v46M150 -23v46M160 -23v46M170 -12v24M180 -16v32M190 -24v48M200 -27v54M210 -27v54M220 -22v44M230 -12v24M240 -1v2M250 -1v2"/>
+    <path stroke="#ffcf65" d="M260 -3v6M270 -6v12M280 -9v18M290 -20v40M300 -26v52M310 -20v40M320 -11v22M330 -2v4M340 -3v6M350 -15v30M360 -23v46M370 -19v38M380 -16v32M390 -11v22M400 -3v6M410 -1v2M420 -1v2M430 -1v2M440 -1v2M450 -1v2M460 -1v2M470 -1v2"/>
   </g>
 </svg>
