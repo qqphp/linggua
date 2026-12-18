@@ -41,7 +41,9 @@ for(const [tab,accent] of [['美音 US','US'],['英音 UK','GB']]){
       const symbol=button.firstChild.textContent.trim();
       if(!decodeURI(new URL(player.src).pathname).endsWith('/sounds/'+accent+'/phonemes/'+symbol+'.mp3'))throw Error(player.src);
       paths.add(player.src);
-      if(accent==='GB')paths.add('/assets/sounds/sentences/'+symbol+'.mp3');
+      if(accent==='GB'){
+        for(const variant of ['GB','US'])paths.add('/assets/sounds/'+variant+'/sentences/'+symbol+'.mp3');
+      }
       for(const word of document.querySelectorAll('aside .sound-word,aside .two button')){
         word.click();
         const label=word.textContent.trim().split(' ')[0].replace('听示范','');
@@ -57,7 +59,7 @@ for(const [tab,accent] of [['美音 US','US'],['英音 UK','GB']]){
     await ctx.close();
     return paths.size;
   },accent);
-  assert.equal(count,accent==='US'?105:150);
+  assert.equal(count,accent==='US'?105:194);
 }
 await page.locator('.phoneme-grid button').nth(1).click();
 await page.locator('.practice-banner').click();
@@ -65,9 +67,14 @@ const sample=page.locator('main audio').first();
 for(const [name,rate] of [['常速',1],['慢速 0.7×',.7],['A · 示范',null]]){
   await page.getByRole('button',{name,exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('main audio').currentTime>0);
-  assert.equal(await sample.evaluate(a=>decodeURI(new URL(a.src).pathname)),'/assets/sounds/sentences/ɪ.mp3');
+  assert.equal(await sample.evaluate(a=>decodeURI(new URL(a.src).pathname)),'/assets/sounds/GB/sentences/ɪ.mp3');
   if(rate)assert.equal(await sample.evaluate(a=>a.playbackRate),rate);
 }
+const sentence=await page.locator('main p[lang=en]').innerText();
+await page.getByRole('button',{name:'美音 US'}).click();
+await page.waitForFunction(()=>document.querySelector('main audio').src.includes('/US/sentences/') && document.querySelector('main audio').currentTime>0,null,{timeout:4000});
+assert.equal(await page.locator('main p[lang=en]').innerText(),sentence);
+assert.equal(await sample.evaluate(a=>decodeURI(new URL(a.src).pathname)),'/assets/sounds/US/sentences/ɪ.mp3');
 await page.addInitScript(()=>{
   window.qaStopped=0;window.qaDeny=false;
   Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>{if(window.qaDeny)throw new DOMException('Denied','NotAllowedError');return {getTracks:()=>[{stop(){window.qaStopped++}}]}}});

@@ -29,19 +29,25 @@ const capture=useRecording({busy:deps.busy,failure:deps.failure,act:deps.act,
 const symbol=computed(()=>sound.value[dialect.value==='US'?1:0])
 const previewPlayer=ref<HTMLAudioElement>()
 function stopPreview(){previewPlayer.value?.pause()}
-watch([dialect,deps.route,capture.recording],stopPreview)
+watch([deps.route,capture.recording],stopPreview)
+watch(dialect,()=>{
+  const player=previewPlayer.value
+  if(!player || player.paused)return
+  if(player.src.includes('/sentences/'))void playSentence(player.playbackRate)
+  else stopPreview()
+})
 onBeforeUnmount(stopPreview)
 function preview(word?:string){
   return playSample(dialect.value+'/'+(word?'words/'+word:'phonemes/'+symbol.value))
 }
 function playSentence(rate?:number){
-  return playSample('sentences/'+sound.value[0],rate)
+  return playSample(dialect.value+'/sentences/'+sound.value[0],rate)
 }
 async function playSample(path:string,rate=deps.engine.value.rate){
   window.speechSynthesis?.cancel()
   capture.recordedPlayer.value?.pause()
   const player=previewPlayer.value!
-  player.src='/assets/sounds/'+path+'.mp3?human'
+  player.src='/assets/sounds/'+path+'.mp3?human2'
   player.playbackRate=rate
   try {await player.play()}
   catch(error){
