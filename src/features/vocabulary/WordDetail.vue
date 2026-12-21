@@ -73,6 +73,8 @@ async function start(kind:'cloze'|'spelling'){
 
 <style>
 .word-detail{position:sticky;top:72px;margin:0;min-width:0;padding:24px;border-radius:16px;gap:22px}
+.words-workspace>.word-detail{margin-top:0}
+.word-detail .section-head{margin:0}
 .word-detail h2{font-size:2rem;overflow-wrap:anywhere}.word-eyebrow{color:var(--green)}.word-definition{font-size:1rem;white-space:pre-wrap}
 .word-context,.word-study-material,.word-mini-practice{border-top:1px solid var(--line);padding-top:18px}.word-detail h3{font-size:.875rem}
 .word-example{padding:12px 14px;margin-top:10px;border-radius:10px;background:#f4faf6;overflow-wrap:anywhere}.word-example small,.word-example a{display:block;font-size:.75rem;margin-top:5px;color:var(--muted)}
