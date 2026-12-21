@@ -17,7 +17,7 @@ const props=defineProps<{state:{
   generateSpeech: (text:string, play?:boolean)=>Promise<void>
   isFavorite: (kind:string, id:string|number)=>boolean
   makeQuiz: (material:string, label:string, kind?:'quiz'|'grammar_quiz')=>Promise<void>
-  openWord: (term?:string, sentence?:string, title?:string)=>void
+  openWord: (term?:string, sentence?:string, title?:string,sourcePath?:string)=>void
   paragraph: number
   quizCount: number
   quizLevel: string
@@ -42,7 +42,7 @@ const {paragraphs,article,assign,busy,engine,folders,generateSpeech,isFavorite,m
           <div class="actions"><label class="check"><input v-model="showChinese" type="checkbox">中英对照</label><button class="secondary" :disabled="busy" @click="generateSpeech((article.body||[]).map(x=>x[0]).join(' '))">{{speechGenerating?'正在生成配音…':readAudio?'重新生成配音':'生成配音'}}</button><button class="secondary" :aria-pressed="isFavorite('article',article.id)" @click="toggleFavorite('article',article.id)">{{isFavorite('article',article.id)?'取消收藏':'收藏文章'}}</button></div>
           <img v-if="article.cover" class="article-cover" :src="article.cover" alt="文章封面" referrerpolicy="no-referrer"><AudioPlayer v-if="readAudio || speechGenerating" ref="speechPlayer" :src="readAudio" :loading="speechGenerating" :rate="engine.rate" /><section v-for="(block,index) in paragraphs" :key="index" class="reading-block" :class="{active:paragraph===index}">
             <div class="cue-actions"><button class="tag" :aria-pressed="paragraph===index" @click="readParagraph(index)">第 {{index+1}} 段</button><button class="plain" :disabled="busy" @click="readParagraph(index); generateSpeech(block.english)">朗读本段</button></div>
-            <div class="token-line" lang="en"><template v-for="(part,i) in tokens(block.english)" :key="i"><button v-if="i%2" class="token" @click="readParagraph(index);openWord(part,block.english,article.title)">{{part}}</button><span v-else>{{part}}</span></template></div>
+            <div class="token-line" lang="en"><template v-for="(part,i) in tokens(block.english)" :key="i"><button v-if="i%2" class="token" @click="readParagraph(index);openWord(part,block.english,article.title,'article/'+article.id+'/'+index)">{{part}}</button><span v-else>{{part}}</span></template></div>
             <p v-if="showChinese && block.chinese">{{block.chinese}}</p><button v-else-if="showChinese" class="plain" :disabled="busy" @click="translateSegment('article',index,block.english)">生成中文</button>
           </section><div class="learning-footer"><div><strong>{{article.completed?'已标记读完':'读完这一篇，也是一次进步'}}</strong><small>共 {{article.body?.length||0}} 段 · 阅读到第 {{paragraph+1}} 段</small></div><button :class="article.completed?'secondary':undefined" :disabled="busy" @click="setCompleted('article',article.id,!article.completed)">{{article.completed?'改为学习中':'标记已读完'}}</button></div>
         </div><aside class="panel stack"><h2>阅读理解考试</h2>

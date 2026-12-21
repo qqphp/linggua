@@ -1,5 +1,6 @@
 import {computed, onMounted, onBeforeUnmount, ref, type Ref} from 'vue'
 import type {Library} from '../../api'
+import {usePath} from '../path/usePath'
 import {calendar, coffeeId, complete, dateKey, lessons, plan, type History} from './course'
 
 const key='linggua.daily.v1'
@@ -26,7 +27,8 @@ export function useDaily(lib:Ref<Library>,failure:Ref<string>){
   const coffee=computed(()=>lib.value.videos.some(v=>v.id===coffeeId))
   const day=computed(()=>plan(history.value,date.value,coffee.value))
   const lesson=computed(()=>lessons[day.value.lesson])
-  const progress=computed(()=>calendar(history.value,date.value))
+  const path=usePath(date,failure)
+  const progress=computed(()=>calendar(history.value,date.value,path.log.value.days))
   const done=computed(()=>complete(day.value))
   const stage=computed(()=>done.value?3:Math.min(Math.floor(day.value.step/3),2))
   const number=computed(()=>Object.entries(history.value).filter(([key,d])=>key<date.value && complete(d)).length+1)
@@ -40,7 +42,7 @@ export function useDaily(lib:Ref<Library>,failure:Ref<string>){
     }
     return true
   }
-  return {date,day,lesson,stage,progress,number,done,advance}
+  return {date,day,lesson,stage,progress,number,done,advance,path}
 }
 
 export type Daily=import('vue').UnwrapRef<ReturnType<typeof useDaily>>

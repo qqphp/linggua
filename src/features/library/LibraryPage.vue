@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import {toRefs, type UnwrapRef} from 'vue'
+import WordsPane from '../vocabulary/WordsPane.vue'
 import type {Library} from '../../api'
 import {pageItems} from '../../library'
 import type {useLibrary} from './useLibrary'
 
 const props=defineProps<{state:UnwrapRef<ReturnType<typeof useLibrary>> & {
+  refresh: ()=>Promise<void>
+  canGenerate: boolean
   busy: boolean
   generateSpeech: (text:string)=>Promise<void>
   go: (path:string)=>void
@@ -74,9 +77,7 @@ const {busy,countGroup,due,editGroup,failedPosters,favoritesOnly,filter,folderDe
           <div v-if="page==='articles'" class="article-list">
             <a v-for="item in pageItems(visibleArticles,libraryPage,pageSize)" :key="item.id" :href="'#article/'+item.id" class="article-list-card"><span class="article-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path :d="navIconPaths.words"/></svg></span><div class="article-list-text"><h3>{{item.title}}</h3><p>{{item.category}} · {{item.demo?'内置练习':item.source || '手动添加'}}</p><small v-if="item.published">{{item.published}}</small></div><div class="article-list-action"><small :class="{'status-complete':item.completed}">{{item.completed?'已读完':item.updated?'学习中':'未读'}}<span v-if="item.updated && !item.completed && item.paragraphs" class="reading-position">第 {{Math.min(item.position+1,item.paragraphs)}} / {{item.paragraphs}} 段</span></small><span class="button-link">{{item.completed?'重读':'阅读'}} →</span></div></a>
           </div>
-          <div v-if="page==='words' && libraryCount" class="panel word-list">
-            <div v-for="word in pageItems(visibleWords,libraryPage,pageSize)" :key="word.id" class="list-row word-row"><div><h3 lang="en">{{word.term}}</h3><p><span v-if="word.phonetic" class="word-phonetic">{{word.phonetic}}</span>{{word.meaning}} · {{word.deck}}</p><details v-if="word.examples.length"><summary>释义 / 例句</summary><p v-for="example in word.examples" :key="example.sentence+example.source" lang="en">{{example.sentence}}<small>{{example.source}}</small></p></details></div><div class="actions"><span class="tag">{{word.due<=lib.today?'待复习':'下次 '+word.due}}</span><button class="secondary" :disabled="busy" @click="generateSpeech(word.term)">朗读</button></div></div>
-          </div>
+          <WordsPane v-if="page==='words' && libraryCount" :words="pageItems(visibleWords,libraryPage,pageSize)" :today="lib.today" :busy="busy" :can-generate="props.state.canGenerate" :generate-speech="generateSpeech" @saved="props.state.refresh"/>
           <div v-if="!libraryCount" class="panel empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path :d="navIconPaths[page]"/></svg><h3>没有匹配的{{page==='words'?'单词':page==='articles'?'文章':'视频'}}</h3><p>试试其他关键词，或调整分类和学习状态。</p><button class="secondary" @click="search='';filter='';libraryStatus='all';favoritesOnly=false">查看全部</button></div>
           <div v-if="libraryCount" class="pagination"><small>共 {{libraryCount}} {{page==='articles'?'篇':'个'}} · 每页 {{pageSize}} {{page==='articles'?'篇':'个'}}</small><div class="actions"><button class="secondary" :disabled="libraryPage===1" @click="libraryPage--">上一页</button><span aria-live="polite">{{libraryPage}} / {{libraryPages}}</span><button class="secondary" :disabled="libraryPage===libraryPages" @click="libraryPage++">下一页</button></div></div>
         </div></div></template>

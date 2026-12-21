@@ -22,7 +22,7 @@ def explain(kind, text, context, direction, prefs, token, *, use_cache=True):
         "reading_translation": "将素材 JSON 的 title、summary、paragraphs 完整翻译为自然中文，不删减、不总结。严格返回 JSON 对象，含 title、summary 字符串及 paragraphs 字符串数组。段落数量和顺序须与素材完全一致，每段都必须翻译，不添加来源、解释或 Markdown。",
         "sentence": "按中文译文、句子结构、重点词汇与短语三个部分简明讲解这句英文。保留原意，每部分最多两句话。",
         "word": "结合例句，给出这个英文单词或短语在当前语境里的简明中文释义，最多两句。",
-        "vocabulary": "为用户输入的英文单词或短语生成词卡。结合 context 原句确定词义。严格返回 JSON 对象：meaning（160字以内的简明中文释义，可含词性）、phonetic（国际音标，无法确定时为空字符串）、sentence（自然且简短的英文例句，须包含该单词或短语）。不要返回 Markdown。"
+        "vocabulary": "为用户输入的英文单词或短语生成词卡。结合 context 原句确定词义。严格返回 JSON 对象：meaning（160字以内的简明中文释义，可含词性）、phonetic（国际音标，无法确定时为空字符串）、sentence（自然且简短的英文例句，须包含该单词或短语）。collocations（2到3条常见搭配，每条为英文搭配及中文解释的字符串）、personal_example（一条包含该词、以第一人称描述日常生活的简短英文示例，供用户改写，不能声称是用户的真实经历）、memory_hint（一条简短中文场景联想，不编造词源）。不要返回 Markdown。"
     }[kind]
     response = request("文本大模型", "POST", base+"/chat/completions",headers={"Authorization":"Bearer "+token},
                           json={"model":model,"messages":[{"role":"system","content":

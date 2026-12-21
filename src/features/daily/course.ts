@@ -117,21 +117,21 @@ export function plan(history:History,date:string,hasCoffee:boolean):Day {
 export function dateKey(date:Date) {
   return date.toLocaleDateString('sv-SE')
 }
-export function calendar(history:History,date:string){
+export function calendar(history:History,date:string,courseDays:Record<string,number>={}){
   const today=new Date(date+'T12:00:00')
   const offset=(n:number)=>{
     const d=new Date(today)
     d.setDate(d.getDate()+n)
     return dateKey(d)
   }
-  const done=(key:string)=>!!history[key] && complete(history[key])
+  const done=(key:string)=>!!courseDays[key] || (!!history[key] && complete(history[key]))
   let streak=0
   for(let i=done(date)?0:1;done(offset(-i));i++)streak++
   const week=Array.from('一二三四五六日',(label,i)=>{
     const key=offset(i-(today.getDay()+6)%7)
     return {label,key,done:done(key)}
   })
-  let xp=0
+  let xp=Object.values(courseDays).reduce((sum,x)=>sum+x,0)
   for(const day of Object.values(history)){
     if(day.step>=3)xp+=tasks[0].xp
     if(day.step>=6)xp+=tasks[1].xp

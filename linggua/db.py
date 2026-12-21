@@ -99,7 +99,7 @@ def seed(c):
                                      ("quiet","安静的","The street is quiet.")]:
             row = c.execute("INSERT INTO word(deck,term,normalized,meaning,due) VALUES(?,?,?,?,?)",
                             ("我的单词",term,term,meaning,NOW()[:10]))
-            c.execute("INSERT INTO example VALUES(?,?,?)",(row.lastrowid,example,"内置练习"))
+            c.execute("INSERT INTO example(word_id,sentence,source) VALUES(?,?,?)",(row.lastrowid,example,"内置练习"))
 
     c.executemany("INSERT OR IGNORE INTO folder(kind,name,sort) VALUES(?,?,?)",
                   [("article","未分类",9999),("video","未归入合集",9999)])

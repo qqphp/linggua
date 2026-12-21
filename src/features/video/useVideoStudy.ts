@@ -64,16 +64,22 @@ async function explainCue(index:number,text:string){
 }
 const caption=computed(()=>cues.value[showCue.value])
 watch(showCue,index=>{if(index>=0)selectedCue.value=index})
-watch([showCue,followTranscript,cueSearch],async()=>{
+function centerActiveCue(){
   if(!followTranscript.value)return
-  await nextTick()
-  const panel=transcript.value,row=panel?.querySelector<HTMLElement>('.cue.active')
+  const panel=transcript.value?.querySelector<HTMLElement>('.transcript-cues'),row=panel?.querySelector<HTMLElement>('.cue.active')
   if(!panel || !row)return
   const bounds=panel.getBoundingClientRect(),active=row.getBoundingClientRect()
-  const header=panel.querySelector<HTMLElement>('.transcript-header')?.offsetHeight||0
-  if(active.top<bounds.top+header || active.bottom>bounds.bottom){
-    panel.scrollTop+=active.top-bounds.top-header-Math.max(0,(panel.clientHeight-header-active.height)/2)
-  }
+  panel.scrollTop+=active.top-bounds.top-(panel.clientHeight-active.height)/2
+}
+watch([showCue,followTranscript,cueSearch,subtitleMode],async()=>{
+  await nextTick()
+  centerActiveCue()
+})
+watch(transcript,(panel,_,onCleanup)=>{
+  if(!panel)return
+  const observer=new ResizeObserver(centerActiveCue)
+  observer.observe(panel)
+  onCleanup(()=>observer.disconnect())
 })
 function videoReady() {
   if(player.value && video.value){

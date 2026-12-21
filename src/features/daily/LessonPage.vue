@@ -69,7 +69,7 @@ const prompts=['先听一遍，再对照中文','听完原声，跟着说一遍'
 </script>
 <template>
 <div class="lesson-wrap">
-  <a class="return" href="#home"><Glyph name="back"/> 今日学习</a>
+  <a class="return" href="#clips"><Glyph name="back"/> 每日视频课</a>
   <section v-if="finished" class="congrats lesson-box">
     <img :src="orange" alt="">
     <h2>今天已打卡！</h2>

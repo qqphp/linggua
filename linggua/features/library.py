@@ -4,6 +4,7 @@ from ..contracts import FolderKind, Short, Folder, FolderRemoval, GrammarProgres
 from .common import current_day, error, folder_add
 from typing import Literal
 from ..db import db, rows
+import json
 
 router = APIRouter()
 
@@ -15,12 +16,27 @@ def library():
         articles = rows(c,"SELECT id,title,category,source,url,published,position,updated,demo,completed,json_array_length(body) AS paragraphs,CASE WHEN length(cover)>0 THEN 1 ELSE 0 END AS has_cover FROM article ORDER BY demo DESC,id DESC")
         words = rows(c,"SELECT * FROM word ORDER BY due,id")
         examples = rows(c,"SELECT * FROM example ORDER BY rowid")
+        # Older collections stored only the title; link them when the source is unambiguous.
+        for source in {item["source"] for item in examples if not item["source_path"] and item["source"]}:
+            matches = [("video", item) for item in rows(c,"SELECT id,subtitle AS content FROM video WHERE title=?",(source,))]
+            matches += [("article", item) for item in rows(c,"SELECT id,body AS content FROM article WHERE title=?",(source,))]
+            if len(matches) != 1:
+                continue
+            kind, item = matches[0]
+            content = json.loads(item["content"])
+            for example in examples:
+                if example["source"] != source or example["source_path"]:
+                    continue
+                position = next((cue[0]/1000 if kind=="video" else index for index,cue in enumerate(content)
+                                 if (cue[2] if kind=="video" else cue[0]) == example["sentence"]), None)
+                example["source_path"] = kind+"/"+str(item["id"])+(('/'+str(position)) if position is not None else '')
         folders = rows(c,"SELECT * FROM folder ORDER BY sort,name")
         favorites=rows(c,"SELECT * FROM favorite")
         grammar=[row[0] for row in c.execute("SELECT lesson FROM grammar_progress WHERE completed=1 ORDER BY lesson")]
     by_id = {item["id"]:item for item in words}
     for word in words:
         word["examples"] = []
+        word["collocations"] = json.loads(word["collocations"])
     for example in examples:
         by_id[example["word_id"]]["examples"].append(example)
     return {"videos":videos,"articles":articles,"words":words,"folders":folders,"favorites":favorites,"grammar":grammar,"today":current_day()}

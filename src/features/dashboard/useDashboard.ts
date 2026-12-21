@@ -19,7 +19,7 @@ const dayTimeline=computed(()=>{
   })
 })
 const timelineMax=computed(()=>Math.max(60,...dayTimeline.value.map(x=>x.seconds)))
-const activityNames:Record<string,string> = {video:'视频精听',article:'文章精读',word:'单词复习',grammar:'语法练习',sound:'音标跟读',translate:'翻译学习'}
+const activityNames:Record<string,string> = {video:'视频精听',article:'阅读理解',word:'单词复习',grammar:'语法与写作',sound:'听说与发音',translate:'翻译学习'}
 async function selectStatsDay(day:string) {
   if(!day || day>lib.value.today)return
   await act(async()=>{

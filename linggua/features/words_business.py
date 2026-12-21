@@ -2,6 +2,7 @@ from ..contracts import Attempt, Word
 from .common import current_day, error, folder_add
 from ..db import NOW, db
 from datetime import date, timedelta
+import json
 
 def normalize(value):
     return " ".join(value.casefold().replace("’","'").split())
@@ -21,8 +22,15 @@ def save_word_transaction(data: Word):
              ON CONFLICT(deck,normalized) DO UPDATE SET meaning=excluded.meaning,
              phonetic=CASE WHEN excluded.phonetic<>'' THEN excluded.phonetic ELSE word.phonetic END RETURNING id""",
              (data.deck,data.term,normalized,meaning,current_day(),data.phonetic)).fetchone()
+        for field in ("collocations", "personal_example", "memory_hint"):
+            if field in data.model_fields_set:
+                value = getattr(data, field)
+                c.execute(f"UPDATE word SET {field}=? WHERE id=? AND {field}=?",
+                          (json.dumps(value,ensure_ascii=False) if field=="collocations" else value,row["id"],"[]" if field=="collocations" else ""))
         if data.sentence:
-            c.execute("INSERT OR IGNORE INTO example VALUES(?,?,?)",(row["id"],data.sentence,data.source))
+            c.execute("""INSERT INTO example(word_id,sentence,source,source_path) VALUES(?,?,?,?)
+                      ON CONFLICT(word_id,sentence,source) DO UPDATE SET source_path=CASE WHEN excluded.source_path<>'' THEN excluded.source_path ELSE example.source_path END""",
+                      (row["id"],data.sentence,data.source,data.source_path))
     return {"id":row["id"]}
 
 def review_transaction(word_id: int,attempt: Attempt):

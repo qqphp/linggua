@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from linggua.app import create_app
 from linggua.db import db, storage_context
 from linggua.media import transcribe
+from linggua.integrations.network import youtube_proxy_args, proxy_options
 
 
 @contextmanager
@@ -47,6 +48,44 @@ def local_endpoint(name):
 
 
 class NetworkSettingsTests(unittest.TestCase):
+    def test_youtube_proxy_is_persistent_and_used_by_extractor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with TestClient(create_app(directory, start_worker=False)) as app:
+                body = {"text_model": {"mode": "direct"}, "bailian": {"mode": "system"},
+                        "youtube": {"mode": "custom", "url": "http://user:private@localhost:7890"}}
+                response = app.put("/api/settings/network", json=body)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["youtube"]["address"], "http://localhost:7890")
+                self.assertNotIn("private", response.text)
+            with storage_context(directory):
+                self.assertEqual(youtube_proxy_args(), ["--proxy", body["youtube"]["url"]])
+                self.assertEqual(proxy_options("youtube"), {"proxy": body["youtube"]["url"]})
+                from linggua.media import preview
+                import subprocess
+                with patch("linggua.media.run", side_effect=subprocess.CalledProcessError(1, "yt-dlp")) as run:
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        preview("wOHrMYlkk10")
+                self.assertIn(body["youtube"]["url"], run.call_args.args[0])
+            with TestClient(create_app(directory, start_worker=False)) as app:
+                body["youtube"] = {"mode": "direct"}
+                self.assertEqual(app.put("/api/settings/network", json=body).status_code, 200)
+                with storage_context(directory):
+                    self.assertEqual(youtube_proxy_args(), ["--proxy", ""])
+                body["youtube"] = {"mode": "system"}
+                app.put("/api/settings/network", json=body)
+                with storage_context(directory):
+                    self.assertEqual(youtube_proxy_args(), [])
+
+    def test_preview_reports_youtube_login_requirement_without_raw_errors(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory, TestClient(create_app(directory, start_worker=False)) as app:
+            with patch("linggua.media.preview", side_effect=subprocess.CalledProcessError(
+                    1, "yt-dlp", stderr="Sign in to confirm you're not a bot. secret")):
+                response = app.post("/api/preview", json={"url": "https://youtu.be/wOHrMYlkk10"})
+            self.assertEqual(response.status_code, 502)
+            self.assertIn("不是机器人", response.json()["detail"])
+            self.assertNotIn("secret", response.text)
+
     def test_service_requests_use_their_own_proxy_modes(self):
         with (tempfile.TemporaryDirectory() as directory,
               TestClient(create_app(directory, start_worker=False)) as app,
@@ -55,7 +94,7 @@ class NetworkSettingsTests(unittest.TestCase):
               local_endpoint("custom") as (custom_proxy, custom_calls),
               patch.dict(os.environ, {"HTTP_PROXY": system_proxy, "HTTPS_PROXY": system_proxy, "NO_PROXY": ""})):
             settings_url = "/api/settings/network"
-            defaults = {service: {"mode": "system", "address": ""} for service in ("text_model", "bailian")}
+            defaults = {service: {"mode": "system", "address": ""} for service in ("text_model", "bailian", "youtube")}
             self.assertEqual(app.get(settings_url).json(), defaults)
             self.assertEqual(app.put("/api/settings", json={
                 "text_url": origin, "model": "mock", "workspace": "mock", "asr_key": "fake-asr-key"
@@ -125,6 +164,7 @@ class NetworkSettingsTests(unittest.TestCase):
                 self.assertEqual(reopened.get(route).json(), {
                     "text_model": {"mode": "custom", "address": "socks5h://[::1]:1080"},
                     "bailian": {"mode": "direct", "address": ""},
+                    "youtube": {"mode": "system", "address": ""},
                 })
                 for mode in ("system", "custom"):
                     response = reopened.put(route, json={

@@ -14,7 +14,8 @@
 | `src/features/*/*Page.vue` | 功能视图、表单、交互绑定；通过显式命名状态接收依赖 |
 | `src/features/*/use*.ts` | 对应功能的响应式状态、请求及行为；跨功能依赖通过参数传入 |
 | `src/features/video` | 播放、循环、字幕跟随及视频页面布局 |
-| `src/features/daily` | 今日学习和每日课。course.ts 存放按秒定位的视频片段、中文提示和打卡规则，useClip 控制单句播放，useDaily 以本地日期保存每日进度到浏览器的 linggua.daily.v1 |
+| `src/features/daily` | 今日学习和每日视频课。course.ts 存放视频片段、中文提示和打卡规则，useClip 控制单句播放，useDaily 保留 linggua.daily.v1，并合并主课打卡和 XP |
+| `src/features/path` | 听说读写主课。units.ts 存放单元和题目，progress.ts 计算复习与四项表现，usePath 在 linggua.path.v1 按稳定课号和技能保存结果。自由写作按单元保存在 linggua.writing.v1.*。时长沿用 sound、article 和 grammar 活动，标签区分课名和技能 |
 | `src/features/learning` | 学习活动、有效学习计时和播放／阅读位置保存 |
 | `src/features/speech`、`sounds` | 配音请求与播放资源、系统朗读、录音与麦克风生命周期 |
 | `src/features/library` | 内容库浏览、筛选、分组和收藏。筛选条件只在发起复习时作为词典名传入 |

@@ -6,7 +6,7 @@ from ..db import secret, settings
 
 
 NETWORK_PREFERENCES = "network_preferences"
-PROXY_KEYS = {"text_model": "text_model_proxy_url", "bailian": "bailian_proxy_url"}
+PROXY_KEYS = {"text_model": "text_model_proxy_url", "bailian": "bailian_proxy_url", "youtube": "youtube_proxy_url"}
 
 
 def proxy_address(url):
@@ -29,3 +29,12 @@ def proxy_options(service):
             raise ValueError("Missing proxy URL")
         return {"proxy": url}
     return {}
+
+
+def youtube_proxy_args():
+    options = proxy_options("youtube")
+    if "proxy" in options:
+        return ["--proxy", options["proxy"]]
+    if options.get("trust_env") is False:
+        return ["--proxy", ""]
+    return []

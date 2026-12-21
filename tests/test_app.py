@@ -209,7 +209,7 @@ class LearnTest(unittest.TestCase):
                 with db() as c:
                     word=dict(c.execute('SELECT * FROM word WHERE id=9').fetchone())
                     self.assertEqual(word,{'id':9,'deck':'Old deck','term':'example','normalized':'example',
-                                           'meaning':'例子','step':3,'due':'2027-01-01','phonetic':''})
+                                           'meaning':'例子','step':3,'due':'2027-01-01','phonetic':'','collocations':'[]','personal_example':'','memory_hint':''})
 
     def test_model_test_uses_draft_without_saving_or_reusing_key_on_new_host(self):
         from linggua.db import settings
@@ -259,7 +259,8 @@ class LearnTest(unittest.TestCase):
             cache.assert_not_called()
 
     def test_generated_vocabulary_validates_and_preserves_review_progress(self):
-        payload={'meaning':'n. 好奇心','phonetic':'/ˌkjʊəriˈɒsəti/','sentence':'Curiosity helps us learn.'}
+        payload={'meaning':'n. 好奇心','phonetic':'/ˌkjʊəriˈɒsəti/','sentence':'Curiosity helps us learn.',
+                 'collocations':['natural curiosity 自然的好奇心','out of curiosity 出于好奇'],'personal_example':'I read out of curiosity.','memory_hint':'想象打开一本新书时的好奇。'}
         with TestClient(app) as client, \
              patch('linggua.features.ai.text_model_settings',return_value=({'text_url':'https://mock.example/v1','model':'mock'},'mock-key')), \
              patch('linggua.integrations.text_model.explain') as explain:
@@ -426,6 +427,11 @@ class LearnTest(unittest.TestCase):
 
     def test_download_ingests_compatible_media_before_success(self):
         import subprocess
+        from linggua.db import save_settings
+        from tests.test_youtube_cookies import COOKIES
+        save_settings({}, {'youtube_cookies': COOKIES}, preference_key='youtube_cookie_metadata')
+        self.addCleanup(save_settings, {}, {'youtube_cookies': ''}, preference_key='youtube_cookie_metadata')
+        cookie_paths = []
         initialize()
         video_id='fixture_dlp'
         with db() as c:
@@ -435,6 +441,11 @@ class LearnTest(unittest.TestCase):
 
         class FakeProcess:
             def __init__(self, args, **kwargs):
+                cookie_path = Path(args[args.index('--cookies')+1])
+                self_cookie = cookie_path.read_text(encoding='utf-8')
+                if 'fake-youtube-session' not in self_cookie:
+                    raise AssertionError('Download did not receive cookies')
+                cookie_paths.append(cookie_path)
                 target=Path(args[args.index('-o')+1]).parent/'video.mp4'
                 shutil.copyfile(ROOT/'assets'/'demo.mp4',target)
                 self.stdout=iter(['LG:12.3%','LG:100.0%',f'LGFILE:{target}'])
@@ -456,11 +467,14 @@ class LearnTest(unittest.TestCase):
                                         request=httpx.Request('GET','https://www.youtube.com/api/timedtext'))
         with patch('linggua.media.preview',return_value={'title':'Download fixture','language':'en','source':'作者字幕'}), \
              patch('linggua.media.subprocess.Popen',side_effect=FakeProcess) as adapter, \
-             patch('linggua.media.httpx.get',return_value=caption_response), \
+             patch('linggua.media.httpx.get',return_value=caption_response) as caption_get, \
              patch('linggua.media.run',side_effect=AssertionError('No second subtitle extraction')), \
              patch('linggua.media.probe',return_value=(16,{'video':'h264','audio':'aac'})):
             download(job)
             self.assertIn('after_move:LGFILE:%(filepath)s',adapter.call_args.args[0])
+            self.assertIn('fake-youtube-session', [cookie.value for cookie in caption_get.call_args.kwargs['cookies']])
+        self.assertTrue(cookie_paths)
+        self.assertFalse(cookie_paths[0].exists())
         self.assertTrue((MEDIA/(video_id+'.mp4')).is_file())
         with db() as c:
             self.assertEqual(c.execute('SELECT state FROM job WHERE id=?',(job_id,)).fetchone()[0],'succeeded')

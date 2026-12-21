@@ -40,16 +40,26 @@ class Article(BaseModel):
     cover: str = Field(default="",max_length=2800000)
 
 
-class Word(BaseModel):
+class WordLearning(BaseModel):
+    collocations: list[Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=160)]] = Field(default_factory=list,max_length=3)
+    personal_example: str = Field(default="",max_length=1000)
+    memory_hint: str = Field(default="",max_length=500)
+
+
+class Word(WordLearning):
     term: Short
     meaning: Short
     deck: Short = "我的单词"
     sentence: str = Field(default="",max_length=3000)
     source: str = Field(default="",max_length=240)
     phonetic: str = Field(default="",max_length=120)
+    source_path: str = Field(default="",max_length=240,pattern=r"^(?:|video/[A-Za-z0-9_-]+(?:/\d+(?:\.\d+)?)?|article/\d+(?:/\d+)?|reading|lesson/[A-Za-z0-9_-]+|translation)$")
 
 
-class Vocabulary(BaseModel):
+class Vocabulary(WordLearning):
+    collocations: list[Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=160)]] = Field(min_length=2,max_length=3)
+    personal_example: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=1000)]
+    memory_hint: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=500)]
     meaning: Short
     phonetic: str = Field(default="",max_length=120)
     sentence: Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=3000)]
@@ -104,6 +114,7 @@ class ProxySettings(BaseModel):
 class NetworkSettings(BaseModel):
     text_model: ProxySettings
     bailian: ProxySettings
+    youtube: ProxySettings = Field(default_factory=lambda: ProxySettings(mode="system"))
 
 
 class Help(BaseModel):

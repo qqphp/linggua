@@ -30,7 +30,7 @@
   </g>
   <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
     <text x="238" y="117" font-size="76" font-weight="700" fill="#ffffff">灵瓜英语</text>
-    <text x="242" y="173" font-size="35" font-weight="500" fill="#c2f1d9">每天跟着视频练三句</text>
+    <text x="242" y="173" font-size="35" font-weight="500" fill="#c2f1d9">从第一句练听说读写</text>
     <text x="900" y="103" text-anchor="middle" font-size="49" font-weight="600" fill="#ffffff">Do you like <tspan fill="#ffcf65">coffee?</tspan></text>
   </g>
   <!-- 48 RMS samples from public/assets/grammar-audio/do-you-like-coffee.mp3. -->

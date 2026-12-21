@@ -18,7 +18,7 @@ class ArchitectureTests(unittest.TestCase):
                 self.assertIn('isolated',reopened.get('/api/library').json()['grammar'])
             with storage_context(a), db() as c:
                 self.assertEqual(c.execute('pragma integrity_check').fetchone()[0],'ok')
-                self.assertEqual(c.execute('select count(*) from schema_version').fetchone()[0],1)
+                self.assertEqual(c.execute('select count(*) from schema_version').fetchone()[0],2)
 
     def test_legacy_jobs_gain_codes_without_losing_original_fields(self):
         import sqlite3

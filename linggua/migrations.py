@@ -1,4 +1,14 @@
 def migrate(c):
+    migrate_v1(c)
+    if c.execute("SELECT 1 FROM schema_version WHERE version=2").fetchone():
+        return
+    for column, default in [("collocations", "[]"), ("personal_example", ""), ("memory_hint", "")]:
+        c.execute(f"ALTER TABLE word ADD COLUMN {column} TEXT NOT NULL DEFAULT '{default}'")
+    c.execute("ALTER TABLE example ADD COLUMN source_path TEXT NOT NULL DEFAULT ''")
+    c.execute("INSERT INTO schema_version VALUES(2)")
+
+
+def migrate_v1(c):
     c.execute("CREATE TABLE IF NOT EXISTS schema_version(version INTEGER PRIMARY KEY)")
     if c.execute("SELECT 1 FROM schema_version WHERE version=1").fetchone():
         return

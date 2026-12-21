@@ -2,6 +2,8 @@
 import Glyph from './components/Glyph.vue'
 import HomePage from './features/daily/HomePage.vue'
 import LessonPage from './features/daily/LessonPage.vue'
+import StudyPage from './features/path/StudyPage.vue'
+import {topics} from './features/path/units'
 import {useDaily} from './features/daily/useDaily'
 import orange from './features/daily/orange.svg'
 import DownloadPage from './features/downloads/DownloadPage.vue'
@@ -32,7 +34,7 @@ import VideoPage from './features/video/VideoPage.vue'
 import {useReading} from './features/reading/useReading'
 import {useDownloads} from './features/downloads/useDownloads'
 import {useSettings} from './features/settings/useSettings'
-import {reactive, computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {reactive, computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {api, type Article, type Library, type Stats, type Video} from './api'
 import {answersMatch} from './library'
 import poster from '../assets/demo-poster.webp'
@@ -44,12 +46,13 @@ import {grammarArticleTitle} from './features/grammar/audio'
 import {useVideoStudy} from './features/video/useVideoStudy'
 
 const nav = [
-  ['home','今日学习'],['videos','视频库'],['words','单词本'],['stats','学习记录'],
+  ['home','今日学习'],['stats','学习记录'],['clips','每日视频课'],['videos','视频库'],['words','单词本'],
   ['sounds','音标'],['grammar','语法'],['articles','文章库'],['reading','阅读'],['translation','翻译'],['settings','设置']
 ]
 const menuOpen=ref(false)
 const navIconPaths: Record<string,string> = {
   home: 'M3 10 12 3l9 7v9q0 2-2 2h-4v-7H9v7H5q-2 0-2-2Z',
+  clips:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4Z',
   stats: 'M3 3v18h18M8 16v-4m5 4V7m5 9v-6',
   videos: 'M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3zM10 9l5 3-5 3z',
   articles: 'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6',
@@ -65,6 +68,7 @@ const page = computed(() => route.value.split('/')[0])
 const section = computed(() => route.value.split('/')[1] || '')
 const pageTitle = computed(() => nav.find(item => item[0] === page.value)?.[1] || ({video:'视频精听',article:'文章精读',review:'拼写复习'} as Record<string,string>)[page.value] || '今天学什么')
 const headerTitle = computed(() => {
+  if(page.value==='study')return topics.find(t=>t.id===section.value)?.title || '间隔复习'
   if(page.value==='video')return video.value?.title || pageTitle.value
   if(page.value==='article')return article.value?.title || pageTitle.value
   if(page.value==='grammar' && section.value==='reading')return grammarArticleTitle
@@ -87,8 +91,8 @@ const notifications = ref('')
 const failure = ref('')
 const daily=reactive(useDaily(lib,failure))
 const dateLabel=computed(()=>new Date(daily.date+'T12:00:00').toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}))
-function savePhrase(en:string,zh:string){
-  openWord(en,en,daily.lesson.title)
+function savePhrase(en:string,zh:string,source=daily.lesson.title){
+  openWord(en,en,source)
   wordDraft.value.meaning=zh
 }
 let messageTimer=0
@@ -128,7 +132,7 @@ const {translateSegment,translateArticle}=useSegmentTranslation({article,video,a
 const {paragraphs,showChinese,editor}=useArticle({route,failure,act,refresh,go,engine,translateArticle,article})
 const reading=useReading({route})
 const {wordOpen,wordPage,wordDialog,wordDraft,tokens,openWord,fillMeaning,saveWord}=
-  useVocabulary({page,section,folders,failure,act,refresh,go})
+  useVocabulary({page,section,folders,failure,act,refresh,go,canGenerate:()=>engine.value.text_ready})
 const review=useReview({route,page,busy,act,due,refresh,go})
 const {startReview,currentWord}=review
 const translation=useTranslation({act,ai,activity})
@@ -147,7 +151,7 @@ const practiceLabel=computed(()=>{
   if(page.value==='sounds')return '音标 /'+sound.value[dialect.value==='US'?1:0]+'/'
   if(page.value==='translation')return '翻译工作台'
 })
-const {paragraph,touchReading,touchPractice,persistProgress,savePosition,readParagraph}=
+const {paragraph,touchReading,touchPractice,persistProgress,savePosition,readParagraph,studyActivity}=
   useLearning({page,route,player,video,article,recording,practiceLabel,failure})
 
 function onHash(){
@@ -171,11 +175,11 @@ watch(route,async(path, previous,onCleanup)=>{
   try {
     if(page.value==='video'){
       const item=await api<Video>('video/'+section.value)
-      if(active)video.value=item
+      if(active){const target=Number(path.split('/')[2]);if(path.split('/')[2] && Number.isFinite(target))item.position=Math.max(0,Math.min(target,item.duration));video.value=item}
     }
     else if(page.value==='article'){
       const item=await api<Article>('article/'+section.value)
-      if(active){article.value=item; paragraph.value=item.position;touchReading()}
+      if(active){const target=Number(path.split('/')[2]);article.value=item; paragraph.value=path.split('/')[2] && Number.isInteger(target)?Math.max(0,Math.min(target,(item.body?.length||1)-1)):item.position;touchReading();if(path.split('/')[2]){await nextTick();if(active)document.querySelector('.reading-block.active')?.scrollIntoView({block:'center'})}}
     }
     else if(page.value==='reading') await reading.load()
     else if(previous && ['home','stats','words','videos','articles'].includes(page.value)) await refresh()
@@ -205,7 +209,7 @@ const grammarView = reactive({...grammar,answersMatch,busy,engine,failure,go,
 const soundsView = reactive({...sounds,busy,section})
 const statsView = reactive({...dashboard,busy,due,folders,lib,resume,stamp,startReview,stats,todaySeconds})
 const settingsView = reactive({...settingsForm,busy})
-const libraryView = reactive({...library,busy,generateSpeech,go,lib,navIconPaths,page,pageTitle,poster,section,startReview})
+const libraryView = reactive({...library,busy,generateSpeech,go,lib,navIconPaths,page,pageTitle,poster,section,startReview,refresh,canGenerate:computed(()=>engine.value.text_ready)})
 const downloadView = reactive(downloadForm)
 const editorView = reactive(editor)
 </script>
@@ -221,7 +225,7 @@ const editorView = reactive(editor)
           <div><Glyph name="sprout"/> Lv.{{1+Math.floor(daily.progress.xp/100)}} <span>{{daily.progress.xp%100}} / 100 XP</span></div>
           <div class="level-bar"><i :style="{width:daily.progress.xp%100+'%'}"/></div>
         </div>
-        <a :href="'#'+key" :aria-current="page===key || (key==='home' && page==='lesson') || (key==='videos' && page==='video') || (key==='articles' && page==='article') || (key==='words' && page==='review') ? 'page' : undefined">
+        <a :href="'#'+key" :aria-current="page===key || (key==='home' && page==='study') || (key==='clips' && page==='lesson') || (key==='videos' && page==='video') || (key==='articles' && page==='article') || (key==='words' && page==='review') ? 'page' : undefined">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="navIconPaths[key]"/></svg>{{label}}
           <span v-if="key==='words' && due.length" class="due-count" :title="due.length+' 个单词待复习'">{{due.length}}</span>
         </a>
@@ -246,7 +250,12 @@ const editorView = reactive(editor)
         {{failure || notifications}} <button class="plain" aria-label="关闭提示" @click="failure='';notifications=''">×</button>
       </div>
 
-      <HomePage v-if="page==='home'" :daily="daily" :videos="lib.videos" :stamp="stamp" @save="savePhrase"/>
+      <HomePage v-if="page==='home' || page==='clips'" :key="page" :clips="page==='clips'" :daily="daily" :videos="lib.videos" :stamp="stamp" @save="savePhrase"/>
+
+      <template v-else-if="page==='study'">
+        <StudyPage v-if="lib.today" :key="section" :path="daily.path" :section="section" @save="savePhrase" @practice="studyActivity=$event"/>
+        <p v-else role="status">正在加载课程…</p>
+      </template>
 
       <template v-else-if="page==='lesson'">
         <LessonPage v-if="lib.today" :key="daily.date+section" :daily="daily" :videos="lib.videos" :section="section" @save="savePhrase"/>
@@ -275,7 +284,7 @@ const editorView = reactive(editor)
 
       <SoundsPage v-else-if="page==='sounds'" :state="soundsView"/>
 
-      <StatsPage v-else-if="page==='stats'" :state="statsView"/>
+      <StatsPage v-else-if="page==='stats'" :state="statsView" :path="daily.path"/>
 
       <SettingsPage v-else-if="page==='settings'" :state="settingsView"/>
 
@@ -292,10 +301,11 @@ const editorView = reactive(editor)
       <fieldset class="settings-fields" :disabled="busy">
       <label>归入词典<select v-model="wordDraft.deck"><option v-for="group in folders('word')" :key="group">{{group}}</option></select></label>
       <label>英文单词或短语<input v-model.trim="wordDraft.term" required maxlength="160" autocomplete="off" autofocus></label>
-      <p class="muted word-form-hint">{{engine.text_ready?'只填英文也可以。保存时自动生成中文释义、音标和例句。':'填写中文释义即可保存。配置文字模型后，可以自动生成词卡。'}}</p>
+      <p class="muted word-form-hint">{{engine.text_ready?'保存时调用 AI 生成释义、音标、例句、常见搭配和记忆提示；已填写的内容会保留。':'填写中文释义即可保存。配置文字模型后，可以自动生成词卡。'}}</p>
       <details class="word-fields" :open="!engine.text_ready || !!wordDraft.meaning"><summary>释义、音标与原句 · 可手动填写</summary><div class="stack"><label>中文释义<input v-model.trim="wordDraft.meaning" :required="!engine.text_ready" maxlength="160"></label><label>音标<input v-model.trim="wordDraft.phonetic" maxlength="120" placeholder="例如 /kɒfi/"></label><label>原句或例句<textarea v-model="wordDraft.sentence" rows="2" maxlength="3000"></textarea></label></div></details>
+      <details class="word-fields"><summary>学习资料 · 可预览并修改</summary><div class="stack"><label v-for="(_,index) in wordDraft.collocations" :key="index">常见搭配 {{index+1}}<input v-model.trim="wordDraft.collocations[index]" maxlength="160"></label><label>个人例句（AI 示例可改成自己的经历）<textarea v-model.trim="wordDraft.personal_example" maxlength="1000" rows="2"></textarea></label><label>记忆提示<textarea v-model.trim="wordDraft.memory_hint" maxlength="500" rows="2"></textarea></label></div></details>
       <p v-if="wordDraft.source" class="muted">出处 {{wordDraft.source}}</p><div v-if="(failure || notifications) && !wordPage" class="message toast" :class="{bad:failure}" :role="failure?'alert':'status'">{{failure || notifications}}<button class="plain" type="button" aria-label="关闭提示" @click="failure='';notifications=''">×</button></div>
-      <div class="actions"><button>{{busy?'处理中…':'保存词卡'}}</button><button type="button" class="secondary" :disabled="!engine.text_ready || !wordDraft.term" @click="fillMeaning">先生成预览</button></div>
+      <div class="actions"><button :disabled="busy">{{busy?'处理中…':'保存词卡'}}</button><button type="button" class="secondary" :disabled="!engine.text_ready || !wordDraft.term" @click="fillMeaning">先生成预览</button></div>
       <small>同一词典中的重复单词会合并，已有原句和复习进度会保留。</small>
       </fieldset>
     </form>

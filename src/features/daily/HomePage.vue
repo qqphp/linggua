@@ -4,10 +4,12 @@ import type {Video} from '../../api'
 import Glyph from '../../components/Glyph.vue'
 import Meadow from './Meadow.vue'
 import TaskIcon from './TaskIcon.vue'
+import PathOverview from '../path/PathOverview.vue'
+import {topics,units,unitSize} from '../path/units'
 import {lessons,tasks} from './course'
 import type {Daily} from './useDaily'
 import {useClip} from './useClip'
-const props=defineProps<{daily:Daily;videos:Video[];stamp:(s:number)=>string}>()
+const props=defineProps<{daily:Daily;videos:Video[];stamp:(s:number)=>string;clips:boolean}>()
 defineEmits<{save:[en:string,zh:string]}>()
 const d=computed(()=>props.daily)
 const phrase=computed(()=>d.value.lesson.lines[0])
@@ -16,13 +18,25 @@ const {player,playing,play,stop,spoken,mediaError,error}=useClip(source,phrase)
 const videos=computed(()=>[...props.videos].sort((a,b)=>a.demo-b.demo).slice(0,3))
 const missing=ref<string[]>([])
 const start=computed(()=>d.value.done?0:d.value.stage)
+const path=computed(()=>d.value.path)
+const reviewing=computed(()=>path.value.start==='#study/review')
+const index=computed(()=>path.value.plan.current)
 </script>
 <template>
 <div class="today">
   <section class="hero">
     <Meadow/>
-    <div class="hero-copy">
-      <span class="course-label"><Glyph name="sprout"/> {{d.number>lessons.length?'循环复习':'零基础入门'}} <i/> 第 {{d.number}} 天</span>
+    <div v-if="!clips" class="hero-copy">
+      <span class="course-label"><Glyph name="sprout"/> {{reviewing?'间隔复习':path.current?units[Math.floor(index/unitSize)].name:'入门主课'}} <i/> {{reviewing?path.plan.due.length+' 项到期':path.current?'第 '+(index+1)+' 课 / '+topics.length:'全部完成'}}</span>
+      <h2>{{reviewing?'先回忆，再学新课':path.current?.title || '试试真实对话'}}</h2>
+      <p>{{reviewing?'先练上次需要帮助的题，每轮最多四题。':path.current?.intro || '跟着视频练习听说，继续巩固学过的表达。'}}</p>
+      <div class="hero-actions">
+        <a class="start-btn" :href="path.start"><Glyph name="play"/>{{reviewing?'开始复习':!path.current?'去视频课':path.plan.stages[index]?'继续学习':index?'开始新课':'开始第一课'}}</a>
+        <span v-if="path.current && !reviewing"><Glyph name="clock"/> 约 5 分钟</span>
+      </div>
+    </div>
+    <div v-else class="hero-copy">
+      <span class="course-label"><Glyph name="sprout"/> {{d.number>lessons.length?'循环复习':'每日视频课'}} <i/> 第 {{d.number}} 天</span>
       <h2>{{d.lesson.title}}</h2>
       <p>{{d.lesson.intro}}</p>
       <div class="hero-actions">
@@ -39,8 +53,10 @@ const start=computed(()=>d.value.done?0:d.value.stage)
         {{item.label}}<span><Glyph v-if="item.done" name="tick"/><i v-else-if="item.key===d.date"/></span>
       </div>
     </div>
-    <p>{{d.done?'今天已打卡，明天继续！':'完成今日任务，自动打卡'}}</p>
+    <p>{{d.done || path.log.days[d.date]?'今天已打卡，明天继续！':clips?'完成视频课，自动打卡':'学完一课或完成到期复习即可打卡'}}</p>
   </section>
+  <PathOverview v-if="!clips" :path="path"/>
+  <template v-else>
   <section class="missions">
     <div class="daily-head"><h2>今日任务</h2><div class="count"><b>{{d.stage}}</b> / 3 <span><i :style="{width:d.stage/3*100+'%'}"/></span></div></div>
     <component :is="i>d.stage?'div':'a'" v-for="(task,i) in tasks" :key="task.title" :href="i>d.stage?undefined:'#lesson/'+i" class="mission home-panel" :class="{locked:i>d.stage,cleared:i<d.stage}">
@@ -71,6 +87,7 @@ const start=computed(()=>d.value.done?0:d.value.stage)
       <a v-if="videos.length<3" class="add-video" href="#videos/download"><Glyph name="plus"/>添加 YouTube 视频</a>
     </div>
   </section>
+  </template>
 </div>
 </template>
 <style scoped>

@@ -14,7 +14,8 @@ from datetime import datetime
 import httpx
 
 from .db import media_dir, NOW, db, secret, settings, cache, cached
-from .integrations.network import proxy_options
+from .integrations.network import proxy_options, youtube_proxy_args
+from .integrations.youtube_cookies import cookie_file, request_cookies
 from .task_state import TaskError, update
 from .captions import PARSER_VERSION, parse_vtt, format_captions
 
@@ -64,7 +65,7 @@ def playlist_id(url):
 
 def preview_playlist(playlist):
     canonical="https://www.youtube.com/playlist?list="+playlist
-    options=[arg for arg in YTDLP if arg!="--no-playlist"]
+    options=[arg for arg in YTDLP if arg!="--no-playlist"]+youtube_proxy_args()
     output=run(options+["--yes-playlist","--flat-playlist","--playlist-end","101",
                         "--skip-download","--dump-single-json",canonical],90).stdout
     result=json.loads(output)
@@ -82,10 +83,14 @@ def url_for(video_id):
     return "https://www.youtube.com/watch?v="+video_id
 
 def run(args, timeout):
+    if args[:3] == YTDLP[:3]:
+        with cookie_file() as path:
+            command = args + (["--cookies", str(path)] if path else [])
+            return subprocess.run(command,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=timeout,check=True)
     return subprocess.run(args,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=timeout,check=True)
 
 def preview(video_id):
-    result = json.loads(run(YTDLP+["--skip-download","--dump-single-json",url_for(video_id)],85).stdout)
+    result = json.loads(run(YTDLP+youtube_proxy_args()+["--skip-download","--dump-single-json",url_for(video_id)],85).stdout)
     if result.get("id")!=video_id or result.get("is_live") or not result.get("duration"):
         raise ValueError("仅支持已结束、可公开访问的单个视频。")
     lang = ""
@@ -185,7 +190,7 @@ def fetch_captions(video_id,meta,folder):
             parsed = urlsplit(track['url'])
             if parsed.scheme!='https' or parsed.hostname not in {'www.youtube.com','youtube.com','m.youtube.com'} or parsed.path!='/api/timedtext' or parsed.username:
                 return [],'YouTube 返回的字幕地址无效'
-            response = httpx.get(track['url'],headers=track['headers'],timeout=25)
+            response = httpx.get(track['url'],headers=track['headers'],timeout=25,cookies=request_cookies(),**proxy_options("youtube"))
             response.raise_for_status()
             (folder/'captions.download.vtt').write_text(response.text,encoding='utf-8')
             cues = local_captions(video_id,folder,meta)
@@ -215,12 +220,12 @@ def download(job):
         format_spec=f"bv*{constraints}+ba[acodec^=mp4a]/b{constraints}/bv*{constraints}+ba"
         if codec=="auto":
             format_spec=f"bv*[height<={height}][vcodec^=avc1]+ba[acodec^=mp4a]/"+format_spec
-        command = YTDLP+["--newline","--progress","--color","never","--progress-template",
+        command = YTDLP+youtube_proxy_args()+["--newline","--progress","--color","never","--progress-template",
                         "download:LG:%(progress._percent_str)s","--print","after_move:LGFILE:%(filepath)s",
                         "-f",format_spec,
                         "--merge-output-format","mp4","-o",str(folder/"video.%(ext)s"),url_for(video_id)]
         path = None
-        with subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,
+        with cookie_file() as cookie_path, subprocess.Popen(command+(["--cookies", str(cookie_path)] if cookie_path else []),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,
                               encoding="utf-8",errors="replace") as process:
             assert process.stdout is not None
             last = -1

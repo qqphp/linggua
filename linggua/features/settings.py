@@ -6,8 +6,35 @@ from .common import error, settings_public, validate_text_url
 from ..db import text_model_settings, save_settings, secret, settings
 from ..integrations.network import NETWORK_PREFERENCES, PROXY_KEYS, proxy_address
 from ..tts_voices import ENGLISH_TTS_VOICES, TTS_VOICES
+from pydantic import BaseModel
+from ..integrations.youtube_cookies import COOKIE_KEY, parse_cookies
 
 router = APIRouter()
+
+
+class YouTubeCookies(BaseModel):
+    content: str
+
+
+@router.get("/api/settings/youtube-cookies")
+def get_youtube_cookies():
+    return {"configured": bool(secret(COOKIE_KEY))}
+
+
+@router.put("/api/settings/youtube-cookies")
+def put_youtube_cookies(data: YouTubeCookies):
+    try:
+        content, _ = parse_cookies(data.content)
+    except ValueError as exc:
+        error(str(exc), 422)
+    save_settings({}, {COOKIE_KEY: content}, preference_key="youtube_cookie_metadata")
+    return get_youtube_cookies()
+
+
+@router.delete("/api/settings/youtube-cookies")
+def delete_youtube_cookies():
+    save_settings({}, {COOKIE_KEY: ""}, preference_key="youtube_cookie_metadata")
+    return get_youtube_cookies()
 
 @router.get("/api/settings/tts-voices")
 def tts_voices():

@@ -66,6 +66,13 @@ def preview(data: Download):
         return media.preview_playlist(playlist) if playlist else media.preview(video_id)
     except ValueError as exc:
         error(str(exc))
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or "").lower()
+        if "not a bot" in detail:
+            error("YouTube 要求登录以确认不是机器人。请在网络设置中导入或更新 YouTube Cookie，并确认浏览器与后台使用相同代理出口。",502)
+        if "private video" in detail or "video unavailable" in detail:
+            error("该 YouTube 视频不可用或需要访问权限，请检查链接及视频公开状态。",502)
+        error("YouTube 解析失败，请检查网络设置中的 YouTube 代理、视频访问权限及 yt-dlp 版本。",502)
     except (OSError,subprocess.SubprocessError):
         error("无法解析视频。请检查 YouTube 连通性、访问权限和 yt-dlp 版本。",502)
 

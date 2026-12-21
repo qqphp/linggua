@@ -10,7 +10,8 @@ export type Kind = 'video' | 'article' | 'word'
 export type Cue = [startMs:number, endMs:number, english:string, chinese:string, source:string]
 export interface Video { unconfirmed_job_id?: number | null; completed?: number; id: string; title: string; position: number; duration: number; collection: string; updated: string; demo: number; subtitle?: Cue[] }
 export interface Article { completed?: number; paragraphs?: number; cover?:string; has_cover?:number; id: number; title: string; category: string; source: string; url: string; published: string; updated: string; position: number; demo: number; body?: [string, string][] }
-export interface Word { phonetic?: string; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string }[] }
+export interface WordLearning { collocations?: string[]; personal_example?: string; memory_hint?: string }
+export interface Word extends WordLearning { phonetic?: string; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string; source_path?: string }[] }
 export interface Folder { kind: Kind; name: string; description: string; sort: number }
 export interface Library { grammar?: string[]; videos: Video[]; articles: Article[]; words: Word[]; folders: Folder[]; favorites: {kind: string; item: string}[]; today: string }
 export interface Job { error_code: string; recovery_action: "none"|"retry"|"resume"|"manual_check"|"fetch_captions"; id: number; kind: string; video_id: string; state: string; progress: number | null; detail: string; resumable: number }

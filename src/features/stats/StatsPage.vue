@@ -2,8 +2,12 @@
 import {toRefs, type UnwrapRef} from 'vue'
 import type {useDashboard} from '../dashboard/useDashboard'
 import type {Kind, Library, Stats, Word} from '../../api'
+import type {PathState} from '../path/usePath'
+import {topics,unitSize} from '../path/units'
+import WritingProject from '../path/WritingProject.vue'
+import TaskIcon from '../daily/TaskIcon.vue'
 
-const props=defineProps<{state:UnwrapRef<ReturnType<typeof useDashboard>> & {
+const props=defineProps<{path:PathState;state:UnwrapRef<ReturnType<typeof useDashboard>> & {
   busy: boolean
   due: Word[]
   folders: (target:Kind)=>string[]
@@ -17,6 +21,22 @@ const props=defineProps<{state:UnwrapRef<ReturnType<typeof useDashboard>> & {
 const {activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSeconds,dashboardWeek,dayTimeline,due,folders,lib,libraryProgress,resume,selectStatsDay,shiftStatsDay,stamp,startReview,stats,timelineMax,todaySeconds}=toRefs(props.state)
 </script>
 <template>
+        <section class="panel skills-panel">
+          <div class="section-head tight"><h2>听说读写 · 累计学完 {{path.plan.completed}} / {{topics.length}} 课</h2><a :href="path.start">{{path.start==='#study/review'?'复习到期题':'继续学习'}} →</a></div>
+          <div class="performance">
+            <div v-for="(item,i) in path.plan.summary" :key="item.name">
+              <TaskIcon :index="[0,1,3,4][i]"/>
+              <h3>{{item.name}}{{i===1?'（自评）':''}}</h3>
+              <p>首次独立 {{item.total?item.first+' / '+item.total:'—'}}</p>
+              <p>复习独立 {{item.reviewed?item.recalled+' / '+item.reviewed:'—'}}</p>
+            </div>
+          </div>
+          <small>仅统计当前浏览器的主课。每题比较首次练习和最近一次到期复习，未看提示、未答错才算独立。口语由你自评。</small>
+          <details v-if="path.plan.completed>=unitSize">
+            <summary>我的单元写作</summary>
+            <WritingProject v-for="n in Math.floor(path.plan.completed/unitSize)" :key="n" :index="n-1"/>
+          </details>
+        </section>
 
         <div class="page-head"><div><p>累计学习成果与内容库总览</p></div><div class="date-switch"><button class="plain" aria-label="前一天" :disabled="busy" @click="shiftStatsDay(-1)">‹</button><input type="date" aria-label="查看学习日期" :value="dashboardDate" :max="lib.today" :disabled="busy" @change="changeStatsDate"><button class="plain" aria-label="后一天" :disabled="busy || dashboardDate>=lib.today" @click="shiftStatsDay(1)">›</button><button class="plain" :disabled="busy || dashboardDate===lib.today" @click="selectStatsDay(lib.today)">今天</button></div></div>
         <div class="stats-grid metric-grid">
@@ -45,3 +65,15 @@ const {activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSecon
         </div>
 
 </template>
+<style scoped>
+.skills-panel{margin-bottom:16px}
+.skills-panel summary{cursor:pointer;color:#087953;margin-top:14px}
+.skills-panel .section-head{flex-wrap:wrap}
+.performance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}
+.performance>div{padding:14px;border-radius:14px;background:#f5f9f8}
+.performance svg{width:38px;float:right}
+.performance h3{margin-bottom:8px}
+.performance p{font-variant-numeric:tabular-nums}
+@media(max-width:1100px){.performance{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.performance{gap:7px}.performance>div{padding:10px 7px;font-size:12px}.performance svg{float:none;width:32px}}
+</style>

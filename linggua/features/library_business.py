@@ -40,7 +40,11 @@ def remove_folder_transaction(kind: FolderKind,name: Short,data: FolderRemoval):
                 if not current:
                     c.execute("UPDATE word SET deck=? WHERE id=?",(data.move_to,old["id"]))
                     continue
-                c.execute("INSERT OR IGNORE INTO example SELECT ?,sentence,source FROM example WHERE word_id=?",(current["id"],old["id"]))
+                c.execute("""INSERT INTO example(word_id,sentence,source,source_path) SELECT ?,sentence,source,source_path FROM example WHERE word_id=?
+                          ON CONFLICT(word_id,sentence,source) DO UPDATE SET source_path=CASE WHEN example.source_path='' THEN excluded.source_path ELSE example.source_path END""",(current["id"],old["id"]))
+                for field in ("collocations", "personal_example", "memory_hint"):
+                    if current[field] in ("", "[]"):
+                        c.execute(f"UPDATE word SET {field}=? WHERE id=?", (old[field],current["id"]))
                 meanings=merge_meanings(current["meaning"],old["meaning"])
                 c.execute("UPDATE word SET meaning=?,due=?,step=?,phonetic=? WHERE id=?",
                           (meanings,min(current["due"],old["due"]),min(current["step"],old["step"]),current["phonetic"] or old["phonetic"],current["id"]))

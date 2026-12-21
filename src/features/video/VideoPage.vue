@@ -14,7 +14,7 @@ const props=defineProps<{state:UnwrapRef<ReturnType<typeof useVideoStudy>> & {
   folders: (target:Kind)=>string[]
   isFavorite: (kind:string,id:string|number)=>boolean
   toggleFavorite: (kind:'video'|'article',item:string|number)=>Promise<void>
-  openWord: (term?:string,sentence?:string,title?:string)=>void
+  openWord: (term?:string,sentence?:string,title?:string,sourcePath?:string)=>void
   savePosition: ()=>void
   setCompleted: (target:'video'|'article',item:string|number,completed:boolean)=>Promise<void>
   stamp: (seconds:number)=>string
@@ -32,9 +32,9 @@ const modes=[
   {id:'dictation',label:'听写',hint:'检验听到的词',tip:'先听原声，再写下听到的内容。不确定的地方可以重播，提交后对照原句。'},
   {id:'shadow',label:'跟读',hint:'模仿语音语调',tip:'听完一句，模仿重音、连读和停顿；录下自己的声音，再与原声交替听。建议戴耳机。'}
 ] as const
-function lookup(term:string,sentence:string){
+function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs || 0){
   player.value?.pause();loop.value=null
-  openWord.value(term,sentence,video.value?.title)
+  openWord.value(term,sentence,video.value?.title,'video/'+video.value?.id+'/'+startMs/1000)
 }
 </script>
 
@@ -116,14 +116,14 @@ function lookup(term:string,sentence:string){
             <input v-model="cueSearch" type="search" aria-label="搜索字幕" placeholder="搜索英文或中文，定位想练的句子">
           </template>
         </div>
-        <template v-if="cues.length">
+        <div v-if="cues.length" class="transcript-cues">
           <div v-for="{cue,index} in visibleCues" :key="index" class="cue" :class="{active:showCue===index,chosen:selectedCue===index}" :aria-current="showCue===index?'true':undefined">
             <div class="cue-actions"><button class="tag" :aria-label="'播放第 '+(index+1)+' 句'" @click="seek(index)">{{stamp(cue.startMs/1000)}}</button><small>{{String(index+1).padStart(2,'0')}}</small><span v-if="showCue===index" class="cue-playing">正在听</span></div>
-            <template v-if="subtitleMode!=='hidden'"><div class="token-line" lang="en"><template v-for="(part,partIndex) in tokens(cue.english)" :key="partIndex"><button v-if="partIndex%2" class="token" :title="'查词：'+part" @click="lookup(part,cue.english)">{{part}}</button><span v-else>{{part}}</span></template></div><p v-if="subtitleMode==='bilingual' && cue.chinese">{{cue.chinese}}</p></template>
+            <template v-if="subtitleMode!=='hidden'"><div class="token-line" lang="en"><template v-for="(part,partIndex) in tokens(cue.english)" :key="partIndex"><button v-if="partIndex%2" class="token" :title="'查词：'+part" @click="lookup(part,cue.english,cue.startMs)">{{part}}</button><span v-else>{{part}}</span></template></div><p v-if="subtitleMode==='bilingual' && cue.chinese">{{cue.chinese}}</p></template>
             <p v-else class="cue-concealed">第 {{index+1}} 句 · 字幕已隐藏</p>
           </div>
           <div v-if="!visibleCues.length" class="transcript-empty"><p>没有找到匹配的字幕</p><button class="plain" @click="cueSearch=''">清除搜索</button></div>
-        </template>
+        </div>
         <div v-else class="stack transcript-empty"><h3>先准备英文字幕</h3><p>视频仍可播放。可以到任务队列重试获取字幕，或使用百炼转写；音轨会上传，可能产生费用。</p><a href="#videos/download">查看任务队列</a><label class="check"><input v-model="cloudConfirmed" type="checkbox">{{video.unconfirmed_job_id?'已核实百炼控制台无上次任务，同意重新上传音轨并转写':'同意上传音轨并转写'}}</label><button :disabled="busy || !cloudConfirmed" @click="transcribe">{{busy?'正在提交…':'百炼转写'}}</button></div>
       </section>
     </div>
@@ -148,11 +148,12 @@ function lookup(term:string,sentence:string){
 .video-mode-tip{font-size:.8125rem;color:var(--muted);margin:9px 0 14px}
 .video-study{grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);gap:16px}
 .video-study>.video-player{min-width:0;position:sticky;top:72px}
-.video-study .video-card video{aspect-ratio:16/9;max-height:43dvh;object-fit:contain}
-.video-study .caption{font-size:1rem;min-height:56px;padding:12px 18px;display:grid;align-content:center}
+.video-study .video-card{border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #192e2b08}
+.video-study .video-card video{width:100%;height:auto;aspect-ratio:auto;max-height:none;object-fit:contain}
+.video-study .caption{font-size:1rem;min-height:64px;padding:14px 22px;display:grid;align-content:center;background:linear-gradient(135deg,#f4fbf7,var(--paper));color:var(--ink);border-top:3px solid #a2dfc5;line-height:1.7}
 .video-study .caption strong{font-weight:500;overflow-wrap:anywhere}
-.video-study .caption p{font-size:.8125rem;color:#d8d7d4;margin-top:3px}
-.video-study .caption-hidden{font-size:.8125rem;color:#a7a9ae}
+.video-study .caption p{font-size:.8125rem;color:var(--muted);margin-top:3px}
+.video-study .caption-hidden{font-size:.8125rem;color:var(--muted)}
 .video-controls{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .video-controls label{font-size:.75rem}
 .video-controls select{padding:5px 8px}
@@ -179,8 +180,10 @@ function lookup(term:string,sentence:string){
 .recording-status{color:#aa3027;font-size:.8125rem}
 .recording-playback{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;font-size:.75rem;color:var(--muted)}
 .recording-playback audio{height:36px;min-width:0}
-.video-study .transcript{position:sticky;top:72px;max-height:calc(100dvh - 88px);padding:0 14px 14px;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-top:145px}
-.video-study .transcript-header{position:sticky;top:0;z-index:2;background:var(--paper);padding:16px 0 12px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.video-study .transcript{position:sticky;top:72px;height:clamp(420px,70dvh,900px);max-height:calc(100dvh - 88px);padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;box-shadow:0 8px 24px #192e2b08}
+.video-study .transcript-header{flex-shrink:0;z-index:2;background:var(--paper);padding:18px 18px 14px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.transcript-cues{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-inline:14px}
+.transcript-cues::before,.transcript-cues::after{content:'';display:block;height:50%;pointer-events:none}
 .transcript-header .check{font-size:.75rem;color:var(--muted);white-space:nowrap}
 .transcript-source{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .transcript-source small{font-size:.6875rem}
@@ -192,6 +195,7 @@ function lookup(term:string,sentence:string){
 .video-study .cue-actions small{font-size:.6875rem}
 .video-study .cue:not(.active){border-bottom-color:#f0f0ed;border-radius:6px}
 .video-study .cue.chosen{border-color:#a2dfc5}
+.video-study .cue.active{box-shadow:inset 3px 0 var(--green);border-radius:12px}
 .cue-playing{margin-left:auto;font-size:.6875rem;color:#09704e}
 .video-study .cue .token-line{font-size:.9375rem;line-height:1.75}
 .video-study .cue p{font-size:.8125rem}
@@ -210,8 +214,7 @@ function lookup(term:string,sentence:string){
 @media(max-width:950px){
   .video-study{grid-template-columns:minmax(0,1fr)}
   .video-study>.video-player{position:static}
-  .video-study .video-card video{max-height:42dvh}
-  .video-study .transcript{position:static;max-height:52dvh}
+  .video-study .transcript{position:static;height:60dvh;max-height:none;min-height:360px}
 }
 @media(max-width:700px){
   .video-study-modes{gap:6px}
@@ -229,7 +232,8 @@ function lookup(term:string,sentence:string){
   .video-controls{gap:10px}
   .video-controls label{gap:5px}
   .video-study .caption{min-height:50px;font-size:.9375rem}
-  .video-study .transcript{padding-inline:12px}
+  .video-study .transcript-header{padding-inline:14px}
+  .transcript-cues{padding-inline:10px}
   .recording-playback{grid-template-columns:minmax(0,1fr);gap:4px}
 }
 </style>
