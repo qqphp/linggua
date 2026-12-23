@@ -38,6 +38,12 @@ def speech(data: Speech):
     try:
         audio=speech_provider.synthesize(data.text,prefs,key)
     except httpx.HTTPStatusError as exc:
+        try:
+            body=exc.response.json()
+        except ValueError:
+            body={}
+        if isinstance(body,dict) and body.get("code")=="AllocationQuota.FreeTierOnly":
+            error("百炼语音模型免费额度已耗尽，且开启了“免费额度用完即停”（AllocationQuota.FreeTierOnly）。如需付费继续使用，请在百炼控制台关闭该模型的此开关，并确保账户余额充足。",502)
         error(f"百炼语音合成请求失败（HTTP {exc.response.status_code}），请检查百炼权限和余额。",502)
     except (httpx.HTTPError,ValueError,KeyError,TypeError,EOFError,wave.Error):
         error("百炼语音合成未返回可播放的音频，请检查连接后重试。",502)

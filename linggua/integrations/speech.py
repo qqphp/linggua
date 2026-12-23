@@ -16,6 +16,8 @@ def synthesize(text, config, token):
     result=io.BytesIO()
     audio_format=None
     with httpx.Client(timeout=45,**proxy_options("bailian")) as client, wave.open(result,"wb") as audio:
+        # Keep closing an empty WAV from masking a failed provider request.
+        audio.setparams((1,2,24000,0,"NONE","not compressed"))
         for chunk in textwrap.wrap(text,width=600,break_on_hyphens=False):
             response=request("语音配音", "POST", endpoint, client=client,headers={"Authorization":"Bearer "+token},json={
                 "model":TTS_MODEL,

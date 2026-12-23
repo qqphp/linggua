@@ -534,6 +534,33 @@ class LearnTest(unittest.TestCase):
         with db() as c:
             c.executemany("DELETE FROM job WHERE video_id=?",[(item,) for item in entries])
 
+    def test_bailian_speech_preserves_provider_failures(self):
+        from linggua.integrations.speech import synthesize
+
+        client=httpx.Client
+        for status,code in [(403,"AllocationQuota.FreeTierOnly"),(401,"InvalidApiKey")]:
+            with self.subTest(status=status):
+                transport=httpx.MockTransport(lambda request:httpx.Response(status,json={"code":code}))
+                with patch("linggua.integrations.speech.httpx.Client",new=lambda **kwargs:client(transport=transport,**kwargs)):
+                    with self.assertRaises(httpx.HTTPStatusError) as caught:
+                        synthesize("Hello.",{"workspace":"ws-test"},"test-key")
+                self.assertEqual(caught.exception.response.json()["code"],code)
+
+    def test_speech_endpoint_explains_free_tier_exhaustion(self):
+        from linggua.features import ai
+
+        transport=httpx.MockTransport(lambda request:httpx.Response(403,json={"code":"AllocationQuota.FreeTierOnly"}))
+        client=httpx.Client
+        with TestClient(app) as api, \
+                patch.object(ai,"settings_public",return_value={"tts_ready":True,"workspace":"ws-test"}), \
+                patch.object(ai,"secret",return_value="test-key"), \
+                patch("linggua.integrations.speech.httpx.Client",new=lambda **kwargs:client(transport=transport,**kwargs)):
+            response=api.post("/api/speech",json={"text":"Hello."})
+        self.assertEqual(response.status_code,502)
+        self.assertIn("AllocationQuota.FreeTierOnly",response.json()["detail"])
+        self.assertIn("免费额度",response.json()["detail"])
+        self.assertNotIn("未返回可播放的音频",response.json()["detail"])
+
     def test_bailian_speech_splits_text_and_joins_wav_without_forwarding_key(self):
         import io
         import wave
