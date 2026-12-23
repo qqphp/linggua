@@ -136,7 +136,7 @@ const {wordOpen,wordPage,wordDialog,wordDraft,tokens,openWord,fillMeaning,saveWo
 const review=useReview({route,page,busy,act,due,refresh,go})
 const {startReview,currentWord}=review
 const translation=useTranslation({act,ai,activity})
-const grammar=useGrammar({lib,act,ai,go,activity,refresh,failure})
+const grammar=useGrammar({lib,act,go,activity,refresh,failure})
 const {lessonData}=grammar
 const lessonTitle=computed(()=>lessonData.value.title)
 const {quizCount,quizType,quizLevel,quiz,quizInputs,quizChecked,quizSection,quizTitle,quizCorrect,makeQuiz}=

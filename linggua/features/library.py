@@ -33,13 +33,14 @@ def library():
         folders = rows(c,"SELECT * FROM folder ORDER BY sort,name")
         favorites=rows(c,"SELECT * FROM favorite")
         grammar=[row[0] for row in c.execute("SELECT lesson FROM grammar_progress WHERE completed=1 ORDER BY lesson")]
+        grammar_notes={row["key"][len("grammar:note:"):]:json.loads(row["body"]) for row in c.execute("SELECT key,body FROM cache WHERE key LIKE 'grammar:note:%'")}
     by_id = {item["id"]:item for item in words}
     for word in words:
         word["examples"] = []
         word["collocations"] = json.loads(word["collocations"])
     for example in examples:
         by_id[example["word_id"]]["examples"].append(example)
-    return {"videos":videos,"articles":articles,"words":words,"folders":folders,"favorites":favorites,"grammar":grammar,"today":current_day()}
+    return {"videos":videos,"articles":articles,"words":words,"folders":folders,"favorites":favorites,"grammar":grammar,"grammar_notes":grammar_notes,"today":current_day()}
 
 @router.put("/api/grammar/progress")
 def grammar_progress(data: GrammarProgress):

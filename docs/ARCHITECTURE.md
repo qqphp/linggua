@@ -46,6 +46,7 @@
 - `job.error_code` 是稳定的机器原因；`recovery_action` 是响应中的恢复动作：`none/retry/resume/manual_check/fetch_captions`。中文 detail 只作展示。历史提示只在版本迁移时识别一次。
 - 百炼提交前先记录 `submitting`。中断且没有云端编号时转为 `submission_unknown`，界面要求用户在控制台核实，再通过 `confirmed_job_id` 明确确认对应的本地任务。已有云端编号优先续查，已明确失败的云端任务不再续查。数据库升级保留旧字段、记录、位置和密钥。
 - API Key 继续使用本机用户 DPAPI，不能通过复制数据库让其他 Windows 用户直接使用。
+- 语法讲解按语法点标题永久保存在 SQLite `cache` 表的 `grammar:note:*` 键中，随 `/api/library` 的 `grammar_notes` 返回。查看已有讲解不调用模型；`/api/help` 的语法请求只有在 `regenerate=true` 时跳过已保存内容与模型缓存，成功后覆盖，失败保留旧讲解。
 
 ## 生命周期与修改方式
 

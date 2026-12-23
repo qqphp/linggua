@@ -13,7 +13,7 @@ export interface Article { completed?: number; paragraphs?: number; cover?:strin
 export interface WordLearning { collocations?: string[]; personal_example?: string; memory_hint?: string }
 export interface Word extends WordLearning { phonetic?: string; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string; source_path?: string }[] }
 export interface Folder { kind: Kind; name: string; description: string; sort: number }
-export interface Library { grammar?: string[]; videos: Video[]; articles: Article[]; words: Word[]; folders: Folder[]; favorites: {kind: string; item: string}[]; today: string }
+export interface Library { grammar_notes?: Record<string,string>; grammar?: string[]; videos: Video[]; articles: Article[]; words: Word[]; folders: Folder[]; favorites: {kind: string; item: string}[]; today: string }
 export interface Job { error_code: string; recovery_action: "none"|"retry"|"resume"|"manual_check"|"fetch_captions"; id: number; kind: string; video_id: string; state: string; progress: number | null; detail: string; resumable: number }
 export interface Stats { hours?: {hour:number;kind:string;seconds:number}[]; untimed_seconds?: number; day?: string; total?: {seconds:number;days:number}; types?: {kind:string;seconds:number;entries:number}[]; days: {date: string; seconds: number}[]; recent: {kind: string; label: string; seconds: number; entries: number}[]; reviews: number }
 

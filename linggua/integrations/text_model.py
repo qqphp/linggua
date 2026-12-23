@@ -8,7 +8,8 @@ def explain(kind, text, context, direction, prefs, token, *, use_cache=True):
     import json
     base = prefs["text_url"].rstrip("/")
     model = prefs["model"]
-    key = "ai:" + hashlib.sha256(json.dumps([kind,text,context,direction,base,model],ensure_ascii=False).encode()).hexdigest()
+    cache_kind = "grammar-markdown-v1" if kind=="grammar" else kind
+    key = "ai:" + hashlib.sha256(json.dumps([cache_kind,text,context,direction,base,model],ensure_ascii=False).encode()).hexdigest()
     found = cached(key) if use_cache else None
     if found:
         return found["data"]
@@ -16,7 +17,7 @@ def explain(kind, text, context, direction, prefs, token, *, use_cache=True):
         "translation": "翻译方向为"+direction+"。以三个部分输出，标题分别为【译文】、【理解句子】、【可复用表达】。译文只写译文，随后分句用中文解释语法并列出可用表达。",
         "comparison": "将用户给出的英文表达与参考句对照，用简明中文说明意思是否一致，指出语法或用词差异，并给出自然示例。接受同义表达。",
         "quiz": "根据英文原文和 context 中的题目设置生成阅读练习。严格返回 JSON 数组，每项有 question（中文题干）、options（选择题字符串列表；填空题为空数组）、answer（正确选项原文或填空参考答案）、explanation（中文解析）。如果题型混合，包含选择和填空。答案依据原文。",
-        "grammar": "用简明中文讲解用户材料中的语法点，按核心结构、常见用法、容易混淆的地方三个部分输出，每部分给一个英文例句和中文译文。面向零基础用户，结合已给出的提示，不用掌握程度或评分来评价用户。",
+        "grammar": "用简明中文讲解用户材料中的语法点。统一使用 Markdown 正文格式，三个部分的标题分别为 ### 核心结构、### 常见用法、### 容易混淆的地方；要点使用列表，关键结构使用加粗，每部分给一个英文例句和中文译文。不要用代码围栏包裹整篇回答，不要输出 HTML。面向零基础用户，结合已给出的提示，不用掌握程度或评分来评价用户。",
         "grammar_quiz": "根据用户材料中的语法点和 context 中的题量、题型、难度生成英语语法练习。严格返回 JSON 数组，每项有 question（含英语练习句和中文提示）、options（选择题字符串列表；填空题为空数组）、answer（正确选项原文或填空参考答案）、explanation（中文解析）。选择题仅一个正确答案；填空题答案须唯一且简短。题型混合时包含选择和填空。",
         "paragraph": "只返回这个英文段落的自然中文翻译，保留事实，不加标题或解释。",
         "reading_translation": "将素材 JSON 的 title、summary、paragraphs 完整翻译为自然中文，不删减、不总结。严格返回 JSON 对象，含 title、summary 字符串及 paragraphs 字符串数组。段落数量和顺序须与素材完全一致，每段都必须翻译，不添加来源、解释或 Markdown。",

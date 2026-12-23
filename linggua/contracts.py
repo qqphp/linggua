@@ -122,6 +122,7 @@ class Help(BaseModel):
     text: str = Field(min_length=1,max_length=8000)
     context: str = Field(default="",max_length=3000)
     direction: Literal["英译中","中译英"] = "英译中"
+    regenerate: bool = False
 
 
 class Speech(BaseModel):

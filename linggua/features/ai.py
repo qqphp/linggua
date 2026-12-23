@@ -5,18 +5,24 @@ from ..integrations import text_model, speech as speech_provider
 from fastapi import APIRouter
 from ..contracts import Help, Speech, Vocabulary
 from .common import error, settings_public
-from ..db import NOW, db, secret, text_model_settings
+from ..db import NOW, db, secret, text_model_settings, cache, cached
 from fastapi.responses import Response
 
 router = APIRouter()
 
 @router.post("/api/help")
 def help_text(data: Help):
+    note_key = "grammar:note:"+data.text
+    if data.kind=="grammar" and not data.regenerate:
+        if saved:=cached(note_key):
+            return {"text":saved["data"]}
     prefs, key = text_model_settings()
     if not prefs.get("text_url") or not prefs.get("model") or not key:
         error("请先在设置中填写文字模型接口、模型名称和 API Key。")
     try:
-        result=text_model.explain(data.kind,data.text,data.context,data.direction,prefs,key,use_cache=data.kind not in {"vocabulary","quiz","grammar_quiz"})
+        result=text_model.explain(data.kind,data.text,data.context,data.direction,prefs,key,use_cache=data.kind not in {"vocabulary","quiz","grammar_quiz"} and not (data.kind=="grammar" and data.regenerate))
+        if data.kind=="grammar":
+            cache(note_key,result)
         if data.kind=="translation":
             with db() as c:
                 c.execute("INSERT INTO translation_log(source,direction,result,created) VALUES(?,?,?,?)",
