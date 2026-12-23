@@ -27,6 +27,10 @@ export function useReading({route}:{route:Ref<string>}) {
   const filtered=computed(()=>stories.value.filter(item=>(!topic.value || item.topic.toLowerCase()===topic.value.toLowerCase()) &&
     (!searched.value || (item.title+' '+(item.excerpt || item.summary || '')).toLowerCase().includes(searched.value))))
   const pages=computed(()=>Math.max(1,Math.ceil(filtered.value.length/12)))
+  const pageNumbers=computed(()=>{
+    const start=Math.max(1,Math.min(currentPage.value-2,pages.value-4))
+    return Array.from({length:Math.min(5,pages.value)},(_,index)=>start+index)
+  })
   const visible=computed(()=>filtered.value.slice((currentPage.value-1)*12,currentPage.value*12))
   const paragraphs=computed(()=>version.value?.paragraphs || [])
   const readingUrl=computed(()=>article.value?'https://newsbylevels.com/news/'+article.value.slug+'/level-'+level.value+'/':'')
@@ -85,5 +89,5 @@ export function useReading({route}:{route:Ref<string>}) {
     } catch(e) {if(route.value===path && level.value===target.level)studyError.value=(e as Error).message}
     finally {pending.value=undefined}
   }
-  return {isDetail,stories,article,version,query,topic,level,currentPage,loading,error,syncing,syncProgress,searched,compare,topics,filtered,pages,visible,paragraphs,readingUrl,worksheetUrl,load,search,changeTopic,changeLevel,showChinese,studyError,pending,translating,speaking,generate}
+  return {isDetail,stories,article,version,query,topic,level,currentPage,loading,error,syncing,syncProgress,searched,compare,topics,filtered,pages,pageNumbers,visible,paragraphs,readingUrl,worksheetUrl,load,search,changeTopic,changeLevel,showChinese,studyError,pending,translating,speaking,generate}
 }

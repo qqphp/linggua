@@ -6,7 +6,7 @@ import type {useReading} from './useReading'
 const props=defineProps<{state:UnwrapRef<ReturnType<typeof useReading>> & {
   engine:EngineSettings;tokens:(text:string)=>string[];openWord:(term?:string,sentence?:string,title?:string)=>void
 }}>()
-const {isDetail,article,version,query,topic,level,currentPage,loading,error,syncing,syncProgress,searched,compare,topics,filtered,pages,visible,paragraphs,readingUrl,worksheetUrl,load,search,changeTopic,changeLevel,tokens,openWord,engine,showChinese,studyError,pending,translating,speaking,generate}=toRefs(props.state)
+const {isDetail,article,version,query,topic,level,currentPage,loading,error,syncing,syncProgress,searched,compare,topics,filtered,pages,pageNumbers,visible,paragraphs,readingUrl,worksheetUrl,load,search,changeTopic,changeLevel,tokens,openWord,engine,showChinese,studyError,pending,translating,speaking,generate}=toRefs(props.state)
 function top(){window.scrollTo(0,0)}
 const levelNames=['入门阅读','进阶阅读','拓展阅读']
 </script>
@@ -15,20 +15,27 @@ const levelNames=['入门阅读','进阶阅读','拓展阅读']
   <div class="reading-page" :aria-busy="loading">
     <div class="tabs" role="tablist" aria-label="阅读分类"><button id="graded-news-tab" role="tab" aria-selected="true" aria-controls="graded-news-panel" class="selected">分级新闻</button></div>
     <div id="graded-news-panel" role="tabpanel" aria-labelledby="graded-news-tab">
-    <div class="reading-brand"><span class="tag">NEWS BY LEVELS</span><span>每天一点，读懂世界</span><a href="https://newsbylevels.com/" target="_blank" rel="noopener noreferrer">来源网站 ↗</a></div>
+    <div class="reading-brand"><span class="tag">NEWS BY LEVELS</span><p>精选短篇英语新闻，结合分级内容练习阅读。</p><a href="https://newsbylevels.com/" target="_blank" rel="noopener noreferrer">来源网站 ↗</a></div>
     <section v-if="loading" class="panel reading-loading" role="status"><span class="reading-spinner" aria-hidden="true"></span><div v-if="syncing" class="reading-import"><strong>首次导入分级新闻</strong><p v-if="syncProgress.total">已保存 {{syncProgress.saved}} / {{syncProgress.total}} 篇文章（三个等级）</p><p v-else>正在获取文章目录…</p><progress v-if="syncProgress.total" :value="syncProgress.saved" :max="syncProgress.total" aria-label="文章导入进度"></progress><small>完成后可离线阅读；离开页面会暂停，再次进入可继续。</small></div><span v-else>正在加载阅读内容…</span></section>
     <section v-if="error" class="panel stack" role="alert"><p>{{error}}</p><div class="actions"><button @click="load()">重试</button><a href="#reading">返回阅读目录</a></div></section>
     <template v-if="!isDetail && !loading && !error">
-      <header class="reading-intro"><div><small>READ A LITTLE. LEARN A LOT.</small><h2>用适合自己的英语，<br>发现更大的世界。</h2><p>同一则新闻，三种阅读难度。从短篇开始，慢慢读懂。</p></div><div class="reading-level-guide"><strong>从 Level 1 开始也很好</strong><p>先读懂大意，再尝试更丰富的表达。<br>阅读等级是平台的分档，不代表考试等级。</p><a href="https://newsbylevels.com/learn-english-with-news/" target="_blank" rel="noopener noreferrer">查看学习指南 ↗</a></div></header>
       <section class="panel reading-filters" aria-label="筛选阅读文章">
         <form class="reading-search" @submit.prevent="search"><label>搜索新闻<input v-model="query" maxlength="120" placeholder="输入英文标题或关键词，例如 space"></label><button :disabled="loading">搜索</button></form>
         <label>主题<select v-model="topic" @change="changeTopic"><option value="">全部主题</option><option v-for="name in topics" :key="name">{{name}}</option></select></label>
-        <fieldset class="reading-levels"><legend>阅读难度</legend><button v-for="n in 3" :key="n" class="secondary" :aria-pressed="level===n" @click="changeLevel(n)">Level {{n}}<small>{{levelNames[n-1]}}</small></button></fieldset>
       </section>
-      <div class="section-head reading-results"><h2>{{searched?'搜索结果':'阅读目录'}} <span class="muted">{{filtered.length}} 篇</span></h2><span v-if="searched" class="muted">搜索本地全部文章的标题与摘要</span><a href="https://newsbylevels.com/feed.php" target="_blank" rel="noopener noreferrer">订阅 RSS ↗</a></div>
+      <div class="section-head reading-results"><h2>{{searched?'搜索结果':'阅读目录'}} <span class="muted">{{filtered.length}} 篇</span></h2><span v-if="searched" class="muted">搜索本地全部文章的标题与摘要</span></div>
       <p v-if="!filtered.length" class="panel">暂无匹配文章，试试其他关键词或主题。</p>
       <div class="reading-cards"><a v-for="(item,index) in visible" :key="item.slug" :href="'#reading/'+item.slug" class="panel reading-card"><div class="reading-card-top"><span>{{item.topic}}</span><small>{{(item.created_at || item.date_published || '').slice(0,10)}}</small></div><span class="reading-card-number" aria-hidden="true">{{String((currentPage-1)*12+index+1).padStart(2,'0')}}</span><h3 lang="en">{{item.title}}</h3><p lang="en">{{item.excerpt || item.summary}}</p><div class="reading-card-bottom"><span>Level {{level}} · {{levelNames[level-1]}}</span><strong>开始阅读 →</strong></div></a></div>
-      <div v-if="pages>1" class="reading-pagination"><button class="secondary" :disabled="currentPage===1" @click="currentPage--;top()">上一页</button><span>{{currentPage}} / {{pages}}</span><button class="secondary" :disabled="currentPage===pages" @click="currentPage++;top()">下一页</button></div>
+      <nav v-if="pages>1" class="reading-pagination" aria-label="阅读目录分页">
+        <button class="secondary" :disabled="currentPage===1" @click="currentPage=1;top()">首页</button>
+        <button class="secondary" :disabled="currentPage===1" @click="currentPage--;top()">上一页</button>
+        <span v-if="pageNumbers[0]>1" aria-hidden="true">…</span>
+        <button v-for="number in pageNumbers" :key="number" class="secondary" :aria-label="'第 '+number+' 页'" :aria-current="currentPage===number?'page':undefined" @click="currentPage=number;top()">{{number}}</button>
+        <span v-if="pageNumbers[pageNumbers.length-1]<pages" aria-hidden="true">…</span>
+        <button class="secondary" :disabled="currentPage===pages" @click="currentPage++;top()">下一页</button>
+        <button class="secondary" :disabled="currentPage===pages" @click="currentPage=pages;top()">尾页</button>
+        <span class="reading-page-count">第 {{currentPage}} / {{pages}} 页</span>
+      </nav>
     </template>
     <template v-if="article && version && !loading">
       <a class="back" href="#reading">← 返回阅读目录</a>

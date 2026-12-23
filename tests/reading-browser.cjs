@@ -75,12 +75,12 @@ try{
   assert.equal(await page.locator('.reading-card').count(),12);
   assert.equal(await page.locator('.reading-pagination').count(),0);
   await page.getByRole('combobox',{name:'主题',exact:true}).selectOption('');
-  await page.locator('.reading-levels button').nth(1).click();
   await page.getByRole('textbox',{name:'搜索新闻'}).fill('story 0');
   await page.getByRole('button',{name:'搜索',exact:true}).click();
   await page.getByText('搜索本地全部文章的标题与摘要').waitFor();
   assert.equal(await page.locator('.reading-card').count(),1);
   await page.locator('.reading-card').first().click();
+  await page.locator('.reading-level-switch button').nth(1).click();
   await page.getByRole('heading',{name:'Reading level 2',exact:true}).waitFor();
   assert(!/Source:|example.com/.test(await page.locator('.reading-passage').textContent()));
   assert.match(await page.locator('.reading-passage').textContent(),/Paragraph for level 2/);
@@ -131,14 +131,14 @@ try{
   await page.getByRole('link',{name:'← 返回阅读目录',exact:true}).click();
   await page.locator('.reading-card').first().waitFor();
   // The catalogue keeps the selected level and search when returning from a story.
-  assert.equal(await page.locator('.reading-levels button[aria-pressed=true]').textContent(),'Level 3拓展阅读');
-  await page.locator('.reading-levels button').nth(1).click();
+  assert.match(await page.locator('.reading-card-bottom').first().textContent(),/Level 3/);
   await page.locator('.reading-card').first().waitFor();
   failDetail=true;
   await page.locator('.reading-card').first().click();
   await page.getByRole('alert').filter({hasText:'本地读取失败'}).waitFor();
   failDetail=false;
   await page.getByRole('button',{name:'重试',exact:true}).click();
+  await page.locator('.reading-level-switch button').nth(1).click();
   await page.getByRole('heading',{name:'Reading level 2',exact:true}).waitFor();
   await page.getByRole('link',{name:'← 返回阅读目录',exact:true}).click();
   await page.locator('.reading-card').first().waitFor();
@@ -164,8 +164,8 @@ try{
   await page.reload();
   await page.locator('.reading-card').first().waitFor();
   assert.equal(syncPosts,3,'completed import must not start again after reload');
-  await page.locator('.reading-levels button').nth(1).click();
   await page.locator('.reading-card').first().click();
+  await page.locator('.reading-level-switch button').nth(1).click();
   await page.getByText('第 2 级中文正文。',{exact:true}).waitFor();
   await page.getByRole('button',{name:'播放配音',exact:true}).waitFor();
   assert.equal(translationCalls,1,'saved translation is restored without generation');
