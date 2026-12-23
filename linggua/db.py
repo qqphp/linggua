@@ -47,6 +47,9 @@ def initialize():
         CREATE TABLE IF NOT EXISTS video(id TEXT PRIMARY KEY,title TEXT NOT NULL,duration REAL NOT NULL,
           collection TEXT NOT NULL DEFAULT '',subtitle TEXT NOT NULL DEFAULT '[]',position REAL NOT NULL DEFAULT 0,
           updated TEXT NOT NULL DEFAULT '', demo INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS caption_track(video_id TEXT REFERENCES video ON DELETE CASCADE,
+          id TEXT NOT NULL,language TEXT NOT NULL,label TEXT NOT NULL,subtitle TEXT NOT NULL,
+          is_primary INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(video_id,id));
         CREATE TABLE IF NOT EXISTS article(id INTEGER PRIMARY KEY,title TEXT NOT NULL,category TEXT NOT NULL,
           source TEXT NOT NULL,url TEXT NOT NULL,published TEXT NOT NULL,body TEXT NOT NULL,
           position INTEGER NOT NULL DEFAULT 0, updated TEXT NOT NULL DEFAULT '',demo INTEGER NOT NULL DEFAULT 0);

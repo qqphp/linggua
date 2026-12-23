@@ -1,4 +1,4 @@
-import {captionFromWire} from '../../api'
+import {api,captionFromWire} from '../../api'
 import type {Video} from '../../api'
 
 import {computed, nextTick, ref, watch, type Ref} from 'vue'
@@ -25,7 +25,35 @@ const followTranscript=ref(true)
 const cueSearch=ref('')
 const dictation=ref('')
 const dictationChecked=ref(false)
-const cues=computed(()=>video.value?.subtitle?.map(captionFromWire)||[])
+const selectedTrackId=ref('')
+const referenceTrackId=ref('')
+const reviewing=ref(false)
+const captionTracks=computed(()=>video.value?.caption_tracks?.length?video.value.caption_tracks:
+  video.value?.subtitle?.length?[{id:'legacy',language:'en',label:'英语 · 学习字幕',primary:true,subtitle:video.value.subtitle}]:[])
+const activeTrack=computed(()=>captionTracks.value.find(track=>track.id===selectedTrackId.value) ?? captionTracks.value[0])
+const isEnglish=computed(()=>!activeTrack.value || activeTrack.value.language.split('-')[0]==='en')
+const cues=computed(()=>(activeTrack.value?.primary?video.value?.subtitle:activeTrack.value?.subtitle)?.map(captionFromWire)||[])
+watch(()=>video.value?.id,()=>{selectedTrackId.value='';referenceTrackId.value='';explanations.value={}})
+watch(()=>activeTrack.value?.id,()=>{
+  player.value?.pause();loop.value=null;selectedCue.value=0;cueSearch.value=''
+  dictation.value='';dictationChecked.value=false;capture.resetRecording()
+  if(!isEnglish.value){mode.value='intensive';subtitleMode.value='english'}
+  else if(subtitleMode.value==='bilingual' && !activeTrack.value?.primary)subtitleMode.value='english'
+  referenceTrackId.value=captionTracks.value.find(track=>track.id!==activeTrack.value?.id && track.language.split('-')[0]===(isEnglish.value?'zh':'en'))?.id || ''
+  syncSeek()
+})
+async function reviewCaptions(){
+  const current=video.value,track=activeTrack.value
+  if(!current || !track || busy.value)return
+  reviewing.value=true
+  player.value?.pause();loop.value=null
+  try {
+    await act(async()=>{
+      const updated=await api<Video>('video/'+current.id+'/captions/review',{track_id:track.id,reference_id:referenceTrackId.value})
+      if(video.value===current){Object.assign(current,updated);explanations.value={};dictation.value='';dictationChecked.value=false}
+    },'字幕已校对，原时间戳已保留')
+  } finally {reviewing.value=false}
+}
 const showCue=computed(()=>cues.value.findLastIndex(cue=>time.value*1000>=cue.startMs && time.value*1000<cue.endMs) ?? -1)
 const selectedCue=ref(0)
 const practiceCue=computed(()=>cues.value[selectedCue.value])
@@ -53,7 +81,7 @@ function record(){
   return capture.record()
 }
 function stepCue(offset:number){
-  const count=video.value?.subtitle?.length||0
+  const count=cues.value.length
   const next=selectedCue.value+offset
   if(next>=0&&next<count)seek(next,loop.value!==null)
 }
@@ -126,5 +154,6 @@ function changeSpeed(){ if(player.value) player.value.playbackRate=speed.value }
 function stopVideo(){player.value?.pause();loop.value=null;capture.resetRecording()}
 function resetVideo(){stopVideo();time.value=0;selectedCue.value=0;cueSearch.value='';dictation.value='';dictationChecked.value=false}
 return {...capture,record,resetVideo,cues,stopVideo,player, transcript, time, loop, speed, showCue, selectedCue, explanations, stepCue, explainCue, caption, videoReady, timeUpdate, seek, changeSpeed,
+  captionTracks,activeTrack,selectedTrackId,referenceTrackId,isEnglish,reviewing,reviewCaptions,
   mode,subtitleMode,pauseAtEnd,followTranscript,cueSearch,practiceCue,visibleCues,textVisible,dictation,dictationChecked,dictationCorrect,checkDictation,syncSeek,onPlay}
 }

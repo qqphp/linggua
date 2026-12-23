@@ -21,6 +21,7 @@ def explain(kind, text, context, direction, prefs, token, *, use_cache=True):
         "grammar_quiz": "根据用户材料中的语法点和 context 中的题量、题型、难度生成英语语法练习。严格返回 JSON 数组，每项有 question（含英语练习句和中文提示）、options（选择题字符串列表；填空题为空数组）、answer（正确选项原文或填空参考答案）、explanation（中文解析）。选择题仅一个正确答案；填空题答案须唯一且简短。题型混合时包含选择和填空。",
         "paragraph": "只返回这个英文段落的自然中文翻译，保留事实，不加标题或解释。",
         "reading_translation": "将素材 JSON 的 title、summary、paragraphs 完整翻译为自然中文，不删减、不总结。严格返回 JSON 对象，含 title、summary 字符串及 paragraphs 字符串数组。段落数量和顺序须与素材完全一致，每段都必须翻译，不添加来源、解释或 Markdown。",
+        "caption_review": "校对指定语言的字幕，修正拼写、错别字、标点与明显表达错误，结合上下文及对照字幕检查译意。没有对照依据时不得猜测或添加事实。保留口语原意及目标语言，不翻译为另一种语言，不合并、拆分、删除或调换字幕。严格返回 JSON 数组，每项仅含 id（原整数编号）和 text（校对后的非空字幕文本）。所有输入编号必须恰好出现一次并保持顺序。时间戳仅供对照，禁止返回或改写时间戳。",
         "sentence": "按中文译文、句子结构、重点词汇与短语三个部分简明讲解这句英文。保留原意，每部分最多两句话。",
         "word": "结合例句，给出这个英文单词或短语在当前语境里的简明中文释义，最多两句。",
         "vocabulary": "为用户输入的英文单词或短语生成词卡。结合 context 原句确定词义。严格返回 JSON 对象：meaning（160字以内的简明中文释义，可含词性）、phonetic（国际音标，无法确定时为空字符串）、sentence（自然且简短的英文例句，须包含该单词或短语）。collocations（2到3条常见搭配，每条为英文搭配及中文解释的字符串）、personal_example（一条包含该词、以第一人称描述日常生活的简短英文示例，供用户改写，不能声称是用户的真实经历）、memory_hint（一条简短中文场景联想，不编造词源）。不要返回 Markdown。"
@@ -31,7 +32,7 @@ def explain(kind, text, context, direction, prefs, token, *, use_cache=True):
                           {"role":"user","content":json.dumps({"text":text,"context":context},ensure_ascii=False)}]},
                           timeout=180 if kind=="reading_translation" else 55, **proxy_options("text_model"))
     choice = response.raise_for_status().json()["choices"][0]
-    if kind=="reading_translation" and choice.get("finish_reason")=="length":
+    if kind in {"reading_translation","caption_review"} and choice.get("finish_reason")=="length":
         raise ValueError("翻译被截断")
     answer = choice["message"]["content"].strip()
     if not answer:

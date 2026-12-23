@@ -3,6 +3,11 @@ from .text import plain
 
 PARSER_VERSION = 1
 
+
+def align_chinese(cues, chinese):
+    return [[start,end,text,' '.join(row[2] for row in chinese if row[0]<end and row[1]>start),source]
+            for start,end,text,_,source in cues]
+
 def milliseconds(value):
     parts = value.replace(",",".").split(":")
     total = 0.0

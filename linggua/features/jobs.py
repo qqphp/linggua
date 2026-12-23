@@ -11,8 +11,6 @@ router = APIRouter()
 
 @router.post("/api/download",status_code=202)
 def download(data: Download):
-    if not data.permission:
-        error("请确认你有权保存这个视频。")
     try:
         if data.entries and media.playlist_id(data.url):
             if not all(media.VIDEO_ID.fullmatch(item) for item in data.entries):
@@ -27,7 +25,7 @@ def download(data: Download):
     with db() as c:
         folder_add(c,"video",data.collection)
         queued=[]
-        payload=json.dumps(data.model_dump(exclude={"url","permission","entries"}))
+        payload=json.dumps(data.model_dump(exclude={"url","entries"}))
         for item in items:
             if c.execute("SELECT 1 FROM video WHERE id=?",(item,)).fetchone():
                 continue

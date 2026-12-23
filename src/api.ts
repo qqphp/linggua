@@ -8,7 +8,8 @@ export async function api<T>(path: string, body?: unknown, method = 'POST'): Pro
 }
 export type Kind = 'video' | 'article' | 'word'
 export type Cue = [startMs:number, endMs:number, english:string, chinese:string, source:string]
-export interface Video { unconfirmed_job_id?: number | null; completed?: number; id: string; title: string; position: number; duration: number; collection: string; updated: string; demo: number; subtitle?: Cue[] }
+export interface CaptionTrack {id:string;language:string;label:string;primary:boolean;subtitle:Cue[]}
+export interface Video { unconfirmed_job_id?: number | null; completed?: number; id: string; title: string; position: number; duration: number; collection: string; updated: string; demo: number; subtitle?: Cue[]; caption_tracks?:CaptionTrack[] }
 export interface Article { completed?: number; paragraphs?: number; cover?:string; has_cover?:number; id: number; title: string; category: string; source: string; url: string; published: string; updated: string; position: number; demo: number; body?: [string, string][] }
 export interface WordLearning { collocations?: string[]; personal_example?: string; memory_hint?: string }
 export interface Word extends WordLearning { phonetic?: string; id: number; term: string; meaning: string; deck: string; due: string; examples: { sentence: string; source: string; source_path?: string }[] }

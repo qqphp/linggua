@@ -17,10 +17,10 @@ from .db import media_dir, NOW, db, secret, settings, cache, cached
 from .integrations.network import proxy_options, youtube_proxy_args
 from .integrations.youtube_cookies import cookie_file, request_cookies
 from .task_state import TaskError, update
-from .captions import PARSER_VERSION, parse_vtt, format_captions
+from .captions import PARSER_VERSION, parse_vtt, format_captions, align_chinese
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
-YTDLP = [sys.executable,"-m","yt_dlp","--ignore-config","--no-playlist","--js-runtimes","node","--socket-timeout","20","--encoding","utf-8","--extractor-args","youtube:skip=translated_subs"]
+YTDLP = [sys.executable,"-m","yt_dlp","--ignore-config","--no-playlist","--js-runtimes","node","--socket-timeout","20","--encoding","utf-8"]
 POSTER_LOCK = threading.Lock()
 CAPTION_LOCK = threading.Lock()
 
@@ -110,7 +110,8 @@ def preview(video_id):
     for key,label in (("subtitles","官方"),("automatic_captions","自动生成")):
         for code,items in (result.get(key) or {}).items():
             if re.fullmatch(r"[A-Za-z0-9-]{1,32}",code) and any(x.get("ext")=="vtt" for x in items):
-                tracks.append({"id":key+":"+code,"label":(items[0].get("name") or code)+" ("+label+")"})
+                translated=any('tlang' in parse_qs(urlsplit(x.get('url','')).query) for x in items)
+                tracks.append({"id":key+":"+code,"language":code,"label":(items[0].get("name") or code)+" ("+("自动翻译" if translated else label)+")"})
     profiles=set()
     for item in result.get("formats",[]):
         vc=item.get("vcodec") or ""
@@ -122,14 +123,31 @@ def preview(video_id):
     for field,label in (("subtitles","作者字幕"),("automatic_captions","YouTube 自动字幕")):
         for language,formats in (result.get(field) or {}).items():
             entry = next((item for item in formats if item.get("ext")=="vtt" and item.get("url")), None)
-            if entry and "tlang" not in parse_qs(urlsplit(entry["url"]).query):
+            if entry:
                 caption_tracks[field+":"+language] = {"url":entry["url"], "headers":entry.get("http_headers") or result.get("http_headers") or {}}
     cache("youtube:captions:"+video_id, {"tracks":caption_tracks, "language":lang, "source":source})
     return {"id":video_id,"title":result["title"],"duration":result["duration"],"language":lang,"source":source,
             "channel":result.get("channel") or result.get("uploader"),"uploaded":result.get("upload_date"),
             "views":result.get("view_count"),"thumbnail":result.get("thumbnail"),"description":result.get("description"),
             "chapters":[{"start":item["start_time"],"title":item["title"]} for item in result.get("chapters") or []],
-            "tracks":tracks,"profiles":[{"height":height,"codec":codec} for height,codec in sorted(profiles,reverse=True)]}
+            "tracks":tracks,"default_tracks":select_caption_tracks(tracks,["en","zh"]),
+            "profiles":[{"height":height,"codec":codec} for height,codec in sorted(profiles,reverse=True)]}
+
+
+def select_caption_tracks(tracks, selections):
+    selected=[]
+    for selection in selections:
+        if selection in {"en","zh"}:
+            options=[track for track in tracks if track['id'].split(':')[-1].split('-')[0]==selection]
+            preferred=['en','en-orig','en-US','en-GB'] if selection=='en' else ['zh-Hans','zh-CN','zh','zh-Hant','zh-TW']
+            options.sort(key=lambda track:(not track['id'].startswith('subtitles:'),
+                                          preferred.index(track['id'].split(':')[-1]) if track['id'].split(':')[-1] in preferred else 99))
+            if not options:
+                continue
+            selection=options[0]['id']
+        if selection not in selected:
+            selected.append(selection)
+    return selected
 
 def probe(path):
     data = json.loads(run(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)],40).stdout)
@@ -140,9 +158,10 @@ def probe(path):
     return duration,streams
 
 def local_captions(video_id, folder, meta):
-    saved = media_dir()/(video_id+'.source.vtt')
+    suffix='.'+meta['track_id'].replace(':','.') if meta.get('track_id') else ''
+    saved = media_dir()/(video_id+suffix+'.source.vtt')
     source = meta.get('source') or '已保存字幕'
-    metadata = media_dir()/(video_id+'.captions.json')
+    metadata = media_dir()/(video_id+suffix+'.captions.json')
     if metadata.is_file():
         try:
             source = json.loads(metadata.read_text(encoding='utf-8')).get('source') or source
@@ -171,7 +190,7 @@ def fetch_captions(video_id,meta,folder):
         try:
             catalogue = cached("youtube:captions:"+video_id)
             selection = cached("youtube:caption-selection:"+video_id)
-            if not meta.get('language') and selection:
+            if not meta.get('language') and selection and not meta.get('track_id'):
                 meta = selection['data']
             if not catalogue or time.time()-datetime.fromisoformat(catalogue['saved']).timestamp()>600:
                 fresh = preview(video_id)
@@ -182,11 +201,14 @@ def fetch_captions(video_id,meta,folder):
                 meta = catalogue['data']
             if not meta.get('language'):
                 return [],'该视频没有可用的原始英文字幕，可在视频详情使用百炼转写'
-            cache("youtube:caption-selection:"+video_id, {'language':meta['language'],'source':meta['source']})
+            if not meta.get('track_id'):
+                cache("youtube:caption-selection:"+video_id, {'language':meta['language'],'source':meta['source']})
             field = 'subtitles' if meta['source']=='作者字幕' else 'automatic_captions'
             track = catalogue['data']['tracks'].get(field+':'+meta['language'])
             if not track:
                 return [],'所选原始字幕轨道当前不可用，请重新解析；不会改用自动翻译字幕'
+            if not meta.get('track_id') and 'tlang' in parse_qs(urlsplit(track['url']).query):
+                return [],'原始英文字幕当前不可用；不会改用自动翻译字幕'
             parsed = urlsplit(track['url'])
             if parsed.scheme!='https' or parsed.hostname not in {'www.youtube.com','youtube.com','m.youtube.com'} or parsed.path!='/api/timedtext' or parsed.username:
                 return [],'YouTube 返回的字幕地址无效'
@@ -194,7 +216,7 @@ def fetch_captions(video_id,meta,folder):
             response.raise_for_status()
             (folder/'captions.download.vtt').write_text(response.text,encoding='utf-8')
             cues = local_captions(video_id,folder,meta)
-            return (cues,'') if cues else ([], '字幕接口未返回有效英文字幕，请稍后重试或使用百炼转写')
+            return (cues,'') if cues else ([], '字幕接口未返回有效字幕，请稍后重试或使用百炼转写')
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code==429:
                 return [],'YouTube 字幕接口返回 HTTP 429，可手动重试；视频无需重新下载'
@@ -205,6 +227,42 @@ def fetch_captions(video_id,meta,folder):
             return [],'字幕信息获取失败，请稍后重试；视频已保留'
         except (httpx.HTTPError,OSError,ValueError):
             return [],'字幕连接中断或解析失败，请稍后重试；视频已保留'
+
+
+def fetch_caption_tracks(video_id, meta, selections, folder):
+    tracks=[]
+    failures=[]
+    available={track['id']:track for track in meta.get('tracks',[])}
+    for track_id in select_caption_tracks(list(available.values()),selections):
+        info=available.get(track_id)
+        if not info:
+            failures.append(track_id+'：字幕当前不可用')
+            continue
+        field,language=track_id.split(':')
+        track_meta={'track_id':track_id,'language':language,'source':'作者字幕' if field=='subtitles' else 'YouTube 自动字幕'}
+        track_folder=folder/track_id.replace(':','.')
+        track_folder.mkdir(exist_ok=True)
+        cues,reason=fetch_captions(video_id,track_meta,track_folder)
+        if cues:
+            tracks.append({**info,'language':language,'subtitle':cues,'primary':False})
+        else:
+            failures.append(info['label']+'：'+reason)
+    for language in (value for value in selections if value in {'en','zh'}):
+        if not any(track['language'].split('-')[0]==language for track in tracks):
+            failures.append(('英语' if language=='en' else '中文')+'字幕未获取')
+    if tracks:
+        primary=next((track for track in tracks if track['language'].split('-')[0]=='en'),tracks[0])
+        primary['primary']=True
+        chinese=next((track for track in tracks if track['language'].split('-')[0]=='zh'),None)
+        if primary['language'].split('-')[0]=='en' and chinese:
+            primary['subtitle']=align_chinese(primary['subtitle'],chinese['subtitle'])
+    return tracks,failures
+
+
+def save_caption_tracks(c, video_id, tracks):
+    for track in tracks:
+        c.execute("INSERT OR REPLACE INTO caption_track(video_id,id,language,label,subtitle,is_primary) VALUES(?,?,?,?,?,?)",
+                  (video_id,track['id'],track['language'],track['label'],json.dumps(track['subtitle'],ensure_ascii=False),int(track['primary'])))
 
 
 def download(job):
@@ -252,6 +310,8 @@ def download(job):
             path = converted
             duration,_ = probe(path)
         cues = []
+        caption_tracks=[]
+        failures=[]
         detail = "视频已入库"
         track=payload.get("track")
         if track is not None:
@@ -260,7 +320,12 @@ def download(job):
             field, _, language=track.partition(":")
             meta["language"]=language
             meta["source"]="作者字幕" if field=="subtitles" else "YouTube 自动字幕"
-        if meta["language"]:
+        if payload.get('tracks') is not None:
+            caption_tracks,failures=fetch_caption_tracks(video_id,meta,payload['tracks'],folder)
+            cues=next((track['subtitle'] for track in caption_tracks if track['primary']),[])
+            if failures:
+                detail+='，部分字幕未获取：'+'；'.join(failures)
+        elif meta["language"]:
             cues,reason=fetch_captions(video_id,meta,folder)
             if not cues:
                 detail = "视频已入库，英文字幕获取失败："+reason+"；可重试获取字幕或使用百炼转写"
@@ -268,13 +333,17 @@ def download(job):
         if cues:
             caption_format=payload.get("caption_format","srt")
             (media_dir()/(video_id+"."+caption_format)).write_text(format_captions(cues,caption_format),encoding="utf-8")
+            for item in caption_tracks:
+                name=video_id+'.'+item['id'].replace(':','.')+'.'+caption_format
+                (media_dir()/name).write_text(format_captions(item['subtitle'],caption_format),encoding='utf-8')
         with db() as c:
             collection = payload["collection"]
             if not c.execute("SELECT 1 FROM folder WHERE kind='video' AND name=?",(collection,)).fetchone():
                 collection = "未归入合集"
             c.execute("INSERT INTO video(id,title,duration,collection,subtitle) VALUES(?,?,?,?,?)",
                       (video_id,meta["title"],duration,collection,json.dumps(cues,ensure_ascii=False)))
-        update(job_id,"succeeded",detail,100,error_code="caption_fetch_failed" if not cues and meta["language"] else "")
+            save_caption_tracks(c,video_id,caption_tracks)
+        update(job_id,"succeeded",detail,100,error_code="caption_fetch_failed" if failures or (not cues and meta["language"] and payload.get('tracks') is None) else "")
 
 def aliyun_host(url):
     parsed = urlsplit(url)

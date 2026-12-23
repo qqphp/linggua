@@ -22,10 +22,10 @@ class FolderRemoval(BaseModel):
 class Download(BaseModel):
     url: str = Field(max_length=2000)
     collection: Short = "入门练习"
-    permission: bool = False
     height: int = Field(default=720,ge=144,le=4320)
     codec: Literal["auto","avc","vp9","av1"] = "auto"
     track: str | None = Field(default=None,max_length=100)
+    tracks: list[Annotated[str,StringConstraints(pattern=r"^(?:en|zh|(?:subtitles|automatic_captions):[A-Za-z0-9-]{1,32})$")]] | None = Field(default=None,max_length=200)
     caption_format: Literal["srt","vtt"] = "srt"
     entries: list[str] = Field(default_factory=list,max_length=100)
 
@@ -143,12 +143,26 @@ class Chinese(BaseModel):
 
 
 
+class CaptionTrack(BaseModel):
+    id: str
+    language: str
+    label: str
+    primary: bool = False
+    subtitle: list[tuple[int,int,str,str,str]]
+
+
+class CaptionReview(BaseModel):
+    track_id: str = Field(min_length=1,max_length=100)
+    reference_id: str = Field(default="",max_length=100)
+
+
 class VideoDetail(BaseModel):
     id: str
     title: str
     duration: float
     collection: str
     subtitle: list[tuple[int,int,str,str,str]]
+    caption_tracks: list[CaptionTrack] = Field(default_factory=list)
     unconfirmed_job_id: int | None = None
     position: float
     updated: str

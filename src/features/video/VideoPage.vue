@@ -25,6 +25,7 @@ const props=defineProps<{state:UnwrapRef<ReturnType<typeof useVideoStudy>> & {
 const {video,busy,failure,engine,cloudConfirmed,poster,assign,folders,isFavorite,toggleFavorite,openWord,savePosition,setCompleted,stamp,tokens,transcribe,translateSegment,
   player,transcript,time,loop,speed,showCue,selectedCue,explanations,stepCue,explainCue,caption,videoReady,timeUpdate,seek,changeSpeed,
   mode,subtitleMode,pauseAtEnd,followTranscript,cueSearch,practiceCue,visibleCues,textVisible,dictation,dictationChecked,dictationCorrect,checkDictation,syncSeek,onPlay,
+  captionTracks,activeTrack,selectedTrackId,referenceTrackId,isEnglish,reviewing,reviewCaptions,
   cues,recording,audio,recordedPlayer,record}=toRefs(props.state)
 const modes=[
   {id:'listen',label:'泛听',hint:'先听大意',tip:'先关字幕听一小段，试着用自己的话说说大意。听不懂时可以随时打开英文。'},
@@ -49,7 +50,7 @@ function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs |
     </div>
 
     <div class="video-study-modes" role="group" aria-label="学习方式">
-      <button v-for="(item,index) in modes" :key="item.id" :aria-pressed="mode===item.id" :disabled="!cues.length && item.id!=='listen'" @click="mode=item.id">
+      <button v-for="(item,index) in modes" :key="item.id" :aria-pressed="mode===item.id" :disabled="(!cues.length && item.id!=='listen') || (!isEnglish && (item.id==='dictation' || item.id==='shadow'))" @click="mode=item.id">
         <span class="mode-number">0{{index+1}}</span><span><strong>{{item.label}}</strong><small>{{item.hint}}</small></span>
       </button>
     </div>
@@ -61,22 +62,22 @@ function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs |
           <video ref="player" controls playsinline preload="metadata" :poster="video.demo?poster:'/api/video/'+video.id+'/poster'" :src="'/api/video/'+video.id+'/media'"
             @loadedmetadata="videoReady" @timeupdate="timeUpdate" @seeking="syncSeek" @play="onPlay" @pause="savePosition" @error="failure='视频无法播放，请检查本机媒体文件。'"></video>
           <div class="caption" :class="{'caption-hidden':!textVisible}">
-            <template v-if="textVisible && caption"><strong lang="en">{{caption.english}}</strong><p v-if="subtitleMode==='bilingual' && caption.chinese">{{caption.chinese}}</p></template>
+            <template v-if="textVisible && caption"><strong :lang="activeTrack?.language">{{caption.english}}</strong><p v-if="subtitleMode==='bilingual' && caption.chinese">{{caption.chinese}}</p></template>
             <span v-else>{{textVisible?'播放视频，开始学习':'字幕已隐藏 · 专注听原声'}}</span>
           </div>
         </div>
         <div class="video-controls">
           <label class="inline">速度 <select v-model.number="speed" aria-label="播放速度" @change="changeSpeed"><option v-for="rate in [...new Set([.6,.8,1,1.25,engine.rate])].sort((a,b)=>a-b)" :key="rate" :value="rate">{{rate}}×</option></select></label>
-          <label class="inline">字幕 <select v-model="subtitleMode" aria-label="字幕显示"><option value="english">英文</option><option value="bilingual">中英对照</option><option value="hidden">隐藏字幕</option></select></label>
+          <label class="inline">字幕 <select v-model="subtitleMode" aria-label="字幕显示"><option value="english">{{isEnglish?'英文':'原文'}}</option><option v-if="isEnglish && activeTrack?.primary" value="bilingual">中英对照</option><option value="hidden">隐藏字幕</option></select></label>
           <label class="check"><input v-model="pauseAtEnd" type="checkbox" :disabled="!cues.length">句末暂停</label>
           <span class="video-position">{{stamp(time)}} / {{stamp(video.duration)}}</span>
         </div>
 
         <section v-if="practiceCue" class="panel sentence-practice" aria-label="当前句练习">
           <div class="sentence-heading"><div><span class="study-eyebrow">{{mode==='dictation'?'听写练习':mode==='shadow'?'原声跟读':'当前句'}}</span><h2>第 {{selectedCue+1}} <small>/ {{cues.length}} 句</small></h2></div><span class="tag">{{stamp(practiceCue.startMs/1000)}} – {{stamp(practiceCue.endMs/1000)}}</span></div>
-          <div v-if="textVisible" class="practice-text token-line" lang="en"><template v-for="(part,index) in tokens(practiceCue.english)" :key="index"><button v-if="index%2" class="token" :title="'查词：'+part" @click="lookup(part,practiceCue.english)">{{part}}</button><span v-else>{{part}}</span></template></div>
+          <div v-if="textVisible" class="practice-text token-line" :lang="activeTrack?.language"><template v-for="(part,index) in tokens(practiceCue.english)" :key="index"><button v-if="index%2 && isEnglish" class="token" :title="'查词：'+part" @click="lookup(part,practiceCue.english)">{{part}}</button><span v-else>{{part}}</span></template></div>
           <p v-else class="sentence-concealed">{{mode==='dictation'?'先听，再写下你听到的英文':'先试着听懂，需要时再看字幕'}}</p>
-          <template v-if="subtitleMode==='bilingual' && textVisible"><p v-if="practiceCue.chinese" class="sentence-chinese">{{practiceCue.chinese}}</p><button v-else class="plain" :disabled="busy" @click="translateSegment('video',selectedCue,practiceCue.english)">生成本句中文</button></template>
+          <template v-if="isEnglish && subtitleMode==='bilingual' && textVisible"><p v-if="practiceCue.chinese" class="sentence-chinese">{{practiceCue.chinese}}</p><button v-else-if="activeTrack?.primary" class="plain" :disabled="busy" @click="translateSegment('video',selectedCue,practiceCue.english)">生成本句中文</button></template>
 
           <div class="sentence-transport">
             <button class="secondary" :disabled="selectedCue===0 || recording" @click="stepCue(-1)">上一句</button>
@@ -97,8 +98,8 @@ function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs |
             <small>录音仅保留在本页，切句或离开时清除。回听时比较重音与节奏。</small>
           </div>
 
-          <div v-if="textVisible && mode!=='dictation'" class="sentence-tools">
-            <button v-if="subtitleMode!=='bilingual'" class="plain" @click="subtitleMode='bilingual'">查看中文</button>
+          <div v-if="isEnglish && textVisible && mode!=='dictation'" class="sentence-tools">
+            <button v-if="activeTrack?.primary && subtitleMode!=='bilingual'" class="plain" @click="subtitleMode='bilingual'">查看中文</button>
             <button class="plain" :disabled="busy" @click="lookup('',practiceCue.english)">添加表达</button>
             <button v-if="!explanations[video.id+'-'+selectedCue]" class="plain" :disabled="busy" @click="explainCue(selectedCue,practiceCue.english)">讲解这句话</button>
             <small>点击英文单词可查词</small>
@@ -111,15 +112,26 @@ function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs |
       <section ref="transcript" class="panel transcript" aria-label="字幕学习稿">
         <div class="transcript-header">
           <div class="sentence-heading"><h2>字幕学习稿 <small>{{cues.length}} 句</small></h2><label v-if="cues.length" class="check"><input v-model="followTranscript" type="checkbox">跟随播放</label></div>
+          <label v-if="captionTracks.length" class="inline transcript-language">字幕语言
+            <select :value="activeTrack?.id" :disabled="busy" @change="selectedTrackId=($event.target as HTMLSelectElement).value" aria-label="字幕语言"><option v-for="track in captionTracks" :key="track.id" :value="track.id">{{track.label}}</option></select>
+          </label>
           <template v-if="cues.length">
-            <div class="transcript-source"><small>{{cues[0]?.source}} · 字幕可能存在断句或识别误差</small><details><summary>导出</summary><div class="actions"><a :href="'/api/video/'+video.id+'/captions?format=srt'">SRT</a><a :href="'/api/video/'+video.id+'/captions?format=vtt'">VTT</a></div></details></div>
+            <div class="transcript-source"><small>{{cues[0]?.source}} · 字幕可能存在断句或识别误差</small><details><summary>导出</summary><div class="actions"><a :href="'/api/video/'+video.id+'/captions?format=srt&track_id='+encodeURIComponent(activeTrack?.id || '')">SRT</a><a :href="'/api/video/'+video.id+'/captions?format=vtt&track_id='+encodeURIComponent(activeTrack?.id || '')">VTT</a></div></details></div>
+            <details class="caption-review"><summary>AI 字幕校对</summary><div class="stack compact">
+              <p>校对当前语言：{{activeTrack?.label}}。检查拼写、错别字、标点和译意，重新生成文本，保留全部原始起止时间。</p>
+              <label>对照字幕<select v-model="referenceTrackId" aria-label="对照字幕" :disabled="busy"><option value="">仅检查当前字幕文本</option><option v-for="track in captionTracks.filter(track=>track.id!==activeTrack?.id)" :key="track.id" :value="track.id">{{track.label}}</option></select></label>
+              <small>使用设置中的文字模型，字幕文本会发送给该模型；译意检查依据所选对照字幕，不核验音频。</small>
+              <a v-if="!engine.text_ready" href="#settings">先配置文字模型</a>
+              <div><button :disabled="busy || !engine.text_ready" @click="reviewCaptions">{{reviewing?'正在分段校对…':'校对并重新生成当前字幕'}}</button></div>
+              <p v-if="reviewing" role="status">字幕较多时需要几分钟，全部校验通过后保存。</p>
+            </div></details>
             <input v-model="cueSearch" type="search" aria-label="搜索字幕" placeholder="搜索英文或中文，定位想练的句子">
           </template>
         </div>
         <div v-if="cues.length" class="transcript-cues">
           <div v-for="{cue,index} in visibleCues" :key="index" class="cue" :class="{active:showCue===index,chosen:selectedCue===index}" :aria-current="showCue===index?'true':undefined">
             <div class="cue-actions"><button class="tag" :aria-label="'播放第 '+(index+1)+' 句'" @click="seek(index)">{{stamp(cue.startMs/1000)}}</button><small>{{String(index+1).padStart(2,'0')}}</small><span v-if="showCue===index" class="cue-playing">正在听</span></div>
-            <template v-if="subtitleMode!=='hidden'"><div class="token-line" lang="en"><template v-for="(part,partIndex) in tokens(cue.english)" :key="partIndex"><button v-if="partIndex%2" class="token" :title="'查词：'+part" @click="lookup(part,cue.english,cue.startMs)">{{part}}</button><span v-else>{{part}}</span></template></div><p v-if="subtitleMode==='bilingual' && cue.chinese">{{cue.chinese}}</p></template>
+            <template v-if="subtitleMode!=='hidden'"><div class="token-line" :lang="activeTrack?.language"><template v-for="(part,partIndex) in tokens(cue.english)" :key="partIndex"><button v-if="partIndex%2 && isEnglish" class="token" :title="'查词：'+part" @click="lookup(part,cue.english,cue.startMs)">{{part}}</button><span v-else>{{part}}</span></template></div><p v-if="subtitleMode==='bilingual' && cue.chinese">{{cue.chinese}}</p></template>
             <p v-else class="cue-concealed">第 {{index+1}} 句 · 字幕已隐藏</p>
           </div>
           <div v-if="!visibleCues.length" class="transcript-empty"><p>没有找到匹配的字幕</p><button class="plain" @click="cueSearch=''">清除搜索</button></div>
@@ -182,6 +194,12 @@ function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs |
 .recording-playback audio{height:36px;min-width:0}
 .video-study .transcript{position:sticky;top:72px;height:clamp(420px,70dvh,900px);max-height:calc(100dvh - 88px);padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;box-shadow:0 8px 24px #192e2b08}
 .video-study .transcript-header{flex-shrink:0;z-index:2;background:var(--paper);padding:18px 18px 14px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.transcript-language{font-size:.8125rem;gap:8px}
+.transcript-language select{min-width:0;flex:1;max-width:100%}
+.caption-review{font-size:.75rem;color:var(--muted)}
+.caption-review summary{cursor:pointer;color:#09704e}
+.caption-review>div{padding-top:10px}
+.caption-review select{width:100%}
 .transcript-cues{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-inline:14px}
 .transcript-cues::before,.transcript-cues::after{content:'';display:block;height:50%;pointer-events:none}
 .transcript-header .check{font-size:.75rem;color:var(--muted);white-space:nowrap}

@@ -34,6 +34,8 @@ def available_action(job):
         return "none"
     if job["kind"] == "download" and job["downloaded"] and job["state"] == "failed":
         return "none"
+    if job["kind"] == "download" and action == "fetch_captions":
+        return action
     if job["has_captions"] and action != "manual_check":
         return "none"
     return action

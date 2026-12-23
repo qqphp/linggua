@@ -2,6 +2,7 @@
 import {toRefs, type UnwrapRef} from 'vue'
 import type {Video} from '../../api'
 import type {useDownloads} from './useDownloads'
+import SubtitleOptions from './SubtitleOptions.vue'
 
 const props=defineProps<{
   state: UnwrapRef<ReturnType<typeof useDownloads>['form']>
@@ -10,8 +11,8 @@ const props=defineProps<{
   collections: string[]
   stamp: (seconds:number)=>string
 }>()
-const {url,collection,preview,inspecting,playlist,playlistSelection,permission,downloadHeight,
-  downloadCodec,downloadTrack,captionFormat,heights,codecs,codecNames,inspect,retryCaptions,
+const {url,collection,preview,inspecting,playlist,playlistSelection,downloadHeight,
+  downloadCodec,downloadTracks,captionFormat,heights,codecs,codecNames,inspect,retryCaptions,
   download,clearJobs,pasteLink,states,jobs,retry}=toRefs(props.state)
 </script>
 <template>
@@ -28,24 +29,21 @@ const {url,collection,preview,inspecting,playlist,playlistSelection,permission,d
             </form>
             <section v-if="playlist" class="panel stack"><h2>{{playlist.title}}</h2><p>{{playlist.entries.length}} 个可选视频<span v-if="playlist.limited"> · 仅显示前 100 个</span></p>
               <label class="check" v-for="entry in playlist.entries" :key="entry.id"><input type="checkbox" v-model="playlistSelection" :value="entry.id">{{entry.title}}</label>
-              <div class="download-options"><label>画质上限<select v-model.number="downloadHeight"><option :value="360">360p</option><option :value="720">720p</option><option :value="1080">1080p</option></select></label><label>编码<select v-model="downloadCodec"><option value="auto">自动</option><option value="avc">AVC</option><option value="vp9">VP9</option><option value="av1">AV1</option></select></label><label>字幕格式<select v-model="captionFormat"><option value="srt">SRT</option><option value="vtt">VTT</option></select></label><label>归入合集<select v-model="collection"><option v-for="group in collections" :key="group">{{group}}</option></select></label></div>
-              <label class="check"><input type="checkbox" v-model="permission">我确认有权依平台条款保存所选视频</label><div><button :disabled="busy || !permission || !playlistSelection.length" @click="download">下载所选并加入合集</button></div>
+              <div class="download-options"><label>画质上限<select v-model.number="downloadHeight"><option :value="360">360p</option><option :value="720">720p</option><option :value="1080">1080p</option></select></label><label>编码<select v-model="downloadCodec"><option value="auto">自动</option><option value="avc">AVC</option><option value="vp9">VP9</option><option value="av1">AV1</option></select></label><label>归入合集<select v-model="collection"><option v-for="group in collections" :key="group">{{group}}</option></select></label></div>
+              <SubtitleOptions v-model="downloadTracks" v-model:format="captionFormat" /><div><button :disabled="busy || !playlistSelection.length" @click="download">下载所选并加入合集</button></div>
             </section>
             <template v-if="preview">
               <section class="panel stack"><div class="section-head tight"><h2>解析结果</h2><button class="secondary" :disabled="busy" @click="inspect">重新解析</button></div>
                 <div class="metadata"><img v-if="preview.thumbnail && preview.thumbnail.startsWith('https://i.ytimg.com/')" :src="preview.thumbnail" alt="视频封面" referrerpolicy="no-referrer"><div class="stack compact"><h3>{{preview.title}}</h3><p>视频 ID {{preview.id}} · {{stamp(preview.duration)}}</p><p>频道 {{preview.channel || '未知'}} · 上传日期 {{preview.uploaded || '未知'}}</p><p v-if="preview.views!=null">播放量 {{preview.views.toLocaleString()}}</p></div></div>
                 <p v-if="preview.description">{{preview.description.slice(0,450)}}</p><p>可用画质 {{heights.join('p、')}}p</p>
-                <details v-if="preview.tracks.length"><summary>可下载字幕（{{preview.tracks.length}}）</summary><p>{{preview.tracks.map(x=>x.label).join(' · ')}}</p></details><p v-else>无原始字幕</p>
                 <details v-if="preview.chapters.length" open><summary>章节（{{preview.chapters.length}}）</summary><p v-for="chapter in preview.chapters" :key="chapter.start">{{stamp(chapter.start)}} {{chapter.title}}</p></details>
               </section>
               <section class="panel stack"><h2>下载设置</h2><div class="download-options">
                 <label>画质<select v-model.number="downloadHeight" @change="downloadCodec='auto'"><option v-for="height in heights" :value="height" :key="height">{{height}}p</option></select></label>
                 <label>编码<select v-model="downloadCodec"><option value="auto">自动</option><option v-for="codec in codecs" :key="codec" :value="codec">{{codecNames[codec]}}</option></select></label>
-                <label>字幕语言<select v-model="downloadTrack"><option :value="null">自动选择英文字幕</option><option value="">不下载字幕</option><option v-for="track in preview.tracks" :value="track.id" :key="track.id">{{track.label}}</option></select></label>
-                <label>字幕格式<select v-model="captionFormat"><option value="srt">SRT</option><option value="vtt">VTT</option></select></label>
               </div><label>归入合集<select v-model="collection"><option v-for="group in collections" :key="group">{{group}}</option></select></label>
-              <label class="check"><input v-model="permission" type="checkbox">我确认有权依平台条款保存这个视频</label>
-              <div><button :disabled="busy || !permission" @click="download">下载并加入合集</button></div></section>
+              <SubtitleOptions v-model="downloadTracks" v-model:format="captionFormat" :tracks="preview.tracks" />
+              <div><button :disabled="busy" @click="download">下载并加入合集</button></div></section>
             </template>
           </div><aside class="panel stack">
             <div class="section-head tight"><h2>下载队列</h2><button class="plain" v-if="jobs.some(x=>x.state==='succeeded')" @click="clearJobs">清空已完成</button></div>
