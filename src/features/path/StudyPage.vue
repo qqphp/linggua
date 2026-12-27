@@ -25,7 +25,14 @@ const results=ref<{label:string;independent:boolean}[]>([])
 const finished=computed(()=>step.value>=queue.length)
 const answerId=computed(()=>taskId(task.value.topic,task.value.skill))
 const assisted=computed(()=>!replay && !!props.path.log.assisted[answerId.value])
-const nextLink=computed(()=>review && props.path.plan.due.length?'#home':props.path.resume)
+const nextLink=computed(()=>review && props.path.start==='#study/review'?'#home':props.path.start)
+const nextLabel=computed(()=>{
+  if(nextLink.value==='#home')return '回首页继续复习'
+  if(nextLink.value==='#study/review')return '开始复习'
+  if(props.path.current)return '下一课 · '+props.path.current.title
+  if(props.path.practice.remaining.length)return '进入情境应用'
+  return nextLink.value==='#stats'?'查看学习记录':'继续专项练习'
+})
 watch(step,()=>{
   if(invalid || (finished.value && !checkpoint)){emit('practice',undefined);return}
   const {topic,skill}=task.value || queue[skills.length-1]
@@ -33,12 +40,12 @@ watch(step,()=>{
   emit('practice',{skill,label:topic.title+' · '+name+(review?'复习':'')})
 },{immediate:true})
 function hint(){
-  if(!replay)props.path.submit(task.value.topic,task.value.skill,'hint',review)
+  if(!replay)props.path.submit(task.value.topic,task.value.skill,'hint',review?'review':'lesson')
 }
 function advance(independent:boolean){
   if(step.value>=0){
     const {topic,skill}=task.value
-    if(!replay && !props.path.submit(topic,skill,independent?'pass':'helped',review))return
+    if(!replay && !props.path.submit(topic,skill,independent?'pass':'helped',review?'review':'lesson'))return
     results.value.push({label:(review?topic.title+' · ':'')+skills[skill],independent})
   }
   step.value++
@@ -47,7 +54,7 @@ function advance(independent:boolean){
 </script>
 <template>
 <div v-if="!invalid" class="session">
-  <div class="crumb"><a href="#home"><Glyph name="back"/> 今日学习</a>
+  <div class="crumb"><a href="#home"><Glyph name="back"/> 学习路线</a>
     <span>{{review?'间隔复习':units[unit].name+' · 第 '+(index+1)+' 课'}}{{replay?' · 重练':''}}</span>
   </div>
   <template v-if="!finished">
@@ -80,8 +87,8 @@ function advance(independent:boolean){
     <p v-if="replay">本次仅作巩固，原成绩与复习日期保持不变。</p>
     <p v-else-if="path.plan.due.length">还有 {{path.plan.due.length}} 项到期练习，回首页可以接着复习。</p>
     <p v-else-if="path.plan.nextDate">下次复习在 {{path.plan.nextDate}}，再试试不看提示能否完成。</p>
-    <p v-if="!path.current">24 课已完成。试试视频里不同的人声，或者读一篇分级短文。</p>
-    <a class="start-btn" :href="nextLink">{{nextLink==='#home'?'回首页继续复习':path.current?'下一课 · '+path.current.title:'去每日视频课'}} <Glyph name="next"/></a>
+    <p v-if="!path.current">{{path.practice.remaining.length?'入门主课已完成。接下来把学过的表达用到新对话和短文里。':'入门和情境应用都已完成。接下来继续专项练习。'}}</p>
+    <a class="start-btn" :href="nextLink">{{nextLabel}} <Glyph name="next"/></a>
     <a v-if="nextLink!=='#home'" href="#home">回到首页</a>
     <a v-else-if="path.current" :href="path.resume">开始新课 · {{path.current.title}}</a>
   </section>

@@ -6,6 +6,7 @@ export function matchesStatus(updated: string | undefined, due: string | undefin
   if (status === 'completed') return completed
   if (status === 'started') return !!updated && !completed
   if (status === 'new') return !updated && !completed
+  if (status === 'unseen') return due === ''
   if (status === 'due') return !!due && due <= today
   if (status === 'scheduled') return !!due && due > today
   return true

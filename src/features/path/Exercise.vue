@@ -4,14 +4,21 @@ import Glyph from '../../components/Glyph.vue'
 import {useRecording} from '../sounds/useRecording'
 import {checkWriting} from './progress'
 import type {Topic} from './units'
+import WordTiles from './WordTiles.vue'
 
 const props=defineProps<{topic:Topic;skill:number;assisted:boolean;last:boolean}>()
-const emit=defineEmits<{next:[independent:boolean];hint:[];save:[en:string,zh:string,source:string]}>()
+const emit=defineEmits<{next:[independent:boolean];hint:[];save:[en:string,zh:string,source:string,sentence?:string]}>()
 const {topic,skill}=props
+const {read,write}=topic
+const tiles=ref(false)
 const target=skill===1?topic.speak[1]:Math.floor(Math.random()*2)
-const options=skill===0?topic.models.map(m=>m[1]):topic.read.slice(2,4)
-if(Math.random()<.5)options.reverse()
-const correct=skill===0?topic.models[target][1]:topic.read[2]
+const reverse=Math.random()<.5
+const options=computed(()=>{
+  const items=skill===0?topic.models.map(m=>m[1]):read.slice(2,4)
+  if(reverse)items.reverse()
+  return items
+})
+const correct=computed(()=>skill===0?model.value[1]:read[2])
 const failure=ref('')
 const busy=ref(false)
 const playing=ref('')
@@ -57,6 +64,7 @@ const {recording,record,audio,recordedPlayer}=useRecording({
   }
 })
 function assist(){
+  if(passed.value)return
   supported.value=true
   emit('hint')
 }
@@ -67,8 +75,8 @@ function showHint(){
 function check(value:string){
   if(passed.value || !value.trim())return
   answer.value=value
-  mistake.value=skill===3?checkWriting(value,topic.write.slice(1)):
-    value===correct?'':skill===0?'再听一遍，留意两个说法中不同的音。':'再读一遍，找出问题对应的那句话。'
+  mistake.value=skill===3?checkWriting(value,write.slice(1)):
+    value===correct.value?'':skill===0?'再听一遍，留意句子里最清楚的词。':'再读一遍，找出问题对应的那句话。'
   passed.value=!mistake.value
   if(!passed.value)assist()
 }
@@ -118,36 +126,38 @@ function check(value:string){
     </template>
   </template>
   <template v-if="skill===2">
-    <h2>{{topic.read[1]}}</h2>
-    <p class="passage" lang="en">{{topic.read[0]}}</p>
-    <p v-if="hint && !passed" class="tip">{{topic.read[4]}}</p>
+    <h2>{{read[1]}}</h2>
+    <p class="passage" lang="en">{{read[0]}}</p>
+    <p v-if="hint && !passed" class="tip">{{read[4]}}</p>
   </template>
   <div v-if="skill===0 || skill===2" class="choices">
     <button v-for="(choice,i) in options" :key="choice" class="secondary" :disabled="passed || (skill===0 && !heard)"
       :class="{chosen:answer===choice,wrong:answer===choice && !passed}" @click="check(choice)">
-      <b>{{i?'B':'A'}}</b>{{choice}}
+      <b>{{'ABC'[i]}}</b>{{choice}}
     </button>
   </div>
   <template v-if="skill===3">
-    <h2>{{topic.write[0]}}</h2>
+    <h2>{{write[0]}}</h2>
+    <button v-if="!tiles && !passed" class="secondary" @click="tiles=true;assist()">{{write[1].includes(' ')?'用单词拼句':'用字母拼写'}}</button>
+    <WordTiles v-if="tiles && !passed" :sentence="write[1]" @change="answer=$event;mistake=''"/>
     <form @submit.prevent="check(answer)">
-      <input v-model="answer" lang="en" type="text" aria-label="英文答案" placeholder="在这里输入英文" autocomplete="off" autocorrect="off" :spellcheck="false" :readonly="passed" @input="mistake=''">
+      <input v-model="answer" lang="en" type="text" aria-label="英文答案" placeholder="在这里输入英文" autocomplete="off" autocorrect="off" :spellcheck="false" :readonly="passed" @input="mistake='';tiles=false">
       <button v-if="!passed" :disabled="!answer.trim()">检查答案</button>
     </form>
     <small>按指定句式练习。大小写和句末标点不影响通过，完成后对照规范写法。</small>
-    <p v-if="hint && !passed" class="tip">参考写法　<span lang="en">{{topic.write[1]}}</span><br>{{topic.tip}}</p>
+    <p v-if="hint && !passed" class="tip">参考写法　<span lang="en">{{write[1]}}</span><br>{{topic.tip}}</p>
   </template>
   <p v-if="mistake" class="error" role="alert">{{mistake}}</p>
   <p v-if="failure" class="error" role="alert">{{failure}}</p>
   <div v-if="passed" class="feedback" role="status">
     <strong><Glyph name="tick"/> {{supported?'订正完成':'答对了'}}</strong>
-    <p>{{skill===0?model.join('　'):skill===2?topic.read[4]:'参考写法　'+topic.write[1]}}</p>
+    <p>{{skill===0?model.join('　'):skill===2?read[4]:'参考写法　'+write[1]}}</p>
   </div>
   <div class="foot">
     <div>
       <template v-if="skill<=1">
         <button class="secondary" :aria-pressed="slow" @click="slow=!slow;player.playbackRate=slow ? .75 : 1">慢速 0.75×</button>
-        <small>合成美音</small>
+        <small>示范句 · 合成美音</small>
       </template>
       <button v-if="skill>=0 && !passed && !hint && !compare" class="plain" :disabled="busy || recording" @click="showHint">{{['看原文','先看示范','看解析','看参考写法'][skill]}}</button>
     </div>

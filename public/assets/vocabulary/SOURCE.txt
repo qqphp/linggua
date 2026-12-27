@@ -1,0 +1,13 @@
+Linggua 英汉分级词库
+
+词典来源为 skywind3000/ECDICT，按 MIT 许可证再分发。原作者声明和许可见同目录 LICENSE.txt。
+https://github.com/skywind3000/ECDICT/tree/39cfb9672c0906b63569e0453c2e6abfb9ab182a
+源文件 ecdict.csv 的 SHA-256 为 d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc。
+
+收录 24,000 个按英文拼写忽略大小写去重的单词，每项保留英文、音标、精简中文释义与原词典的考试标签。剔除无释义、无音标、部分专有名词、重复变形和缩略语，调整常用词释义与音标排版。常用问候、代词、数字和生活词汇优先，其余结合 frq、bnc 和考试标签排序。六册划分用于安排学习顺序。标签供筛选，未对照完整考试大纲。
+
+单词发音使用 Piper 的 en_GB-cori-medium 英式英语神经语音模型离线合成，共 24,000 个独立 MP3 片段。部分短词、同形异音词做了发音和时长调整。单词按一种常用读音播放，具体读音可能随词性或语境变化。
+Piper model card: https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD
+训练数据来源为 NVIDIA Corporation 的 Hi-Fi Multi-Speaker English TTS Dataset（Bakhturina, Lavrukhin, Ginsburg and Zhang, Interspeech 2021），原始录音来自 LibriVox 志愿者 Cori Samuel。感谢原作者。词库音频为合成语音。
+https://www.openslr.org/109/
+https://creativecommons.org/licenses/by/4.0/

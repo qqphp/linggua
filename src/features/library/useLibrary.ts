@@ -8,7 +8,7 @@ import {matchesLibrary, matchesStatus} from '../../library'
 import type {Ref, ComputedRef} from 'vue'
 
 export function useLibrary(deps: {lib:Ref<Library>;stats:Ref<Stats>;page:ComputedRef<string>;section:ComputedRef<string>;act:(action: () => Promise<void>, success?: string) => Promise<void>;refresh:() => Promise<void>;video:Ref<Video | undefined>;article:Ref<Article | undefined>}) {
-const due = computed(() => deps.lib.value.words.filter(word=>word.due<=deps.lib.value.today))
+const due = computed(() => deps.lib.value.words.filter(word=>word.due && word.due<=deps.lib.value.today))
 const todaySeconds = computed(() => deps.stats.value.days.find(day=>day.date===deps.lib.value.today)?.seconds || 0)
 const resume = computed(() => [
   ...deps.lib.value.videos.map(x=>({ ...x,path:'video/'+x.id,kind:'继续精听' })),
@@ -22,10 +22,10 @@ const search = ref('')
 const libraryStatus=ref('all')
 const librarySort=ref('default')
 const libraryPage=ref(1)
-const pageSize=computed(()=>deps.page.value==='videos'?6:5)
+const pageSize=computed(()=>deps.page.value==='videos'?6:deps.page.value==='words'?20:5)
 const visibleVideos=computed(()=>deps.lib.value.videos.filter(x=>matchesLibrary(x.collection,x.title,filter.value,search.value) && matchesStatus(x.updated,undefined,libraryStatus.value,deps.lib.value.today,!!x.completed) && (!favoritesOnly.value||isFavorite('video',x.id))).sort((a,b)=>librarySort.value==='title'?a.title.localeCompare(b.title):librarySort.value==='recent'?b.updated.localeCompare(a.updated):0))
 const visibleArticles=computed(()=>deps.lib.value.articles.filter(x=>matchesLibrary(x.category,x.title+' '+x.source,filter.value,search.value) && matchesStatus(x.updated,undefined,libraryStatus.value,deps.lib.value.today,!!x.completed) && (!favoritesOnly.value||isFavorite('article',x.id))).sort((a,b)=>librarySort.value==='title'?a.title.localeCompare(b.title):librarySort.value==='recent'?b.updated.localeCompare(a.updated):0))
-const visibleWords=computed(()=>deps.lib.value.words.filter(x=>matchesLibrary(x.deck,x.term+' '+x.meaning,filter.value,search.value) && matchesStatus(undefined,x.due,libraryStatus.value,deps.lib.value.today)).sort((a,b)=>librarySort.value==='title'?a.term.localeCompare(b.term):0))
+const visibleWords=computed(()=>deps.lib.value.words.filter(x=>matchesLibrary(x.deck,x.term+' '+x.meaning,filter.value,search.value) && matchesStatus(undefined,x.due,libraryStatus.value,deps.lib.value.today)).sort((a,b)=>librarySort.value==='title'?a.term.localeCompare(b.term):Number(!a.due)-Number(!b.due)))
 const libraryCount=computed(()=>deps.page.value==='videos'?visibleVideos.value.length:deps.page.value==='articles'?visibleArticles.value.length:visibleWords.value.length)
 const libraryPages=computed(()=>Math.max(1,Math.ceil(libraryCount.value/pageSize.value)))
 const manager = computed(()=>deps.section.value==='manage')

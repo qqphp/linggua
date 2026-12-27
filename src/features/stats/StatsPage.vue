@@ -3,11 +3,12 @@ import {toRefs, type UnwrapRef} from 'vue'
 import type {useDashboard} from '../dashboard/useDashboard'
 import type {Kind, Library, Stats, Word} from '../../api'
 import type {PathState} from '../path/usePath'
-import {topics,unitSize} from '../path/units'
+import type {Daily} from '../daily/useDaily'
+import {skills,topics,units} from '../path/units'
 import WritingProject from '../path/WritingProject.vue'
 import TaskIcon from '../daily/TaskIcon.vue'
 
-const props=defineProps<{path:PathState;state:UnwrapRef<ReturnType<typeof useDashboard>> & {
+const props=defineProps<{path:PathState;progress:Daily['progress'];state:UnwrapRef<ReturnType<typeof useDashboard>> & {
   busy: boolean
   due: Word[]
   folders: (target:Kind)=>string[]
@@ -23,6 +24,7 @@ const {activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSecon
 <template>
         <section class="panel skills-panel">
           <div class="section-head tight"><h2>听说读写 · 累计学完 {{path.plan.completed}} / {{topics.length}} 课</h2><a :href="path.start">{{path.start==='#study/review'?'复习到期题':'继续学习'}} →</a></div>
+          <div class="week-strip"><strong>连续学习 {{progress.streak}} 天</strong><span v-for="d in progress.week" :key="d.key" :class="{checked:d.done}" :title="d.key">{{d.label}}</span><strong>{{progress.xp}} XP</strong></div>
           <div class="performance">
             <div v-for="(item,i) in path.plan.summary" :key="item.name">
               <TaskIcon :index="[0,1,3,4][i]"/>
@@ -32,9 +34,20 @@ const {activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSecon
             </div>
           </div>
           <small>仅统计当前浏览器的主课。每题比较首次练习和最近一次到期复习，未看提示、未答错才算独立。口语由你自评。</small>
-          <details v-if="path.plan.completed>=unitSize">
+          <h3 class="extra">A2 日常交流 · {{path.journey.done}} / {{path.journey.steps.length}} 步</h3>
+          <div class="actions">
+            <a v-if="path.journey.next" :href="path.journey.next.link">继续 · {{path.journey.next.title}} →</a>
+            <a href="#evaluate">查看综合测评与复测日期 →</a>
+          </div>
+          <h3 class="extra">分级专项练习</h3>
+          <div class="actions"><span v-for="(item,i) in path.training" :key="i">{{skills[i]}} {{item.done+item.life.filter(t=>t.result).length}} / {{item.tasks.length+item.life.length}} · 独立 {{item.independent+item.life.filter(t=>t.result?.independent).length}}</span></div>
+          <small>含零基础情境应用。口语和开放写作包含自评。</small>
+          <p v-if="path.course.completed">视频专题 · 完成 {{path.course.completed}} / {{path.course.total}} 项</p>
+          <h3 class="extra">情境应用 · 完成 {{path.practice.completed}} / {{topics.length}} 组</h3>
+          <div class="actions"><span v-for="(name,i) in skills" :key="name">{{name}} {{path.practice.counts[i]}} / {{topics.length}}</span></div>
+          <details>
             <summary>我的单元写作</summary>
-            <WritingProject v-for="n in Math.floor(path.plan.completed/unitSize)" :key="n" :index="n-1"/>
+            <WritingProject v-for="n in units.length" :key="n" :index="n-1"/>
           </details>
         </section>
 
@@ -66,6 +79,10 @@ const {activityNames,busy,changeStatsDate,dashboard,dashboardDate,dashboardSecon
 
 </template>
 <style scoped>
+.week-strip{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.week-strip span{padding:4px 8px;border-radius:50%;background:#f4f6f5;color:var(--muted)}
+.week-strip .checked{background:#097951;color:#fff}
+.extra{margin:18px 0 7px}
 .skills-panel{margin-bottom:16px}
 .skills-panel summary{cursor:pointer;color:#087953;margin-top:14px}
 .skills-panel .section-head{flex-wrap:wrap}

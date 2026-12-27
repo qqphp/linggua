@@ -13,8 +13,7 @@ const levelNames=['入门阅读','进阶阅读','拓展阅读']
 
 <template>
   <div class="reading-page" :aria-busy="loading">
-    <div class="tabs" role="tablist" aria-label="阅读分类"><button id="graded-news-tab" role="tab" aria-selected="true" aria-controls="graded-news-panel" class="selected">分级新闻</button></div>
-    <div id="graded-news-panel" role="tabpanel" aria-labelledby="graded-news-tab">
+    <div id="graded-news-panel">
     <div class="reading-brand"><span class="tag">NEWS BY LEVELS</span><p>精选短篇英语新闻，结合分级内容练习阅读。</p><a href="https://newsbylevels.com/" target="_blank" rel="noopener noreferrer">来源网站 ↗</a></div>
     <section v-if="loading" class="panel reading-loading" role="status"><span class="reading-spinner" aria-hidden="true"></span><div v-if="syncing" class="reading-import"><strong>首次导入分级新闻</strong><p v-if="syncProgress.total">已保存 {{syncProgress.saved}} / {{syncProgress.total}} 篇文章（三个等级）</p><p v-else>正在获取文章目录…</p><progress v-if="syncProgress.total" :value="syncProgress.saved" :max="syncProgress.total" aria-label="文章导入进度"></progress><small>完成后可离线阅读；离开页面会暂停，再次进入可继续。</small></div><span v-else>正在加载阅读内容…</span></section>
     <section v-if="error" class="panel stack" role="alert"><p>{{error}}</p><div class="actions"><button @click="load()">重试</button><a href="#reading">返回阅读目录</a></div></section>

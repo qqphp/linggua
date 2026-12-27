@@ -56,7 +56,7 @@ try{
     return r.fulfill({json:{data:{...stories[0],levels}}});
   });
   await page.goto(server.url+'/#reading');
-  await page.getByRole('tab',{name:'分级新闻',selected:true}).waitFor();
+  await page.locator('.subject-tabs a[aria-current=page]').filter({hasText:'分级新闻'}).waitFor();
   await page.getByText('已保存 1 / 25 篇文章（三个等级）').waitFor();
   assert.equal(await page.getByRole('progressbar',{name:'文章导入进度'}).getAttribute('value'),'1');
   finishImport();
@@ -157,7 +157,7 @@ try{
   let release;delayArticle=new Promise(resolve=>release=resolve);
   await page.locator('.reading-card').first().click();
   await page.getByRole('status').filter({hasText:'正在加载阅读内容'}).waitFor();
-  await page.getByRole('link',{name:'阅读',exact:true}).click();
+  await page.getByRole('link',{name:'分级新闻',exact:true}).click();
   release();
   await page.locator('.reading-card').first().waitFor();
   assert.equal(await page.locator('.reading-passage').count(),0);

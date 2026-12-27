@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,nextTick,ref,watch} from 'vue'
 import {api,type Word,type WordLearning} from '../../api'
+import {lessons,lessonLink} from '../training/training'
 import {answersMatch} from '../../library'
 import {clozeSentence} from './practice'
 
@@ -19,7 +20,10 @@ const exercise=ref<HTMLDialogElement>(),practice=ref<'cloze'|'spelling'>(),answe
 const original=computed(()=>props.word.examples.find(example=>example.source!=='AI 例句' && clozeSentence(example.sentence,props.word.term)))
 const blank=computed(()=>original.value?clozeSentence(original.value.sentence,props.word.term):'')
 const correct=computed(()=>answersMatch(answer.value,props.word.term))
-function sourceLink(path=''){
+function sourceLink(path='',source='',sentence=''){
+  const match=/^course\/([a-z]+)\/3$/.exec(path)
+  const text=match?lessons.find(l=>l.code!=='A0' && l.id===match[1]):!path && lessons.find(l=>l.title===source && l.en.includes(sentence))
+  if(text)return lessonLink(2,text)
   return /^(video\/[A-Za-z0-9_-]+(?:\/\d+(?:\.\d+)?)?|article\/\d+(?:\/\d+)?|reading|lesson\/[A-Za-z0-9_-]+|translation)$/.test(path)?'#'+path:undefined
 }
 async function save(){
@@ -50,7 +54,7 @@ async function start(kind:'cloze'|'spelling'){
   <section class="panel word-detail stack" aria-label="单词详情">
     <header class="section-head"><div><small class="word-eyebrow">{{word.deck}}</small><h2 lang="en">{{word.term}}</h2><p v-if="word.phonetic" class="word-phonetic">{{word.phonetic}}</p></div><button class="secondary" :disabled="busy" @click="generateSpeech(word.term)">朗读单词</button></header>
     <p class="word-definition">{{word.meaning}}</p>
-    <section class="word-context"><h3>收藏原句与例句</h3><div v-for="example in word.examples" :key="example.sentence+example.source" class="word-example"><p lang="en">{{example.sentence}}</p><a v-if="sourceLink(example.source_path)" :href="sourceLink(example.source_path)">↗ {{example.source || '返回来源'}}</a><small v-else>{{example.source || '手动例句'}}</small></div><p v-if="!word.examples.length" class="muted">从视频或文章中收藏单词，可保留原句与出处。</p></section>
+    <section class="word-context"><h3>收藏原句与例句</h3><div v-for="example in word.examples" :key="example.sentence+example.source" class="word-example"><p lang="en">{{example.sentence}}</p><a v-if="sourceLink(example.source_path,example.source,example.sentence)" :href="sourceLink(example.source_path,example.source,example.sentence)">↗ {{example.source || '返回来源'}}</a><small v-else>{{example.source || '手动例句'}}</small></div><p v-if="!word.examples.length" class="muted">从视频或文章中收藏单词，可保留原句与出处。</p></section>
     <section class="stack word-study-material"><div class="section-head"><h3>学习资料</h3><button class="plain" :disabled="pending || busy || !canGenerate" @click="update(true)">{{pending?'处理中…':'AI 生成学习资料'}}</button></div><small class="muted">AI 内容供参考；生活例句可改成自己的经历。</small>
       <label v-for="(_,index) in collocations" :key="index">常见搭配 {{index+1}}<input v-model.trim="collocations[index]" maxlength="160" :disabled="pending"></label>
       <button v-if="collocations.length<3" class="plain" :disabled="pending" @click="collocations.push('')">＋ 添加搭配</button>

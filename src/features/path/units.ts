@@ -1,8 +1,8 @@
 export const units = [
-  {name:'初次见面',goal:'打招呼，介绍自己和朋友',project:'给新同学留言。打个招呼，写出你的名字和家乡。',check:'名字和地名的首字母大写了吗？说家乡时用上 from 了吗？'},
-  {name:'在咖啡店',goal:'表达喜好，点饮料和食物',project:'给店员写一张点单条。选一种饮品，说明是否加奶，再点一两个小蛋糕。',check:'with 和 without 选对了吗？两个蛋糕的 cakes 有 s 吗？'},
-  {name:'我的一天',goal:'说清地点、时间和日常安排',project:'用两三句介绍你的早晨。写清几点吃饭，之后去哪里或做什么。',check:'时间前有 at 吗？能用 Then 把两个动作连起来吗？'},
-  {name:'周末有约',goal:'提出邀请，确认时间地点，写一条短消息',project:'朋友今天约你去公园。回一条消息，解释不能来的原因，再约明天见。',check:'because 后有完整的理由吗？对方看完能知道明天几点、在哪儿见吗？'}
+  {name:'初次见面',goal:'打招呼，介绍自己和朋友',project:'给新同学留言。打个招呼，写出你的名字和家乡。',example:"Hello! I'm Lily. I'm from China.",check:'名字和地名的首字母大写了吗？说家乡时用上 from 了吗？'},
+  {name:'在咖啡店',goal:'表达喜好，点饮料和食物',project:'给店员写一张点单条。选一种饮品，说明是否加奶，再点一两个小蛋糕。',example:'Coffee with milk and two cakes, please.',check:'with 和 without 选对了吗？两个蛋糕的 cakes 有 s 吗？'},
+  {name:'我的一天',goal:'说清地点、时间和日常安排',project:'用两三句介绍你的早晨。写清几点吃饭，之后去哪里或做什么。',example:'I eat breakfast at seven. Then I walk to school.',check:'时间前有 at 吗？能用 Then 把两个动作连起来吗？'},
+  {name:'周末有约',goal:'提出邀请，确认时间地点，写一条短消息',project:'朋友今天约你去公园。回一条消息，解释不能来的原因，再约明天见。',example:"Sorry, I can't come today because I'm tired. Let's meet at the park tomorrow at eight.",check:'because 后有完整的理由吗？对方看完能知道明天几点、在哪儿见吗？'}
 ]
 export const skills = ['听力','口语','阅读','写作']
 export const unitSize=6

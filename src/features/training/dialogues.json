@@ -1,0 +1,254 @@
+[
+  {
+    "title": "第一次打招呼",
+    "goal": "第一次见面，跟对方打个招呼。",
+    "tip": "见面可说 Hi 或 Hello，离开时用 Goodbye 或 Bye。",
+    "lines": [["Hello!","你好！"],["Hi!","嗨！"],["Goodbye!","再见！"],["Bye!","再见！"]],
+    "questions": [["哪句话用来打招呼？","Hello!","Bye!","第 1 句的 Hello 是问候。"],["最后一句在做什么？","告别","介绍名字","Bye 是简短的告别。"]]
+  },
+  {
+    "title": "说出自己的名字",
+    "goal": "在教室里，听清新同学的名字。",
+    "tip": "听到 What's your name? 可以用 I'm 加自己的名字回答。",
+    "lines": [["Hi, I'm Ben.","嗨，我是本。"],["Hello, Ben.","你好，本。"],["What's your name?","你叫什么名字？"],["I'm May.","我是梅。"]],
+    "questions": [["先说话的人叫什么？","Ben","May","留意第 1 句 I'm 后面的名字。"],["回答问题的人叫什么？","May","Ben","最后一句 I'm May 是自我介绍。"]]
+  },
+  {
+    "title": "介绍一位朋友",
+    "goal": "朋友带来一位新同学。",
+    "tip": "This is ... 可以用来介绍身边的人。too 在这里表示“也”。",
+    "lines": [["Hi, May.","你好，梅。"],["Hi, Ben. This is Eva.","你好，本。这是伊娃。"],["Nice to meet you, Eva.","伊娃，很高兴认识你。"],["Nice to meet you, too.","我也很高兴认识你。"]],
+    "questions": [["谁是刚被介绍的人？","Eva","May","This is 后面是新朋友的名字。"],["最后一句的 too 表示什么？","也很高兴","有两个人","这里用 too 回应对方的问候。"]]
+  },
+  {
+    "title": "说说今天的心情",
+    "goal": "早上遇到同学，互相问问近况。",
+    "tip": "回答 How are you? 时可以用 I'm 后面加表示状态的词。",
+    "lines": [["Good morning! How are you?","早上好！你好吗？"],["I'm happy. And you?","我很开心。你呢？"],["I'm tired.","我有点累。"],["Oh, I see.","哦，我知道了。"]],
+    "questions": [["这段对话发生在什么时候？","早上","晚上","Good morning 是早晨的问候。"],["第一个说话的人感觉如何？","累了","很开心","第 3 句是第一个人回答问题。"]]
+  },
+  {
+    "title": "说出家乡",
+    "goal": "在语言班里聊聊来自哪里。",
+    "tip": "from 后面可以说国家，也可以说城市。",
+    "lines": [["Where are you from?","你来自哪里？"],["I'm from China.","我来自中国。"],["Which city?","哪个城市？"],["I'm from Beijing.","我来自北京。"]],
+    "questions": [["说到的国家是哪里？","中国","英国","China 指中国。"],["说到的城市是哪里？","北京","上海","最后一句在回答 Which city。"]]
+  },
+  {
+    "title": "确认数字和数量",
+    "goal": "在店里确认要买几支笔。",
+    "tip": "How many 问数量。超过一支时 pen 的结尾要读出 s。",
+    "lines": [["One pen?","一支笔吗？"],["No, two pens, please.","不，请给我两支笔。"],["Two pens. Here you are.","两支笔，给你。"],["Thank you.","谢谢。"]],
+    "questions": [["顾客最后要几支笔？","两支","一支","听到 No 后要等更正后的数量。"],["Here you are 在这里是什么意思？","给你","你在哪儿","确认数量后，店员递给顾客物品。"]]
+  },
+  {
+    "title": "选一杯饮料",
+    "goal": "在咖啡店选饮料和配料。",
+    "tip": "or 让你做选择，with 表示加上某样东西。",
+    "lines": [["Tea or coffee?","茶还是咖啡？"],["Tea, please.","请给我茶。"],["With milk?","加奶吗？"],["Yes, please.","好的，请加奶。"]],
+    "questions": [["顾客点了什么？","茶","咖啡","问题里有两种饮料，回答中只选了 tea。"],["要不要加奶？","要","不要","Yes, please 是接受提议。"]]
+  },
+  {
+    "title": "在面包店点单",
+    "goal": "到面包店买点心。",
+    "tip": "先听数量，再听店员有没有追加询问。",
+    "lines": [["What would you like?","你想要点什么？"],["Two cakes, please.","请给我两块蛋糕。"],["Anything else?","还要别的吗？"],["No, thank you.","不用了，谢谢。"]],
+    "questions": [["买的是什么？","两块蛋糕","两个面包","cakes 指蛋糕，two 是数量。"],["顾客还要别的东西吗？","不要","还要茶","No, thank you 是礼貌拒绝。"]]
+  },
+  {
+    "title": "询问价格",
+    "goal": "在小店买书，问清价钱。",
+    "tip": "How much 可以用来问价格，听清后面的货币单位。",
+    "lines": [["Can I help you?","需要帮忙吗？"],["How much is this book?","这本书多少钱？"],["It's five pounds.","五英镑。"],["I'll take it.","我买了。"]],
+    "questions": [["这本书的价格是？","五英镑","九英镑","five 是五，pounds 是英镑。"],["顾客决定怎么做？","买这本书","放回去","I'll take it 表示决定买。"]]
+  },
+  {
+    "title": "说出时间",
+    "goal": "出门前确认钟点和吃饭时间。",
+    "tip": "问现在几点用 What time is it? 说在几点做事用 at。",
+    "lines": [["What time is it?","现在几点？"],["It's seven o'clock.","七点。"],["Do we eat now?","我们现在吃吗？"],["No, we eat at eight.","不，我们八点吃。"]],
+    "questions": [["现在几点？","七点","八点","第一处时间指现在。"],["几点吃饭？","八点","七点","eat at 后是吃饭的钟点。"]]
+  },
+  {
+    "title": "说说出行方式",
+    "goal": "两人聊聊怎样上学。",
+    "tip": "walk 是步行，take the bus 是坐公交。",
+    "lines": [["Do you walk to school?","你走路去学校吗？"],["No, I take the bus.","不，我坐公交车。"],["I walk to school.","我走路去学校。"],["That's nice.","真好。"]],
+    "questions": [["回答问题的人如何上学？","坐公交","步行","No 后面是实际的出行方式。"],["谁走路去学校？","先提问的人","回答问题的人","第 3 句说的是提问者自己的情况。"]]
+  },
+  {
+    "title": "约在公园见",
+    "goal": "和同学谈一谈明天在哪儿见。",
+    "tip": "Let's 提出建议。听见 at 后面可能跟地点，也可能跟时间。",
+    "lines": [["Let's meet tomorrow.","我们明天见吧。"],["At the cafe?","在咖啡店吗？"],["No, at the park at seven.","不，在公园，七点钟。"],["See you at seven!","七点见！"]],
+    "questions": [["最后选了哪里？","公园","咖啡店","先否定咖啡店，再确认 park。"],["约在什么时候？","明天七点","今天七点","第 1 句定日期，最后两句定钟点。"]]
+  },
+  {
+    "title": "登记姓名与拼写",
+    "goal": "在图书馆登记，帮工作人员核对姓氏。",
+    "tip": "last name 指姓。听拼写时要注意末尾是否再多一个字母。",
+    "lines": [["Can I have your last name, please?","请问您贵姓？"],["It's Green.","格林。"],["Could you spell that?","可以拼出来吗？"],["G, R, E, E, N.","G、R、E、E、N。"],["Is there an E at the end?","最后还有一个 E 吗？"],["No, it ends in N.","没有，最后是 N。"]],
+    "questions": [["登记的是什么？","姓氏","家庭住址","last name 表示姓氏。"],["最后一个字母是什么？","N","E","最后一句否定了工作人员的猜测。"]]
+  },
+  {
+    "title": "交换联系方式",
+    "goal": "与同学核对电话和联系时间。",
+    "tip": "sorry 可以用来礼貌地打断、纠正。用 after 加时间表示在几点以后。",
+    "lines": [["Is your number five, one, six, four?","你的号码是五一六四吗？"],["Sorry, the last number is nine.","抱歉，最后一位是九。"],["Five, one, six, nine?","五一六九？"],["That's right.","对了。"],["Can I call you at six?","我六点能打给你吗？"],["Please call after seven.","请七点后打来。"]],
+    "questions": [["最后确认的号码是什么？","5169","5164","第 3 句把最后一位换成 nine。"],["适合几点打电话？","七点半","六点整","after seven 意思是七点以后。"]]
+  },
+  {
+    "title": "介绍家人",
+    "goal": "同学看到一张家庭照片。",
+    "tip": "older 比较年龄，next to 用来定位站在旁边的人。",
+    "lines": [["Who's that in the photo?","照片里那是谁？"],["That's my older sister.","那是我姐姐。"],["Is she a teacher?","她是老师吗？"],["No, she works in a shop.","不是，她在商店工作。"],["And who's next to her?","她旁边是谁？"],["That's my dad.","那是我爸爸。"]],
+    "questions": [["姐姐在哪里工作？","商店","学校","shop 是商店，teacher 只是猜测。"],["站在姐姐旁边的是谁？","爸爸","哥哥","next to her 之后的答复是 my dad。"]]
+  },
+  {
+    "title": "聊聊平日作息",
+    "goal": "和同事比较工作日与周末的作息。",
+    "tip": "usually 表示通常，weekdays 和 weekends 的结尾很像。",
+    "lines": [["When do you usually get up?","你通常几点起床？"],["At seven on weekdays.","工作日七点。"],["Do you have breakfast at home?","你在家吃早饭吗？"],["No, I eat at work.","不，我在单位吃。"],["What about weekends?","周末呢？"],["I get up at nine and cook at home.","我九点起床，在家做饭。"]],
+    "questions": [["工作日在哪里吃早饭？","在单位","在家","第 4 句回答的是工作日的习惯。"],["周末几点起床？","九点","七点","weekends 后面的时间才是周末的。"]]
+  },
+  {
+    "title": "买水果",
+    "goal": "在水果摊挑选苹果，听清单价和总价。",
+    "tip": "each 表示每个，in total 表示总共。",
+    "lines": [["What would you like today?","今天想买点什么？"],["Three apples, please.","请给我三个苹果。"],["The red ones are a pound each.","红苹果每个一英镑。"],["I'll take three red ones.","我要三个红的。"],["That's three pounds in total.","总共三英镑。"],["Here you are. Thank you.","给您，谢谢。"]],
+    "questions": [["一个红苹果多少钱？","一英镑","三英镑","a pound each 表示每个一英镑。"],["顾客应付多少钱？","三英镑","四英镑","in total 后确认总价。"]]
+  },
+  {
+    "title": "在餐厅点餐",
+    "goal": "在餐厅点菜，选一道配餐。",
+    "tip": "would like 表达想要。instead 表示改选另一项。",
+    "lines": [["Are you ready to order?","可以点菜了吗？"],["I'd like the chicken, please.","我要鸡肉。"],["Would you like rice with that?","需要配米饭吗？"],["Can I have bread instead?","能换成面包吗？"],["Of course. Anything to drink?","当然。喝点什么？"],["Just water, please.","水就好，谢谢。"]],
+    "questions": [["鸡肉最后配什么？","面包","米饭","instead 表明用面包代替米饭。"],["顾客还点了什么？","水","果汁","just water 表示只要水。"]]
+  },
+  {
+    "title": "买衣服选尺码",
+    "goal": "试穿外套后换尺码。",
+    "tip": "too small 表示太小，try on 表示试穿。",
+    "lines": [["Can I try this jacket on?","我能试试这件夹克吗？"],["Of course. This one is a small.","当然，这件是小号。"],["It's too small. Do you have a medium?","太小了，有中号吗？"],["Yes, but only in blue.","有，不过只有蓝色。"],["That's fine. I'll try the blue one.","没关系。我试试蓝色的。"],["Here you are.","给你。"]],
+    "questions": [["顾客为什么要换？","尺码太小","颜色太深","too small 是说明原因的关键词。"],["拿到的第二件夹克是什么样？","蓝色中号","蓝色小号","第 3 句要中号，第 4 句限制了颜色。"]]
+  },
+  {
+    "title": "问路去车站",
+    "goal": "问路去车站，先听方向再听标志。",
+    "tip": "go straight 是直走，on your left 是在你左边。",
+    "lines": [["Excuse me, where's the station?","请问车站在哪儿？"],["Go straight and turn right at the bank.","直走，在银行右转。"],["At the shop?","在商店那里吗？"],["No, at the bank.","不，在银行。"],["Is the station on my right?","车站在我右边吗？"],["It's on your left, next to the park.","它在你左边，公园旁。"]],
+    "questions": [["应该在哪里右转？","银行","商店","第 4 句纠正了转弯的地点。"],["车站最终在哪一边？","左边","右边","转弯的方向和车站所在的一边不同。"]]
+  },
+  {
+    "title": "买一张车票",
+    "goal": "在窗口买车票，确认票种和车次。",
+    "tip": "single 是单程票，return 是往返票。",
+    "lines": [["Where are you going?","您要去哪里？"],["To York, please.","请给我去约克的票。"],["Single or return?","单程还是往返？"],["A return, please. When's the next train?","往返。下一班车几点？"],["At ten fifteen, from platform four.","十点十五分，四号站台发车。"],["Thank you. One return to York, please.","谢谢。请给我一张去约克的往返票。"]],
+    "questions": [["旅客买哪种票？","往返","单程","最后一句再次确认 return。"],["应该去几号站台？","四号","十号","platform 后面是站台号，前面是发车时间。"]]
+  },
+  {
+    "title": "询问开放时间",
+    "goal": "致电游泳馆确认营业时间。",
+    "tip": "from ... to ... 表示从几点到几点，closed 表示不开放。",
+    "lines": [["Is the pool open on Sunday?","周日游泳池开放吗？"],["Yes, from nine to four.","开放，九点到四点。"],["Can I come at five?","我五点来可以吗？"],["Not on Sunday. We close at four.","周日不行，四点关门。"],["What about Saturday?","周六呢？"],["On Saturday we're open until six.","周六营业到六点。"]],
+    "questions": [["星期天下午几点关门？","四点","六点","第 4 句明确说了周日四点关门。"],["哪天下午五点可以来？","周六","周日","until six 表示到六点为止。"]]
+  },
+  {
+    "title": "谈爱好与周末",
+    "goal": "午休时聊一聊周末的爱好。",
+    "tip": "How often 问频率，twice a week 是一周两次。",
+    "lines": [["What do you do at weekends?","周末你做什么？"],["I play tennis with my brother.","我和哥哥打网球。"],["How often do you play?","你多久打一次？"],["Twice a week, on Saturday and Sunday.","一周两次，周六和周日。"],["Do you play in the park?","你在公园打吗？"],["No, we play at school.","不，我们在学校打。"]],
+    "questions": [["一周运动几次？","两次","一次","twice 表示两次。"],["他们去哪里打网球？","学校","公园","听清 No 后面的地点。"]]
+  },
+  {
+    "title": "发出和接受邀请",
+    "goal": "邀请同伴看电影，找一个双方都有空的时间。",
+    "tip": "Would you like to ... 是礼貌邀请，free 可表示有空。",
+    "lines": [["Would you like to see a film on Friday?","周五想去看电影吗？"],["Sorry, I'm busy on Friday.","不好意思，周五我忙。"],["Are you free on Saturday?","那周六你有空吗？"],["Yes. Let's meet at six.","有。我们六点见吧。"],["Outside the cinema?","在电影院外面吗？"],["Yes, see you there.","好，到时候见。"]],
+    "questions": [["最后决定哪天看电影？","周六","周五","Friday 被拒绝，Saturday 才有空。"],["在哪里碰头？","电影院外","餐厅里","outside 是在外面，最后答复确认了地点。"]]
+  },
+  {
+    "title": "预订餐桌",
+    "goal": "打电话为朋友聚餐订桌，听清替代时间。",
+    "tip": "fully booked 表示订满，instead 提出替代选择。",
+    "lines": [["Good evening. How can I help?","晚上好，有什么可以帮您？"],["I'd like a table for three on Friday.","我想订周五的三人桌。"],["What time would you like?","您想订几点？"],["Around seven, if possible.","如果可以，七点左右。"],["We're fully booked at seven. Would half past seven work instead?","七点订满了，改成七点半可以吗？"],["That's fine. Please put it under Lee.","可以。请登记在李先生名下。"]],
+    "questions": [["订的是几个人的位置？","三人","七人","a table for three 中的 three 指人数。"],["最终几点用餐？","七点半","七点","half past seven 是新的时间，That's fine 表示接受。"]]
+  },
+  {
+    "title": "入住酒店",
+    "goal": "到酒店办理入住，区分房号和早餐地点。",
+    "tip": "under a name 表示用某个名字预订，included 表示已包含。",
+    "lines": [["Welcome. Do you have a reservation?","欢迎光临，您有预订吗？"],["Yes, I booked two nights under Chen.","是的，我用陈这个姓订了两晚。"],["Here's your key. You're in room three twelve.","这是房卡，您的房间是三一二。"],["Is breakfast included in the price?","房价包含早餐吗？"],["Yes. It's downstairs from seven until ten.","包含，在楼下，七点到十点供应。"],["Great. Where's the lift?","太好了。电梯在哪？"],["It's just past the stairs on your right.","经过楼梯，在右手边。"],["Thank you very much.","非常感谢。"]],
+    "questions": [["住客预订了多久？","两晚","三晚","two nights 是住宿时长，three twelve 是房号。"],["早餐在哪里吃？","楼下","房间里","downstairs 表示在楼下，早餐已包含。"]]
+  },
+  {
+    "title": "听懂换站台通知",
+    "goal": "车站临时调整站台，核对最后一次通知。",
+    "tip": "平台变化用 now 或 changed 来提示，先前的信息可能失效。",
+    "lines": [["Excuse me, is this the train to Bath?","请问这是去巴斯的火车吗？"],["No, that train now leaves from platform eight.","不是，那班车现在改从八号站台出发。"],["My ticket says platform three.","我的票上写的是三号站台。"],["They changed it a few minutes ago.","几分钟前更改了。"],["Do I still have time to get there?","我还来得及过去吗？"],["Yes, it's running ten minutes late.","来得及，晚点了十分钟。"]],
+    "questions": [["旅客现在该去几号站台？","八号","三号","now leaves from 是当前有效的信息。"],["为什么还有时间？","火车晚点了","两站台在同一侧","running ten minutes late 是晚点十分钟。"]]
+  },
+  {
+    "title": "机场托运行李",
+    "goal": "机场柜台区分托运行李和随身行李。",
+    "tip": "check in a bag 是托运行李，take it on board 是带上飞机。",
+    "lines": [["Are you checking in any bags today?","今天您有行李要托运吗？"],["Just this suitcase. I've also got a small backpack.","只托运这个行李箱。我还有一个小背包。"],["You can take the backpack on board.","背包可以随身带上飞机。"],["Do I need to pay for the suitcase?","这个箱子要另外付钱吗？"],["No, it's within the weight limit.","不用，重量在限额内。"],["Great. Where do I go next?","好的，接下来我去哪里？"],["Go straight ahead to security.","一直往前走到安检处。"],["Thanks for your help.","谢谢您的帮助。"]],
+    "questions": [["哪件行李可以带上飞机？","小背包","托运的箱子","take the backpack on board 指允许随身携带。"],["为什么箱子不用额外付钱？","重量在限额内","因为是背包","within the weight limit 指未超重。"]]
+  },
+  {
+    "title": "改约见面时间",
+    "goal": "临时要加班，协调新的见面时间。",
+    "tip": "make it 表示能赶到，next to 表示紧挨着。",
+    "lines": [["Can we still meet at six tonight?","今晚还能六点见吗？"],["I'm afraid I have to work late. Could we meet at eight?","恐怕我要加班。能改成八点吗？"],["Eight is a bit late for me. How about tomorrow?","八点对我有点晚，明天怎么样？"],["Tomorrow works. I can make it by seven.","明天可以，我七点前能到。"],["Let's meet at seven outside the library then.","那就七点在图书馆外见吧。"],["Fine. I'll wait next to the main door.","好，我在正门旁边等。"]],
+    "questions": [["为什么今晚要改时间？","有人需要加班","图书馆关门了","work late 表示要工作到很晚。"],["最终几点在哪儿见？","明天七点，图书馆门口","今晚八点，图书馆内","最后两句确认时间和门口这个位置。"]]
+  },
+  {
+    "title": "退换有问题的商品",
+    "goal": "带着小票回店里，说明商品的问题。",
+    "tip": "exchange 表示换货，refund 表示退款。",
+    "lines": [["How can I help you today?","今天有什么需要帮忙的？"],["I bought these shoes yesterday, but the left one has a hole in it.","我昨天买的这双鞋，左脚那只有个洞。"],["I'm sorry about that. Do you have the receipt?","实在抱歉，您带小票了吗？"],["Yes, here it is. Could I exchange them?","有，在这儿。我能换一双吗？"],["We don't have your size left. I can offer you a refund.","您的尺码没货了，可以给您退款。"],["A refund would be fine, thank you.","退款也可以，谢谢。"]],
+    "questions": [["顾客最初想怎么处理？","换一双","买第二双","exchange 是换货，和最终处理方式不同。"],["最后为什么改成退款？","没有合适尺码","没有购物小票","don't have your size left 表示该尺码卖完了。"]]
+  },
+  {
+    "title": "寻找遗失物品",
+    "goal": "在车站失物处描述物品和最后见到它的地方。",
+    "tip": "left 在这里表示落下。描述物品时，颜色、外形和里面的东西都有用。",
+    "lines": [["What have you lost?","您丢了什么？"],["I left a black bag on the bus this morning.","我今天早上把一个黑包落在公交车上了。"],["Was there anything inside it?","包里有什么吗？"],["A red notebook and a set of keys.","一本红色笔记本和一串钥匙。"],["We have a bag like that. Can you come before five?","我们这儿有个很像的包。您能五点前来吗？"],["Yes, I'll bring my ID with me.","能，我会带上身份证件。"]],
+    "questions": [["包本身是什么颜色？","黑色","红色","black 修饰 bag，red 修饰 notebook。"],["去失物处要注意什么？","五点前到","早上五点去","before five 是五点之前。"]]
+  },
+  {
+    "title": "预约看诊",
+    "goal": "给诊所打电话，确认能预约的时间和到达要求。",
+    "tip": "appointment 指预约。earlier 是比约定时间更早。",
+    "lines": [["Good morning. City Clinic. How can I help?","早上好，这里是城市诊所。有什么能帮您？"],["I'd like to make an appointment for tomorrow.","我想约明天的时间。"],["We have a space at ten thirty in the morning.","我们上午十点半有空位。"],["I'm working until noon. Is there anything later?","我工作到中午，还有晚一点的吗？"],["There's one at three in the afternoon.","下午三点还有一个。"],["That works for me. When should I arrive?","可以。我应该几点到？"],["Please come ten minutes early to fill in a form.","请早到十分钟填表。"],["All right. I'll be there at ten to three.","好的，我两点五十分到。"]],
+    "questions": [["预约最终定在几点？","下午三点","上午十点半","上午有工作，接受的是下午的空位。"],["为什么要提早到？","填写表格","先去取快递","to fill in a form 说明早到的目的。"]]
+  },
+  {
+    "title": "向房东报修",
+    "goal": "给房东说明水管问题，安排上门时间。",
+    "tip": "leak 表示漏水。确认方便的时段时要区分 before 和 after。",
+    "lines": [["Hi, is everything all right in the flat?","你好，公寓里一切还好吗？"],["There's a leak under the kitchen sink.","厨房水槽下面漏水了。"],["Can someone come and fix it this morning?","今天上午方便让人来修吗？"],["I'm out until two. Could they come after that?","我两点前都不在，能晚点来吗？"],["I'll ask them to come between three and four.","我请他们三点到四点之间来。"],["Great. Could they call me before they arrive?","太好了，他们来之前能给我打个电话吗？"]],
+    "questions": [["需要修理的地方在哪里？","厨房水槽下面","浴室门口","under the kitchen sink 指水槽下方。"],["最终安排哪一段时间上门？","三点到四点","上午到两点","两点是回家时间，between 后才是上门时间。"]]
+  },
+  {
+    "title": "确认快递安排",
+    "goal": "错过第一次投递，和快递员确认新安排。",
+    "tip": "instead of 用来比较两种选择。leave it with someone 是交给某人保管。",
+    "lines": [["I've got a parcel for you, but nobody's home.","我有您的包裹，可是家里没人。"],["Could you leave it with my neighbour instead?","可以交给我邻居吗？"],["I'm afraid you need to sign for this one.","恐怕这件需要您本人签收。"],["In that case, could you bring it back tomorrow?","那样的话，您明天能再送来吗？"],["Yes. Would the morning or the afternoon be better?","可以。上午还是下午比较好？"],["The afternoon, please. I'll be home from two.","下午吧，我两点开始就在家了。"]],
+    "questions": [["为什么不能交给邻居？","需要本人签收","邻居不在家","need to sign for this one 是限制条件。"],["新的投递时间是什么？","明天下午","明天早上","最后一句选择了下午，并说明两点开始在家。"]]
+  },
+  {
+    "title": "讲述一次旅行",
+    "goal": "休假后与朋友分享一段有变化的旅程。",
+    "tip": "原计划和实际经历常用 but 连起来，注意听后面的转折。",
+    "lines": [["How was your trip to the coast?","你的海边旅行怎么样？"],["It started badly. We missed the early train.","一开始不太顺利，我们错过了早班火车。"],["Did you have to wait long?","你们等了很久吗？"],["About an hour, but we found a lovely little cafe.","大约一小时，不过发现了一家可爱的小咖啡店。"],["What did you do when you got there?","到了海边之后做了什么？"],["We planned to swim, but it was cold, so we walked along the beach.","我们本来想游泳，但天气冷，就沿着沙滩散步了。"],["Would you go back?","还会再去吗？"],["Definitely. I'd love to go again in summer.","当然，我很想夏天再去。"]],
+    "questions": [["他们为什么等了一小时？","错过了早班火车","咖啡店还没开门","missed the early train 是耽误行程的原因。"],["最后在海边做了什么？","散步","游泳","planned to swim 是原计划，so 后面才是实际活动。"]]
+  },
+  {
+    "title": "一起安排周末出游",
+    "goal": "与同伴比较出行方案，确定费用、天气预案和分工。",
+    "tip": "if 提出条件，otherwise 表示另一种情况下的安排。",
+    "lines": [["Shall we go to the lake on Sunday?","星期天我们去湖边吗？"],["I'd love to. Is the bus cheaper than the train?","好啊！公交比火车便宜吗？"],["Yes, it's only four pounds each way.","对，单程只要四英镑。"],["Let's take the bus then. What if it rains?","那我们坐公交吧。如果下雨怎么办？"],["We could visit the museum instead. Otherwise, let's have a picnic.","可以改去博物馆。不下雨的话就去野餐吧。"],["Good idea. I'll bring the food. Can you check the bus times?","好主意。食物我来带，你能查一下公交时间吗？"],["Sure. I'll send you a message tonight.","当然，今晚我发消息给你。"],["Thanks. See you on Sunday!","谢谢，周日见！"]],
+    "questions": [["如果下雨，他们准备做什么？","改去博物馆","照常野餐","museum 是雨天备选，otherwise 后面是另一种情况。"],["谁负责查公交时间？","先提议去湖边的人","负责带食物的人","第 6 句分工后，第 7 句答应查时间并发消息。"]]
+  }
+]

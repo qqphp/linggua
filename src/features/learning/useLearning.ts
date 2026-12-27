@@ -21,15 +21,15 @@ function isReadingActive(){return Date.now()-lastReadActivity<45000}
 const touchReading = () => { lastReadActivity=Date.now() }
 let lastPracticeActivity=0,lastPracticeRoute=''
 const studyActivity=ref<{skill:number;label:string}>()
-const practiceKind:Record<string,string>={video:'video',review:'word',grammar:'grammar',sounds:'sound',translation:'translate'}
+const practiceKind:Record<string,string>={video:'video',review:'word',vocabulary:'word',grammar:'grammar',sounds:'sound',translation:'translate'}
 function touchPractice(){
-  if(practiceKind[deps.page.value] || deps.page.value==='lesson' || deps.page.value==='study'){lastPracticeActivity=Date.now();lastPracticeRoute=deps.route.value}
+  if(practiceKind[deps.page.value] || deps.page.value==='lesson' || ['study','practice','course','evaluate'].includes(deps.page.value)){lastPracticeActivity=Date.now();lastPracticeRoute=deps.route.value}
 }
 async function persistProgress() {
   if(document.hidden) return
-  if(deps.page.value==='study' && studyActivity.value && lastPracticeRoute===deps.route.value && Date.now()-lastPracticeActivity<45000){
+  if(['study','practice','course','evaluate'].includes(deps.page.value) && studyActivity.value && lastPracticeRoute===deps.route.value && Date.now()-lastPracticeActivity<45000){
     const {skill,label}=studyActivity.value
-    await activity(skill===2?'article':skill===3?'grammar':'sound',label,5)
+    await activity(skill===4?'word':skill===2?'article':skill===3?'grammar':'sound',label,5)
   }
   else if(deps.page.value==='lesson' && lastPracticeRoute===deps.route.value && Date.now()-lastPracticeActivity<45000)
     await activity('video','每日视频课',5)

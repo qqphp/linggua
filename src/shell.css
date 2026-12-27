@@ -9,24 +9,20 @@
 .sidebar nav a:hover{background:#f4f8f6}
 .sidebar nav a[aria-current=page]{background:#e0f7eb;color:#07855a;font-weight:700}
 .nav-icon{width:21px;height:21px;flex:none}
-.nav-divider{padding:19px 0 5px 18px;margin:14px 4px 0 0;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:#84928e}
+.nav-divider{padding:15px 0 5px 18px;margin:10px 4px 0 0;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:#84928e}
 .due-count{margin-left:auto;font-size:12px;border-radius:20px;padding:1px 7px;background:#fff0df;color:#b4541b}
-.level{margin:auto 0 6px;padding:32px 14px 20px;border-bottom:1px solid var(--line)}
-.level>div:first-child{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
-.level span{font-weight:500;font-size:12px;color:var(--muted);margin-left:auto}
-.level-bar{margin-top:10px;background:#ebf0ee;height:7px;border-radius:8px;overflow:hidden}
-.level-bar i{display:block;background:#21bd7e;height:100%}
-.topbar.welcome,.page-home{width:min(100%,1370px);margin:auto;padding-inline:clamp(26px,3.25vw,64px)}
+.sidebar nav .settings{margin-top:auto}
+.course-links,.course-links a,.subject-tabs{display:flex;align-items:center}
+.course-links{gap:24px;margin-left:auto}
+.course-links a{font-size:14px;color:#49645d;gap:7px;text-decoration:none;font-weight:550}
+.course-links a:hover{color:#05794e}
+.subject-tabs{gap:22px;border-bottom:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+.subject-tabs a{text-decoration:none;font-size:15px;font-weight:600;color:var(--muted);padding:5px 2px 12px;border-bottom:3px solid transparent}
+.subject-tabs a[aria-current]{border-color:var(--green);color:#07774e}
+.topbar.welcome,.page-home{width:min(100%,1290px);margin:auto;padding-inline:clamp(26px,3.25vw,64px)}
 .topbar.welcome{position:static;background:none;border:0;min-height:94px;justify-content:flex-start;gap:18px}
 .topbar.welcome h1{font-size:27px;font-weight:750;letter-spacing:-.03em}
-.welcome time{font-size:14px;font-weight:500;color:var(--muted);padding-top:5px}
 .page-home{padding-top:0;padding-bottom:48px}
-.points,.points span,.points a{display:flex;align-items:center}
-.points{margin-left:auto;gap:24px;font-size:16px;font-weight:700;white-space:nowrap}
-.points span{gap:5px}
-.points .glyph{width:24px;height:26px}
-.points a{border-radius:50%;width:43px;height:43px;background:#ffecc4;justify-content:center;border:2px solid white;box-shadow:0 0 0 1px #e7ebe7}
-.points img{width:88%}
 .start-btn{background:#089f68;border:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;color:white;min-height:48px;padding:11px 25px;box-shadow:0 4px 0 #05784f;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;line-height:1.4}
 .start-btn .glyph{width:18px}
 .start-btn:hover{background:#068859;filter:none}
@@ -37,7 +33,6 @@
   .brand{margin-inline:5px}
   .brand strong{font-size:21px}
   .sidebar nav a{padding-inline:13px;gap:11px}
-  .level{padding-inline:8px}
   .topbar.welcome,.page-home{padding-inline:22px}
   .topbar.welcome{min-height:82px}
 }
@@ -50,14 +45,22 @@
   .menu-btn{display:flex;background:#eff7f3;color:var(--ink);padding:7px;font-size:16px}
   .sidebar nav{display:none}
   .sidebar nav.expanded{position:absolute;top:100%;left:0;right:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;padding:12px 14px 16px;background:#fff;box-shadow:0 14px 16px #163a291c}
-  .nav-divider,.level,.points a{display:none}
+  .nav-divider{display:none}
   .sidebar nav a{font-size:14px;padding:10px;gap:8px}
   .topbar.welcome,.page-home{padding-inline:14px}
   .topbar.welcome{min-height:68px;gap:10px}
   .topbar.welcome h1{font-size:21px}
-  .points{gap:10px;font-size:13px}
-  .points span{gap:2px}
-  .points .glyph{width:19px;height:20px}
-  .welcome time{font-size:12px;padding-top:2px}
+  .course-links{gap:12px}
+  .course-links a{font-size:13px;gap:4px}
+  .subject-tabs .word-count{display:none}
+  .subject-tabs{gap:14px;margin-bottom:14px}
+  .subject-tabs a{font-size:14px}
 }
-@media(max-width:420px){.welcome time{display:none}}
+@media(max-width:430px){.course-links .glyph{display:none}.course-links{gap:10px}}
+@media(min-width:701px) and (max-height:830px){
+  .sidebar{padding-block:16px}
+  .brand{margin-bottom:16px}
+  .sidebar nav{gap:3px}
+  .sidebar nav a{min-height:40px;padding-block:9px}
+  .nav-divider{margin-top:6px;padding-top:10px}
+}

@@ -61,3 +61,5 @@ export function useClip(source:Ref<string>,line:Ref<Line>){
   onBeforeUnmount(()=>{stop();document.removeEventListener('visibilitychange',pauseHidden)})
   return {player,playing,heard,play,stop,spoken,mediaError,error}
 }
+
+export type Clip={video:string;line:Line}

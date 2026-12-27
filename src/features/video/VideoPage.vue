@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {toRefs, type UnwrapRef} from 'vue'
+import {ref,toRefs,watch,type UnwrapRef} from 'vue'
+import WordTiles from '../path/WordTiles.vue'
 import type {EngineSettings, Kind, Video} from '../../api'
 import type {useVideoStudy} from './useVideoStudy'
 
@@ -27,6 +28,8 @@ const {video,busy,failure,engine,cloudConfirmed,poster,assign,folders,isFavorite
   mode,subtitleMode,pauseAtEnd,followTranscript,cueSearch,practiceCue,visibleCues,textVisible,dictation,dictationChecked,dictationCorrect,checkDictation,syncSeek,onPlay,
   captionTracks,activeTrack,selectedTrackId,referenceTrackId,isEnglish,reviewing,reviewCaptions,
   cues,recording,audio,recordedPlayer,record}=toRefs(props.state)
+const assembling=ref(false)
+watch([mode,practiceCue],()=>{assembling.value=false})
 const modes=[
   {id:'listen',label:'泛听',hint:'先听大意',tip:'先关字幕听一小段，试着用自己的话说说大意。听不懂时可以随时打开英文。'},
   {id:'intensive',label:'精听',hint:'逐句听懂',tip:'选一句反复听，再看英文核对。点击不认识的单词，带着原句加入单词本。'},
@@ -87,7 +90,9 @@ function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs |
           </div>
 
           <form v-if="mode==='dictation'" class="dictation-practice" @submit.prevent="checkDictation">
-            <label>写下听到的英文<textarea v-model="dictation" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="不确定的地方，可以再听一次…" @input="dictationChecked=false"></textarea></label>
+            <button v-if="!assembling && !dictation && /[a-z]/i.test(practiceCue.english)" class="secondary" type="button" @click="assembling=true">用词块辅助听写</button>
+            <WordTiles v-if="assembling" :sentence="practiceCue.english" @change="dictation=$event;dictationChecked=false"/>
+            <label>写下听到的英文<textarea v-model="dictation" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="不确定的地方，可以再听一次…" @input="dictationChecked=false;assembling=false"></textarea></label>
             <div class="actions"><button :disabled="!dictation.trim()">核对原句</button><button type="button" class="plain" @click="subtitleMode=subtitleMode==='hidden'?'english':'hidden'">{{subtitleMode==='hidden'?'看一下原句':'收起原句'}}</button><small>忽略大小写和句末标点，按字幕核对</small></div>
             <div v-if="dictationChecked" class="dictation-result" role="status"><p>{{dictationCorrect?'文字核对一致！再听一次，留意重音和连读。':'还不完全一致，对照下方原句找出漏听或拼写不同的词，再听一次。'}}</p><p class="dictation-reference" lang="en">{{practiceCue.english}}</p></div>
           </form>

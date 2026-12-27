@@ -7,14 +7,64 @@ export interface Result {
   level:number
   due:string
 }
+export interface Assessment {
+  date:string
+  first:number
+  score:number
+  attempts:number
+  due:string
+}
+
+export function assess(previous:Assessment|undefined,score:number,date:string):Assessment{
+  const confirmed=previous?.score===2 && score===2 && previous.due<=date
+  const next=new Date(date+'T12:00:00')
+  next.setDate(next.getDate()+(score===2?7:1))
+  return {date,first:previous?.first??score,score,attempts:(previous?.attempts??0)+1,
+    due:confirmed?'':next.toLocaleDateString('sv-SE')}
+}
+
 export type Log = {
+  assessments?:Record<string,Assessment>
   results:Record<string,Result>
   assisted:Record<string,boolean>
   days:Record<string,number>
+  course?:Record<string,{independent:boolean;date:string;textOnly?:boolean}>
+  drafts?:Record<string,string>
+  practice?:Record<string,{independent:boolean;date:string}>
 }
 
 export const emptyLog=():Log=>({results:{},assisted:{},days:{}})
 export const taskId=(topic:Topic,skill:number)=>topic.id+'-'+skill
+export const drills=['listen','speak','read','write']
+export const drillLink=(topic:Topic,skill:number)=>'#practice/'+drills[skill]+'/'+topic.id
+
+export function practicePlan(log:Log,topics:Topic[],date:string){
+  const tasks=topics.flatMap(topic=>drills.map((_,skill)=>({
+    topic,skill,result:log.practice?.[taskId(topic,skill)]
+  })))
+  const remaining=tasks.filter(task=>task.result===undefined)
+  const retry=tasks.filter(t=>t.result && !t.result.independent && t.result.date<date)
+  const stages=topics.map(topic=>tasks.filter(task=>task.topic===topic && task.result!==undefined).length)
+  return {remaining,retry,stages,completed:stages.filter(n=>n===drills.length).length,
+    counts:drills.map((_,skill)=>topics.length-remaining.filter(task=>task.skill===skill).length)}
+}
+
+export const courseSteps=['视频听力','词汇','口语','阅读','写作']
+export function coursePlan<T extends {id:string}>(log:Log,units:T[],date:string){
+  const items=units.map(unit=>{
+    const tasks=courseSteps.map((name,index)=>{
+      const id=unit.id+'/'+index
+      const result=log.course?.[id]
+      return {id,unit,index,name,result,link:'#course/'+id,retry:!!result && !result.independent && !result.textOnly && result.date<date}
+    })
+    const next=tasks.find(t=>t.retry) || tasks.find(t=>!t.result)
+    return {unit,tasks,next,count:tasks.filter(t=>t.result).length}
+  })
+  const tasks=items.flatMap(item=>item.tasks)
+  return {items,next:tasks.find(t=>t.retry) || tasks.find(t=>!t.result),total:tasks.length,
+    completed:tasks.filter(t=>t.result).length,independent:tasks.filter(t=>t.result?.independent).length}
+}
+
 export const intervals=[1,3,7,14]
 
 export function grade(previous:Result|undefined,independent:boolean,date:string):Result {

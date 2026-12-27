@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {statSync} from 'node:fs'
 import {units,topics,skills,unitSize} from '../src/features/path/units.ts'
-import {emptyLog,grade,taskId,schedule,checkWriting} from '../src/features/path/progress.ts'
+import {emptyLog,grade,taskId,schedule,checkWriting,practicePlan,drills,drillLink} from '../src/features/path/progress.ts'
+import {scenes} from '../src/features/path/scenes.ts'
+import {clozeSentence} from '../src/features/vocabulary/practice.ts'
 import {calendar,plan} from '../src/features/daily/course.ts'
 
 test('all four stages have material, distinct choices and local audio for every lesson',()=>{
@@ -65,4 +67,41 @@ test('old video check-ins and study days combine without advancing the video pla
   assert.equal(progress.xp,80)
   assert.equal(progress.streak,2)
   assert.equal(plan(history,'2027-01-01',true).lesson,1)
+})
+
+test('every starter has an independent text, readable glossary, explanation and writing targets',()=>{
+  const terms=new Set()
+  for(const topic of topics){
+    const scene=scenes[topic.id]
+    assert.equal(scene.read[0].split('\n').length,scene.translation.split('\n').length)
+    assert.notEqual(scene.read[2],scene.read[3])
+    assert(scene.read.every(Boolean))
+    for(const [term,meaning] of scene.words){
+      assert(meaning && scene.read[0].split(/\n|(?<=[.!?]) /).some(s=>clozeSentence(s,term)),term)
+      terms.add(term.toLowerCase())
+    }
+    for(const answer of scene.write.slice(1))assert.equal(checkWriting(answer,scene.write.slice(1)),'')
+    assert(checkWriting('wrong',scene.write.slice(1)))
+  }
+  assert.equal(terms.size,72)
+})
+
+test('practice preserves legacy course results, schedules assisted retries and resumes incomplete skills',()=>{
+  const log=emptyLog(),date='2027-01-05'
+  log.results['hello-1']=grade(undefined,true,date)
+  const practice=()=>practicePlan(log,topics,date)
+  assert.equal(practice().remaining.length,topics.length*drills.length)
+  log.practice={'hello-1':{independent:false,date:'2027-01-04'},'hello-0':{independent:false,date}}
+  log.practice['hello-4']={independent:false,date:'2027-01-04'}
+  assert.equal(drills.length,4)
+  const next=practice().retry
+  assert.equal(next.length,1)
+  assert.equal(drillLink(next[0].topic,next[0].skill),'#practice/speak/hello')
+  assert.equal(practice().remaining[0].skill,2)
+  assert.equal(practice().completed,0)
+  for(const topic of topics)drills.forEach((_,i)=>log.practice[taskId(topic,i)]={independent:true,date})
+  assert.equal(practice().completed,topics.length)
+  assert.equal(practice().remaining.length,0)
+  assert.equal(practice().retry.length,0)
+  assert.equal(schedule(log,date,topics,skills).completed,0)
 })

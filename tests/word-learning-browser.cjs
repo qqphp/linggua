@@ -9,6 +9,14 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
     page.on('pageerror',error=>errors.push(error.message));
     page.setDefaultTimeout(10000);
     await page.addInitScript(()=>{window.spoken=[];speechSynthesis.getVoices=()=>[{voiceURI:'fixture',lang:'en-US',localService:true},{voiceURI:'fixture-gb',lang:'en-GB',localService:true}];window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};speechSynthesis.speak=utterance=>window.spoken.push(utterance.text);});
+    await page.addInitScript(()=>{
+      window.localPlayback=0
+      const play=HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play=function(){
+        if(this.src.startsWith('blob:'))this.addEventListener('playing',()=>window.localPlayback++,{once:true})
+        return play.call(this)
+      }
+    })
     const settings=await (await page.request.get(server.url+'/api/settings')).json();
     await page.route('**/api/settings',r=>r.fulfill({json:{...settings,text_ready:true}}));
     let fail=false;
@@ -53,7 +61,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
     const spelling=page.getByRole('dialog',{name:'听音拼写'});
     await spelling.waitFor();
     assert(!(await spelling.innerText()).includes('coffee'));
-    assert((await page.evaluate(()=>window.spoken)).includes('coffee'));
+    await page.waitForFunction(()=>window.localPlayback>0);
+    assert.deepEqual(await page.evaluate(()=>window.spoken),[]);
     await spelling.getByRole('button',{name:'显示答案'}).click();
     await spelling.getByText('coffee',{exact:true}).waitFor();
     await page.keyboard.press('Escape');

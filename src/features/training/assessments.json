@@ -1,0 +1,128 @@
+[
+  {
+    "listen": [["You are my friend.","谁是说话人的朋友？","听话的人","说话人自己","没提到朋友","You 指正在听他说话的人。"],["They are happy.","谁很开心？","他们","只有我","问话的人","They 表示不止一个人。"]],
+    "text": "Hi, Ben! I'm Eva. This is my friend Max. We're from China.",
+    "read": [["谁在介绍别人？","Eva","Ben","Max","I'm Eva 表明说话人是谁。"],["Max 和 Eva 是什么关系？","朋友","陌生人","姐弟","my friend 指下一位被介绍的人。"]],
+    "speak": ["你是新生 Kai。见到老师，打招呼并说出自己的名字。","先打了招呼","说出了自己的名字","Hello! I'm Kai."],
+    "write": ["给新同学写一句问候，再签上自己的英文名。","有问候语","有自己的名字","Hi! I'm May."]
+  },
+  {
+    "listen": [["She is my friend.","说话人介绍的是谁？","一位女性朋友","自己","一个男孩","She 指女性，my friend 是我的朋友。"],["Are you ready?","对方在做什么？","问你准备好了没","告诉你他准备好了","和你告别","Are you 开头是在提问。"]],
+    "text": "Hello, Mia. My name is Sam. I'm from China. This is Leo. He's my friend.",
+    "read": [["这段话是对谁说的？","Mia","Sam","Leo","Hello 后面是被问候的人。"],["谁明确说自己来自中国？","Sam","Leo","Mia","I'm 的主语是说话人 Sam。"]],
+    "speak": ["你是 Jo。向同桌介绍自己，再介绍身边的朋友 Kim。","说出了自己的名字","指出 Kim 是朋友","I'm Jo. This is my friend Kim."],
+    "write": ["写张介绍卡，告诉别人你叫什么、来自哪里。","介绍了自己","说出了一个地方","I'm Lin. I'm from China."]
+  },
+  {
+    "listen": [["He likes coffee.","他喜欢哪种饮料？","咖啡","牛奶","茶","likes 后的 coffee 是他喜欢的饮料。"],["They drink tea.","说话人讲的是谁喝茶？","他们","我","他一个人","先听主语 They。"]],
+    "text": "Order 12. One tea with milk for May. Two cakes for Jo. No coffee.",
+    "read": [["谁的饮料加奶？","May","Jo","两个人","for May 点明了茶给谁。"],["托盘里该放几块蛋糕？","两块","一块","没有","Two cakes 是两块蛋糕，12 是订单号。"]],
+    "speak": ["你在柜台，想点一杯不加奶的咖啡和一个蛋糕。","说清咖啡不加奶","说清要一个蛋糕","Coffee without milk and one cake, please."],
+    "write": ["写一张点单条，要加奶的茶和两个蛋糕。","茶里加奶","数量是二，cakes 用复数","Tea with milk and two cakes, please."]
+  },
+  {
+    "listen": [["Does she like tea?","录音中能确认她喜欢茶吗？","还不知道","能，她喜欢","能，她讨厌","Does she 开头在问，没有给出回答。"],["There is some water in the bottle.","瓶里有什么？","水","茶","牛奶","water 是水，bottle 是瓶子。"]],
+    "text": "For Amy, coffee without milk. For Sam, tea with milk. One cake for Amy and one for Sam.",
+    "read": [["谁的杯子里有奶？","Sam","Amy","两人都有","without 和 with 的意思相反。"],["需要准备几块蛋糕？","两块","一块","三块","one for Amy 加 one for Sam。"]],
+    "speak": ["同伴递给你茶，你不想要。礼貌谢绝，再说自己想喝什么。","礼貌拒绝","提出另一种饮料","No, thank you. Coffee, please."],
+    "write": ["替 Ben 写张点单条。他只要一杯不加奶的茶。","写明茶","明确不加奶","Tea without milk, please."]
+  },
+  {
+    "listen": [["I walk to work.","怎样去上班？","步行","坐车","骑车","walk 表示步行。work 是工作。"],["She is reading now.","她正在做什么？","读书","跑步","睡觉","is reading 表示正在读。"]],
+    "text": "At seven I eat at home. At eight I take the bus to school. I read on the bus.",
+    "read": [["什么时候出发上学？","八点","七点","九点","第二句的 at eight 说明出发时间。"],["在哪里读书？","公交车上","家里","学校","最后一句的 on the bus 才是阅读地点。"]],
+    "speak": ["说出早上几点吃饭，之后怎样去上学或上班。","提到了具体时间","说出了出行方式","I eat at eight. Then I walk to work."],
+    "write": ["给朋友写两件早上做的事，标出先后。","写了两个动作","顺序清楚","I eat at seven. Then I read at home."]
+  },
+  {
+    "listen": [["He eats an egg every morning.","他什么时候吃鸡蛋？","每天早上","每晚","明天早上","every morning 表示每天早上。"],["I am cooking dinner at the moment.","说话人在做什么？","正做晚饭","准备出门吃饭","刚吃完饭","am cooking 和 at the moment 表示正在做。"]],
+    "text": "I read at home at seven. Ben eats at seven. At eight we walk to school.",
+    "read": [["七点我在干什么？","看书","吃饭","去学校","第一句是 I，第二句才是 Ben。"],["两人怎么去学校？","步行","公交","文中没说","we walk 表示两人步行。"]],
+    "speak": ["你现在在家。告诉朋友你在哪儿，再说八点做什么。","说明当前位置","用 at eight 交代活动","I'm at home. I read at eight."],
+    "write": ["写给同桌，说明你几点出门、乘什么车去学校。","给出时间","说明乘车上学","I take the bus to school at seven."]
+  },
+  {
+    "listen": [["We met on Monday.","什么时候见的面？","周一","周末","今天","on Monday 指星期一。"],["Don't be late.","对方提醒你什么？","别迟到","别跑","别来","Don't 表示别做某事，late 是迟到。"]],
+    "text": "Sorry, I can't come to the park today. I'm tired. Let's meet at the cafe tomorrow at eight.",
+    "read": [["今天为什么不去公园？","累了","下雨","要上课","I'm tired 给出了原因。"],["新的见面地点在哪里？","咖啡店","公园","家里","Let's meet 后面才是新的安排。"]],
+    "speak": ["你今天不能去咖啡店。解释原因，改约明天。","解释不能来的原因","提出明天见","Sorry, I can't come today. I'm tired. Let's meet tomorrow."],
+    "write": ["给朋友写一条邀请，约周末早上八点在公园见。","地点是公园","写明时间及周末的某一天","Let's meet at the park at eight on Saturday morning."]
+  },
+  {
+    "listen": [["We watched a film last weekend.","上个周末做了什么？","看了电影","去公园","在家看书","watched a film 是看过电影。"],["I hope to see you soon.","对方的愿望是什么？","很快再见面","送一份礼物","取消见面","hope to see you 是希望见到你。"]],
+    "text": "Let's meet at seven tomorrow. Not at the cafe. Let's go to the park. I can come by bus.",
+    "read": [["要去哪儿见面？","公园","咖啡店","公交站","Not at the cafe 排除了原地点。"],["什么时候见面？","明天七点","今天七点","明天八点","第一句给出了时间，后面只更改地点。"]],
+    "speak": ["接受邀请，再向对方确认明天七点见。","明确自己能来","确认日期和时间","Yes, I can come. Let's meet tomorrow at seven."],
+    "write": ["告诉朋友因为下雨今天去不了，改约明天去咖啡店。","写明今天因雨去不了","提出明天在咖啡店见","I can't come today because it's raining. Let's meet at the cafe tomorrow."]
+  },
+  {
+    "listen": [["She works in a hospital.","从录音能确定她的哪项信息？","工作地点","具体职务","上班时间","in a hospital 只说明工作地点，不能推断她一定是医生。"],["They are not at school today.","他们今天在哪里？","只知道不在学校","肯定在家","正在学校","not at school 只排除了学校。"]],
+    "text": "Cafe notice. We open at seven on weekdays and at nine on Saturday. On Sunday we are closed. You can pay by card. Please order at the counter before you sit down.",
+    "read": [["周六八点能买到早餐吗？","还没开门","已经开门","全天不营业","Saturday 是九点才营业，七点是平日时间。"],["进店后应先做什么？","去柜台点单","找位置坐下","出示银行卡","before you sit down 表明要先点单。"]],
+    "speak": ["你第一次到这家店，点一种饮料，再问能不能刷卡。","有礼貌地说出要的东西","问了是否能刷卡","A small tea, please. Can I pay by card?"],
+    "write": ["你想在周六九点和 Ava 去吃早餐。给她写一条邀请，写出时间和活动。","有具体日期和钟点","提到一起吃早餐","Hi Ava, can we have breakfast together at nine on Saturday?"]
+  },
+  {
+    "listen": [["Don't run here.","这条指令要求你怎么做？","不要在这里跑","跑快一点","不要说话","Don't run 是禁止跑动。"],["The children are playing in the park.","孩子们在哪儿？","公园里","学校里","家里","in the park 是地点，playing 是活动。"]],
+    "text": "Hi Tom, I'm at the small shop next to the park. We have bread at home, so please buy milk only. Wait for me by the red door. I'll be there at ten. Jo",
+    "read": [["Tom 应买什么？","只买牛奶","只买面包","两样都买","家里已经有面包，only 限定只买牛奶。"],["Jo 要 Tom 在哪儿等？","红门旁","公园里","家里","Wait for me 后面是具体地点。"]],
+    "speak": ["你第一次见到邻居，告诉他你的名字，再问附近有没有商店。","简单介绍了自己","提出关于商店的问题","Hi, I'm Lin. Is there a shop near here?"],
+    "write": ["请室友带一瓶牛奶，在十点前送到家里。写一条简短的请求。","明确要一瓶牛奶","说清时间和地点","Please bring a bottle of milk home before ten."]
+  },
+  {
+    "listen": [["Look at those clouds. It is going to rain.","说话人为什么判断要下雨？","看到了云","已经下了一夜雨","刚看了预报","Look at those clouds 提供判断依据。"],["I will help you with your bags.","说话人想做什么？","帮忙拿行李","要求你搬行李","告诉你行李丢了","I will help you 是主动提供帮助。"]],
+    "text": "Your train to York will now leave from platform six, not platform two. It is running twenty minutes late and will leave at 10.40. If you need help carrying your bags, please wait next to the ticket office. Staff will meet you there.",
+    "read": [["火车原定几点出发？","10点20分","10点40分","11点整","延误二十分钟后是十点四十分，要倒推原定时间。"],["需要行李协助的人去哪里？","售票处旁边","六号站台尽头","二号站台","最后两句给出协助地点，和发车站台不同。"]],
+    "speak": ["你在车站找不到正确站台。向工作人员说明目的地，并确认发车时间。","说出了目的地并询问站台","追问了发车时间","I'm going to York. Which platform do I need? What time does the train leave?"],
+    "write": ["你的火车会晚到二十分钟。写消息向接站的朋友解释，并请他在售票处等。","解释延误时长","给出新的见面地点","Sorry, my train is twenty minutes late. Please wait for me by the ticket office."]
+  },
+  {
+    "listen": [["She did not go to work yesterday.","昨天发生了什么？","她没去上班","她今天要上班","她迟到了","did not 是过去的否定，yesterday 锁定时间。"],["She is going to study medicine at university.","这是什么信息？","将来的学习计划","已经毕业的专业","现在的工作","is going to 表示计划，study medicine 是学医。"]],
+    "text": "The hotel bus normally leaves every hour from the front door. This Friday the road will be closed until noon. For morning journeys, use the stop behind the hotel. The afternoon service will run as usual. Please book your seat the night before you travel.",
+    "read": [["周五上午在哪里上车？","酒店后面","酒店前门","中午才有第一班车","道路封到中午，上午要去临时站点。"],["周五下午乘车，最迟何时订座？","周四晚上","周五早上","上车时","下午恢复常规路线，订座要求依然是出发前一晚。"]],
+    "speak": ["到酒店后发现房间很吵。说明问题并礼貌地要求换房。","具体描述问题","提出礼貌的请求","My room is very noisy. Could I move to a quieter room, please?"],
+    "write": ["给酒店写一条消息，说明周五上午要乘车去机场，并询问在哪里上车。","交代时间和目的地","询问上车地点","I need the airport bus on Friday morning. Could you tell me where to catch it?"]
+  },
+  {
+    "listen": [["She had finished her homework before dinner.","晚饭开始时，作业怎么样了？","已经完成","刚开始写","还没开始","had finished 和 before 共同指出先后关系。"],["Have you ever been to London?","提问者真正想了解什么？","过去是否有过这段经历","下周的行程","目前的住址","ever 把范围放到过去的经历，问句还未得到回答。"]],
+    "text": "When I joined the walking club, I thought the fastest group would teach me the most. I spent my first outing watching my feet and hardly spoke to anyone. A week later a neighbour persuaded me to try the shorter route. We stopped to read signs, asked each other questions and still got home before dark. I now lead the short walk twice a month. New members sometimes ask whether they should wait until they are fitter. I tell them about my first outing.",
+    "read": [["作者第一次参加活动遇到什么困难？","忙着跟上队伍，没怎么交流","天黑前没回家","不认识路牌","第一趟只顾脚下，几乎没有和人说话。"],["为什么作者会给新成员讲首次经历？","鼓励他们从适合自己的路线开始","说明必须先练体能","推荐大家参加最快的组","短路线带来的交流机会和后来带队的经历说明了作者的转变。"]],
+    "speak": ["谈一次你改变学习方法的经历。先描述原来的困难，再解释调整后的变化。","把最初的困难说具体","说清采取的行动和结果","I used to stop at every new word, so I kept losing the story. Now I read a paragraph first and check only the words I really need. I can follow the story much better."],
+    "write": ["朋友担心自己跟不上徒步队。写一段建议，给出亲身经历和一个可行的第一步。","有一段过去的具体经历","建议能解决朋友的担忧","On my first walk I tried to keep up with the fastest group and felt exhausted. I enjoyed the short route much more. Why not join me for a short walk this Saturday?"]
+  },
+  {
+    "listen": [["He asked me to open the door.","谁被请求去开门？","说话人自己","另一位男性本人","没有人","asked me to 说明动作由 me 来做。"],["The work will be finished tomorrow.","关于工作可以推断什么？","预计明天完成","昨天就完成了","明确由谁来做","will be finished 提供预期时间，没交代执行者。"]],
+    "text": "My first week in the new office was surprisingly quiet. Everyone wore headphones and most questions arrived by email. I thought people wanted to be left alone, so I ate at my desk. Then a colleague told me the team used the morning to concentrate and usually took a walk together at lunch. I accepted her invitation the next day. We barely talked about work, but afterwards it was much easier to ask for help. Now I invite each new colleague to join us.",
+    "read": [["作者起初误会了什么？","把专注工作的习惯理解成不愿交流","认为邮件太难","以为午饭不能外出","同事上午戴耳机是为了集中注意力。"],["散步带来什么意外变化？","后来更容易开口求助","讨论并解决了工作难题","公司取消了邮件","散步时几乎没谈工作，变化在于彼此更熟悉。"]],
+    "speak": ["向新同事讲一件自己初到陌生环境时误会的事，说明后来怎样澄清。","描述了起初的看法","补充了改变看法的事件","At first I thought my neighbours were unfriendly because the hall was always quiet. Then one of them invited me to the garden. I realised that everyone met outside after dinner."],
+    "write": ["给一名新同事写一段欢迎消息，解释上午办公室安静的原因，并约他午间一起散步。","说明原因，减少误解","给出具体的邀请","Welcome to our team. We keep the mornings quiet so everyone can concentrate. Would you like to join us for a walk at noon? We usually meet by the lift."]
+  },
+  {
+    "listen": [["The dog that is sleeping under the tree is mine.","哪一部分告诉你怎样找到那只狗？","它在树下睡觉","它属于我","它在追人","that 引导的部分限定是哪一只狗。"],["The broken window needs repairing.","录音能确定什么？","需要维修","已经修好","知道谁打破窗户","needs repairing 指待办事项，没交代责任人。"]],
+    "text": "A town library moved its most popular books to the entrance and recorded a sharp rise in loans the following month. A local paper described the move as a cheap way to attract new readers. The library, however, had also doubled the number of books each member could borrow and had begun sending reminders to former users. Staff could confirm that more books had left the building, but the figures did not distinguish first-time visitors from regulars. A neighbouring branch kept the old layout while adopting the same borrowing rules and reminders. Its figures are due next month. The librarian has asked the council to wait before buying new shelves for every branch.",
+    "read": [["报纸的哪一步推断缺少直接证据？","借阅量增加说明新读者增加","入口陈列有调整","每人可借的数量有变化","同一位读者可以借更多书，书的数量不等于新读者人数。"],["邻近分馆的数据为什么有用？","有助于区分陈列和其他措施的影响","能消除所有分馆差异","可以统计买书成本","两馆有相同的新规则和提醒措施，但布局变化不同。"]],
+    "speak": ["有人建议让图书馆周末延长营业。用英语说明一个收益、一项成本和一个折中方案。","权衡了收益与成本","提出能实行的折中方案","Longer hours would help people who work on weekdays, but staffing both days might be expensive. We could open late on Saturdays for a month and track how many extra visitors use the service."],
+    "write": ["一家书店把小说移到门口，同时开始打折，销量上升。写给经理，解释为什么暂时不能把增长归功于陈列，并建议怎样验证。","指出另一个可能原因","提出能比较的验证办法","Sales have risen since we moved the novels, but the discount started on the same day. We cannot yet tell which change mattered more. I suggest comparing two branches that offer the same discount but display the books in different places, while also checking their usual sales levels."]
+  },
+  {
+    "listen": [["The cake which she made tastes delicious.","主句在评价什么？","蛋糕的味道","制作过程的难度","她做饭的速度","去掉 which she made 后，主句保留了味道评价。"],["This book is more interesting than that one.","说话人做出了哪种评价？","这本更有趣","两本都无聊","另一本完全没价值","more interesting 是相对比较，没有给出绝对评价。"]],
+    "text": "An employer introduced a quiet hour each morning. Internal messages fell by a third during that hour, and some staff said they could finally finish reports without interruption. Support agents saw a different pattern. Customers still expected quick replies, so their team kept two people online while everyone else worked quietly. Those two agents then spent the next hour catching up on their own reports. Management proposed extending the quiet period to two hours. The support team asked for a rotating schedule and a separate measure of customer waiting time before agreeing. Their objection was described in a staff newsletter as resistance to focused work, a description the team challenged.",
+    "read": [["支持组真正担心什么？","专注时间带来的额外负担分配不均","所有人都不想写报告","顾客已经不再联系","留守人员之后还要补自己的报告。"],["哪项证据最能反驳简报的评价？","团队提出轮班和衡量等候时间","早上消息变少","管理层想延长时段","团队愿意在满足条件后实施，反对的是现有安排。"]],
+    "speak": ["同事想在上午关闭所有消息提醒。先承认这样做的好处，再提出适合客服团队的安排。","回应了对方的理由","说明如何兼顾顾客需求","I can see why uninterrupted time matters for writing reports. Since customers still need quick replies, could we take turns monitoring messages and give each person a protected hour later?"],
+    "write": ["写给负责人，回应所有员工取消午间会议的建议。说明优点、一个具体风险和可试行的改法。","同时说明好处和风险","给出有时限的试行方案","Cancelling meetings at lunchtime would give colleagues a more reliable break. However, our two offices share only a short window across time zones. I suggest keeping one optional meeting a week for a month, then asking both offices whether urgent decisions were delayed."]
+  },
+  {
+    "listen": [["I have a friend who speaks three languages.","能由录音推出哪一点？","说话人至少有一位会三种语言的朋友","所有朋友都懂三种语言","说话人自己也懂三种语言","限定的是 a friend，不能扩大到所有人或说话人。"],["My friends have noticed the difference too.","too 在暗示什么？","还有其他人也注意到变化","变化肯定是进步","只有朋友注意到了","too 表达补充，并不说明变化好坏。"]],
+    "text": "A city has begun publishing the average time it takes to resolve complaints. Within six months the figure fell from twelve days to five. At a public meeting the mayor attributed the improvement to a new online dashboard. A residents' association offered a more cautious reading. Shortly after the dashboard appeared, staff began closing cases as soon as a contractor accepted a job, even if no one had visited the property. The department replied that residents were now receiving a commitment sooner, which many had said mattered to them. Both accounts may be accurate. What has changed, however, is the question the published figure can answer. If the city wants residents to judge the quality of its response, it could publish two intervals and report how often closed cases are reopened. Doing so would preserve the useful part of the new measure without asking it to carry more weight than it can bear.",
+    "read": [["哪一点使前后数字难以直接比较？","结案的定义变了","承包商人数一定减少了","投诉已全部在线提交","衡量的终点不同，数字可能测到更早的承诺而非完工。"],["作者对新指标持什么态度？","保留它，但报告清楚它能衡量什么","主张彻底撤掉","认为已证明维修更快","结尾明确希望保留有用信息，同时补充其他时间和重开率。"]],
+    "speak": ["一家公司把首次回复算作解决问题。向经理解释这个指标的价值和盲点，建议一项补充指标。","区分回复速度与实际解决","提出补充指标并解释用途","A quick reply reassures customers, so I would keep that measure. It does not show whether a problem was fixed. Tracking the share of customers who contact us again about the same issue would make that limitation visible."],
+    "write": ["材料甲称客服首次响应时间减半，材料乙指出重复投诉增加。用英语给主管写一段简报，综合两条信息，谨慎提出下一步。","准确整合两个方向不同的指标","区分推测和结论，提出验证方法","The team is responding twice as fast, yet more customers are raising the same issue again. These figures capture different parts of the service. Faster replies may reassure customers without necessarily resolving their problems. Before changing the targets, I would compare repeat contacts for similar cases and check whether the definition of a resolved case has changed."]
+  },
+  {
+    "listen": [["Do you know where he lives?","作为日常交谈，提问者通常还希望听到什么？","具体住址或居住地点","只想核实一个人的姓名","想问他为什么搬家","借 Do you know 询问信息，通常期待超过简单的 yes。"],["It is important to drink enough water.","哪项复述增加了原句没有的信息？","人人每天必须喝固定升数的水","充足饮水很重要","需要重视饮水量","enough 表示足够，没有给出统一的具体数字。"]],
+    "text": "A museum invited local residents to annotate photographs in its online archive. Within weeks, hundreds of previously unidentified people had names. A curator proposed incorporating the most frequently suggested names into the permanent catalogue. The appeal of this approach was obvious. Staff could process a large collection quickly, and agreement among contributors appeared to offer an informal check on accuracy. Yet a volunteer discovered that several apparently independent identifications could be traced to a single caption printed in a community newsletter years earlier. The caption itself had been corrected in a later issue, which few residents remembered. To dismiss the project on that basis would be equally hasty. One contributor recognised a building by a feature visible only from the back courtyard, a detail later confirmed by architectural plans. The challenge is to preserve what makes local testimony valuable while recording how each claim reached the archive.",
+    "read": [["为什么多人给出相同名字未必构成相互印证？","多个说法可能源自同一个旧错误","居民的记忆一定不可靠","多数人都看过更正","表面上独立的识别实际可能同源，不能简单计票。"],["后院细节的例子起什么作用？","说明地方知识有价值，也能接受独立验证","证明票数最多总是正确","主张所有建筑图纸都应作废","建筑图纸验证了局部记忆，限制了对整个项目的否定。"]],
+    "speak": ["多家媒体都报道了同一个数字，但出处可能相同。向同事说明还需核对什么，并委婉回应“大家都这么说”。","解释来源独立性","礼貌提出核实方法","I understand why repeated coverage sounds convincing. If every article quotes the same survey, though, we still have just one estimate. Could we trace the number to the original sample and look for an independent source?"],
+    "write": ["资料甲称五家报纸都支持一项调查，资料乙称其中四家转载了同一篇报道。写给编辑，说明可以确认什么、尚不能确认什么，以及发布前的核查建议。","综合两条材料，限定可确认的事实","提出具体核查步骤并保留适当语气","Five newspapers have covered the survey favourably. However, four appear to have reproduced the same report, so their agreement cannot be treated as four independent endorsements. I suggest tracing the fifth article to its source and checking the survey methods directly. Until then, we can report the extent of coverage while reserving judgment on the strength of the evidence."]
+  }
+]

@@ -1,0 +1,158 @@
+[
+  {
+    "listen": [
+      ["I am Lily.","给说话的人发名牌，应该拿哪一张？","Lily","Ben","May","I am 后面跟的是说话人自己的名字。","/assets/path/name-0.mp3"],
+      ["Goodbye, Ben!","本听到这句话，怎样回应最合适？","Bye!","I'm Ben.","Hello!","Goodbye 表示告别，可以用简短的 Bye 回应。","/assets/path/meet-1.mp3"]
+    ],
+    "text": "Hi, Ana! I'm Tom. This is my friend Leo.",
+    "read": [
+      ["谁在说这几句话？","Tom","Ana","Leo","I'm Tom 是说话人介绍自己。"],
+      ["谁是刚被介绍的朋友？","Leo","Ana","Tom","my friend 后面的名字是 Leo。Ana 是开头被问候的人。"]
+    ],
+    "speak": ["你叫 Pat。第一次见到同学 Ivy，先叫她的名字问好，再介绍自己。","向 Ivy 打了招呼","说清自己叫 Pat","Hi, Ivy! I'm Pat."],
+    "write": ["给准备离开的同学 Tim 写一句告别的话，叫上他的名字。","用了告别语","写出了 Tim 的名字","Bye, Tim!"]
+  },
+  {
+    "listen": [
+      ["This is Ben.","说话人正在做什么？","介绍身边的本","问本叫什么","向本道别","This is 加名字可以介绍身边的人。","/assets/path/friend-0.mp3"],
+      ["What's your name?","假设你叫 Jo，该怎么回答？","I'm Jo.","Hi, Jo!","Bye, Jo!","对方想知道你的名字。I'm Jo 表示自己叫 Jo。","/assets/life/life-02-2.mp3"]
+    ],
+    "text": "Kim: Hello, Ray! This is Joy.\nRay: Hi, Joy! I'm Ray.\nJoy: Nice to meet you, Ray!",
+    "read": [
+      ["谁把 Joy 介绍给了 Ray？","Kim","Joy","Ray","冒号前是说话人的名字。第一行 Kim 说了 This is Joy。"],
+      ["最后一句里，Joy 在和谁说话？","Ray","Kim","她自己","句尾叫到的 Ray 是 Joy 正在问候的人。"]
+    ],
+    "speak": ["你带朋友 Max 去见同学 Ann。向 Ann 问好，再把 Max 介绍给她。","向 Ann 问了好","用一句话把 Max 介绍给 Ann","Hello, Ann! This is Max."],
+    "write": ["班级群里有人问你叫什么。假设你叫 Zoe，写一句回答，再问对方叫什么。","明确说自己叫 Zoe","也询问了对方的名字","I'm Zoe. What's your name?"]
+  },
+  {
+    "listen": [
+      ["I am tired.","为说话人选一张状态卡。","累了","很开心","很冷","tired 形容人感到累。","/assets/path/mood-1.mp3"],
+      ["Which city?","对方想让你把家乡说得更具体。哪项回答合适？","Shanghai.","China.","I'm happy.","city 指城市。Shanghai 是城市名，China 是国家名。","/assets/life/life-05-2.mp3"]
+    ],
+    "text": "Hi! I'm Bo. I'm from Xi'an. This is Jo. Jo is from Beijing. We have two pens. One for Jo and one for me.",
+    "read": [
+      ["谁来自西安？","Bo","Jo","两个人都来自西安","开头的两句 I'm 都指说话人 Bo。"],
+      ["两支笔怎样分？","每人一支","都给 Bo","都给 Jo","两个 one 分别跟着 for Jo 和 for me。me 指说话人。"]
+    ],
+    "speak": ["你在新班级报到。说说自己来自哪个城市，再说你今天很开心。","用城市名说明了来自哪里","表达了今天很开心","I'm from Suzhou. I'm happy today."],
+    "write": ["同学问你要一支笔还是两支笔。写一条回复，礼貌地要两支。","用英文写清两支笔，注意复数","用了礼貌用语","Two pens, please."]
+  },
+  {
+    "listen": [
+      ["Where are you from?","对方在打听什么？","你来自哪里","你今天感觉怎样","你有几支笔","Where 和 from 放在一起询问来自哪里。","/assets/path/home-1.mp3"],
+      ["Two pens. Here you are.","听完录音，你会伸手接什么？","两支笔","一支笔","两本书","Two pens 说清数量和物品，Here you are 表示把东西递给你。","/assets/life/life-06-2.mp3"]
+    ],
+    "text": "I'm Amy. I'm from London. I'm happy today. My friend Dan is from York. Dan is tired.",
+    "read": [
+      ["哪张卡片适合 Amy？","来自伦敦，心情好","来自约克，心情好","来自伦敦，感到累","前三个 I'm 都在说 Amy 自己，London 是家乡，happy 是心情。"],
+      ["谁今天感到累？","Dan","Amy","两个人","最后一句直接把 Dan 和 tired 连在一起。"]
+    ],
+    "speak": ["你要给两位朋友各买一支笔。店员只拿了一支。请先纠正数量，收到笔后再道谢。","表达了要两支笔","收到笔后说了谢谢","No, two pens, please. Thank you!"],
+    "write": ["笔友问你来自哪个国家、今天感觉如何。用两句英语回答，可以虚构。","说明了来自哪个国家","用一个表示状态的词回答了近况","I'm from Canada. I'm tired today."]
+  },
+  {
+    "listen": [
+      ["Tea with milk, please.","你在饮料柜台帮忙，该递给客人哪一杯？","加奶的茶","不加奶的茶","加奶的咖啡","先听 tea 确认饮品，再听 with milk 确认要加奶。","/assets/path/milk-0.mp3"],
+      ["Anything else?","已经点完了，不打算再买。怎样接这句话？","No, thank you.","Two cakes, please.","Coffee, please.","店员问还要不要别的。No, thank you 表示礼貌地结束点单。","/assets/life/life-08-2.mp3"]
+    ],
+    "text": "A cake is two pounds. A tea is one pound. Kim: One cake and one tea, please. No milk.",
+    "read": [
+      ["Kim 的茶有什么要求？","不加奶","加奶","换成咖啡","No milk 写在点单之后，是对茶的补充要求。"],
+      ["按这张菜单，Kim 一共要付多少？","三英镑","两英镑","一英镑","一块蛋糕 two pounds，一杯茶 one pound，合起来是三英镑。"]
+    ],
+    "speak": ["你想买一块蛋糕，但不知道价格。先问蛋糕多少钱，再表示你要一块。","问了蛋糕的价钱","确认只要一块","How much is a cake? One cake, please."],
+    "write": ["同事替你买早餐。留言要一杯加奶的咖啡，再要一块蛋糕。","咖啡里要加奶","写清了蛋糕的数量","Coffee with milk and one cake, please."]
+  },
+  {
+    "listen": [
+      ["Coffee and two cakes, please.","托盘里已经有了一杯咖啡，还缺什么？","两块蛋糕","一块蛋糕","两杯茶","and 后面的 two cakes 是咖啡之外还需要的东西。","/assets/path/order-1.mp3"],
+      ["It's five pounds.","你问了书的价格。手里只有四英镑，还差多少？","一英镑","五英镑","已经够了","five pounds 是五英镑，比手里的四英镑多一英镑。","/assets/life/life-09-2.mp3"]
+    ],
+    "text": "Tom: How much is this cake?\nAnn: Four pounds.\nTom: Oh! Just tea, please.\nAnn: One pound, please.",
+    "read": [
+      ["Tom 最后决定买什么？","只买茶","只买蛋糕","蛋糕和茶都买","开头是在问价，Just tea 才是最后的选择。"],
+      ["哪一个价格对应蛋糕？","四英镑","一英镑","五英镑","Four pounds 紧接在询问蛋糕价格的问题之后。"]
+    ],
+    "speak": ["店员给你推荐咖啡。请礼貌谢绝，改要一杯加奶的茶。","礼貌地拒绝了咖啡","明确要茶并说明加奶","No, thanks. Tea with milk, please."],
+    "write": ["面包店的价签掉了。给店员写一句问话，想知道两块蛋糕一共多少钱。","写出了询问价格的问题","问的是两块蛋糕的价钱","How much are two cakes?"]
+  },
+  {
+    "listen": [
+      ["I eat at seven. Then I walk to school.","哪一项安排和录音一致？","七点吃饭，之后走路上学","七点坐车上学，之后吃饭","八点吃饭，之后走路上学","at seven 说的是吃饭的时间，Then 引出接下来的步行上学。","/assets/path/routine-0.mp3"],
+      ["Let's meet at the cafe at eight.","你想确认对方的建议，应该重复哪一项？","八点在咖啡店","七点在咖啡店","八点在公园","第一个 at 后面是见面的地点，第二个 at 后面是时间。","/assets/path/meetup-1.mp3"]
+    ],
+    "text": "Eva and I meet at the park at nine. I walk there. Eva takes the bus. At ten we walk to the cafe together.",
+    "read": [
+      ["九点要去哪里找两个人？","公园","咖啡店","学校","第一句把公园和九点放在一起。十点才去咖啡店。"],
+      ["从公园去咖啡店时，两个人怎么走？","一起步行","一起坐公交","Eva 坐公交，另一人步行","末句 we walk 表示两人都走路，前面的公交车是 Eva 来公园时坐的。"]
+    ],
+    "speak": ["你现在要出门。告诉朋友现在是七点，再告诉他你会坐公交车去公园。","说清现在是七点","说清坐公交车去公园","It's seven o'clock. I'll take the bus to the park."],
+    "write": ["你和朋友明天要见面。请把见面地点从公园改到学校，时间定在八点。","写清明天在学校见","写清见面的具体时间","Let's meet at school at eight tomorrow."]
+  },
+  {
+    "listen": [
+      ["Do you walk to school?","你平常坐公交上学，怎样回答这个问题？","No, I take the bus.","Yes, I walk.","It's seven o'clock.","对方问你是否步行上学。先回答 No，再说明乘公交车。","/assets/life/life-11-0.mp3"],
+      ["No, at the park at seven.","你刚问的是“七点在咖啡店吗”。听对方的回答，要改哪一项？","把地点改为公园","把时间改为八点","取消见面","录音仍然说七点，但把地点纠正为 the park。","/assets/life/life-12-2.mp3"]
+    ],
+    "text": "It's six now. I'm on the bus. I can meet you at the school gate at seven. Let's walk to the park at eight.",
+    "read": [
+      ["发消息时，这个人在哪里？","公交车上","学校门口","公园里","now 说的是现在，紧接着的 on the bus 给出了位置。"],
+      ["对方应该几点到学校门口？","七点","六点","八点","at the school gate 后面跟着 at seven。八点是走去公园的时间。"]
+    ],
+    "speak": ["同学问你八点能否在公园见。你要九点才能到。先表示八点不行，再提议九点见。","明确说明八点不行","提出九点见面的建议","Sorry, I can't come at eight. Let's meet at nine."],
+    "write": ["给接你的朋友写条消息，说你坐公交车来，七点在咖啡店见。","说明了乘公交车","写清七点在咖啡店见","I'm on the bus. See you at the cafe at seven."]
+  },
+  {
+    "listen": [
+      ["Turn left at the next street.","你正在路口问路。接下来应该怎么走？","到下一个路口左转","就在这里左转","到下一个路口右转","next 限定下一个路口，left 说明转弯方向。","/assets/grammar-audio/turn-left-at-the-next-street.mp3"],
+      ["The red ones are a pound each.","按店员说的价格，你挑四个红苹果要付多少？","四英镑","一英镑","两英镑","each 表示每个。每个一英镑，四个就是四英镑。","/assets/life/life-17-2.mp3"]
+    ],
+    "text": "On Saturdays, Nina helps her dad in his shop from eight to eleven. Her brother walks to the sports centre at ten. Nina wants to play tennis with him. She calls the centre and books a court for twelve. They have lunch together after the game.",
+    "read": [
+      ["Nina 为什么没有十点和弟弟一起出门？","那时她还在店里帮忙","她十点要吃午饭","运动中心中午才开门","from eight to eleven 表示她在店里帮忙到十一点。文中没有说运动中心的开门时间。"],
+      ["哪件事安排在吃午饭之前？","两人一起打网球","Nina 下午去店里上班","两人坐车去车站","场地订在十二点。after the game 说明比赛之后才吃午饭。"]
+    ],
+    "speak": ["在运动中心前台登记。假设你姓 Park，先说出姓氏并拼出来，再问星期天几点关门。","报出 Park，并按顺序拼出四个字母","询问了星期天的关门时间","My last name is Park. P-A-R-K. What time do you close on Sunday?"],
+    "write": ["朋友约你周六上午游泳。写一条回复，说上午要和家人买水果，并问下午三点是否可以。","说明了上午要和家人买水果","询问能否改到下午三点","I'm buying fruit with my family on Saturday morning. Can we swim at three in the afternoon?"]
+  },
+  {
+    "listen": [
+      ["It's too small. Do you have a medium?","你是店员，先找哪个尺码给顾客试？","中码","小码","大码","too small 在描述手上这件的问题，a medium 才是顾客想试的尺码。","/assets/life/life-19-2.mp3"],
+      ["Can I call you at six?","只听这句话，哪件事可以确定？","有人在征求六点打电话的许可","两人已同意六点见面","对方要求七点再打","Can I 是在询问是否可以。句子里还没有对方的答复。","/assets/life/life-14-4.mp3"]
+    ],
+    "text": "Leo and his aunt want to visit a book market in Bath on Sunday. The market opens at ten. Their train arrives at nine thirty. There is a small restaurant opposite the station. They plan to eat there first and then walk to the market. The walk takes ten minutes.",
+    "read": [
+      ["火车到站后，他们准备先做什么？","去车站对面吃东西","直接进市场买书","走十分钟去换车","eat there first 中的 there 指上一句车站对面的小餐馆。"],
+      ["想在市场开门时走到入口，最晚几点要从餐馆出发？","九点五十分","九点三十分","十点十分","市场十点开门。从餐馆走过去要十分钟，往前推十分钟就是九点五十分。"]
+    ],
+    "speak": ["你和朋友在餐馆共进午餐。先点一份米饭和鸡肉，再问朋友想喝茶还是水。","清楚点了米饭和鸡肉","用一个问题让朋友在茶和水之间选择","I'd like chicken and rice, please. Would you like tea or water?"],
+    "write": ["周日你和哥哥要坐火车去看球赛。给他写条消息，说火车九点开，让他八点半在车站门口等你。","写明九点发车","说清八点半在车站门口见","Our train leaves at nine on Sunday. Please meet me outside the station at half past eight."]
+  },
+  {
+    "listen": [
+      ["We're fully booked at seven. Would half past seven work instead?","你原本想订七点的餐桌。餐厅现在给出的方案是什么？","建议改到七点半，等你确认","已经替你订好七点半","七点半也没有空位","fully booked 表示七点已订满。Would ... work 是在征求你的意见，还没有确认。","/assets/life/life-25-4.mp3"],
+      ["We don't have your size left. I can offer you a refund.","哪条客服记录最符合这句回复？","所需尺码缺货，可办理退款","同码还有现货，可立即换货","顾客已经收到退款","don't have your size left 说明缺货，can offer 表示提出方案，不能据此确认退款已经到账。","/assets/life/life-30-4.mp3"]
+    ],
+    "text": "On the last night of our trip, I left a blue jacket in the hotel café. I only noticed it on the train home. I called the hotel and described the small white bird on the front. A member of staff found it under a chair. She offered to post it on Monday, but my cousin lives near the hotel. He agreed to pick it up on Sunday. I sent the hotel his name and asked them to keep the jacket at reception.",
+    "read": [
+      ["酒店员工可以凭什么细节辨认外套？","正面有一只白色小鸟","口袋里有张火车票","背面有一只蓝色小鸟","blue 描述外套的颜色，white bird 和 on the front 才是用来辨认的图案和位置。"],
+      ["按最后的安排，前台应该怎么做？","把外套留给周日来取的亲戚","周一把外套寄回去","把外套送到火车站","邮寄是最初的提议。亲戚同意代取后，作者把姓名发给酒店，请前台保管外套。"]
+    ],
+    "speak": ["昨晚你住进酒店，发现房间里的灯不亮。打电话给前台，说明你住在 206 房间和具体问题，询问能否在下午四点后来修。","说清了房间号和灯不亮的问题","礼貌询问能否在下午四点后来修","I'm in room two oh six. The light in my room isn't working. Could someone come and fix it after four this afternoon?"],
+    "write": ["你订了周六晚六点的三人桌，现在多了一位客人。给餐厅写一条消息，用虚构姓氏说明原预订，询问能否保留原时间并增加一个座位。","给出了原预订的姓氏、日期、时间和人数","说明要改成四人，并确认时间不变","I booked a table for three under Hill at six on Saturday evening. Could we have a table for four at the same time?"]
+  },
+  {
+    "listen": [
+      ["Please come ten minutes early to fill in a form.","假设你预约的是上午十一点半。按前台的要求，几点到最合适？","十一点二十分","十一点四十分","十点半","ten minutes early 是比预约时间早十分钟。十一点半往前推十分钟就是十一点二十分。","/assets/life/life-32-6.mp3"],
+      ["Yes, it's only four pounds each way.","两位朋友一起去郊游，去程和回程都买这种票。每人来回车费是多少？","每人八英镑","每人四英镑","每人十六英镑","each way 表示单程。每人去程四英镑，回程也是四英镑。题目问的是每个人的费用。","/assets/life/life-36-2.mp3"]
+    ],
+    "text": "Our walking group planned to meet at the bus stop on Saturday morning. On Friday, the driver called to say the first bus to the hills was cancelled. The next bus would get us there just before lunch. We decided to go by train and start our walk at a different village. I sent everyone a message about the new meeting place. On Saturday, only Ben went to the bus stop. His phone was at the repair shop, so he had missed my message. Luckily, the station was only a short walk away.",
+    "read": [
+      ["大家改坐火车后，徒步计划还有什么变化？","从另一个村子开始走","改到午饭后坐公交出发","取消周六的徒步","and 连接两项决定，一项是乘火车，另一项是从不同的村子出发。"],
+      ["为什么只有 Ben 去了公交车站？","手机送修，他没看到集合地点变了","他打算独自乘第二班车","司机请他去车站帮忙","手机在维修店，所以他错过了通知，仍按原约定去等车。"]
+    ],
+    "speak": ["上周末你本想去湖边野餐，结果下雨了。用英语告诉朋友你和谁去了哪里，后来怎样调整活动，再说说你的感受。","用过去发生的事说明同行人、原计划和变化原因","说清替代活动及自己的感受","I went to the lake with my cousin last weekend. We wanted to have a picnic, but it started to rain. We had lunch in a small café instead. I really enjoyed it."],
+    "write": ["你在火车上得知朋友还在旧站台等你。给他发消息，说列车改到六号站台、晚点十五分钟，并请他到新站台的咖啡店旁接你。","写明新站台和晚点时长","给出了在新站台容易找到的碰面地点，并请对方来接你","My train will arrive at platform six, fifteen minutes late. Could you meet me by the coffee shop on that platform?"]
+  }
+]

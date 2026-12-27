@@ -7,6 +7,7 @@ type Act = (action: () => Promise<void>, success?: string) => Promise<void>
 
 export function useReview({route,page,busy,act,due,refresh,go}: {route:Ref<string>;page:ComputedRef<string>;busy:Ref<boolean>;act:Act;due:ComputedRef<Word[]>;refresh:() => Promise<void>;go:(path:string)=>void}) {
 const queue=ref<Word[]>([])
+const returnTo=ref('words')
 const reviewIndex=ref(0)
 const answer=ref('')
 const wordHint=ref(false)
@@ -29,15 +30,21 @@ const reviewHint=computed(()=>{
   const pattern = item.term.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&')
   return item.examples[0].sentence.replace(new RegExp('\\b'+pattern+'\\b','gi'),'______')
 })
-function startReview(deck = ''){
-  queue.value=due.value.filter(word=>!deck || word.deck===deck)
+function startReview(deck = '',newWords?:Word[]){
+  returnTo.value=page.value==='vocabulary'?'vocabulary':'words'
+  queue.value=newWords ?? due.value.filter(word=>!deck || word.deck===deck)
   reviewResults.value=[];reviewStarted.value=Date.now();reviewDuration.value=0
   reviewIndex.value=0; answer.value='';wordHint.value=false; outcome.value=undefined; go('review')
 }
 async function submitReview(reveal=false){
   if(!currentWord.value || outcome.value) return
   await act(async()=>{
-    outcome.value=await api('word/'+currentWord.value!.id+'/review',{answer:answer.value,reveal})
+    const word=currentWord.value!
+    if(!word.id){
+      const {term,meaning,phonetic,deck}=word
+      word.id=(await api<{id:number}>('word',{term,meaning,phonetic,deck},'PUT')).id
+    }
+    outcome.value=await api('word/'+word.id+'/review',{answer:answer.value,reveal})
     reviewResults.value.push(outcome.value!.correct)
     await refresh()
   })
@@ -48,5 +55,5 @@ function nextWord(){
   reviewIndex.value++;answer.value='';wordHint.value=false;outcome.value=undefined
 }
 
-return {queue,reviewIndex,answer,wordHint,outcome,reviewResults,reviewStarted,reviewDuration,reviewInput,reviewContinue,reviewCorrect,reviewAccuracy,currentWord,reviewHint,startReview,submitReview,nextWord}
+return {queue,returnTo,reviewIndex,answer,wordHint,outcome,reviewResults,reviewStarted,reviewDuration,reviewInput,reviewContinue,reviewCorrect,reviewAccuracy,currentWord,reviewHint,startReview,submitReview,nextWord}
 }

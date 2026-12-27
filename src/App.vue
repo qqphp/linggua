@@ -3,7 +3,12 @@ import Glyph from './components/Glyph.vue'
 import HomePage from './features/daily/HomePage.vue'
 import LessonPage from './features/daily/LessonPage.vue'
 import StudyPage from './features/path/StudyPage.vue'
-import {topics} from './features/path/units'
+
+import {levels,courseUnits} from './features/path/usePath'
+
+import PathOverview from './features/path/PathOverview.vue'
+import {topics,skills} from './features/path/units'
+import {drills} from './features/path/progress'
 import {useDaily} from './features/daily/useDaily'
 import orange from './features/daily/orange.svg'
 import DownloadPage from './features/downloads/DownloadPage.vue'
@@ -34,7 +39,7 @@ import VideoPage from './features/video/VideoPage.vue'
 import {useReading} from './features/reading/useReading'
 import {useDownloads} from './features/downloads/useDownloads'
 import {useSettings} from './features/settings/useSettings'
-import {reactive, computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {defineAsyncComponent,reactive, computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {api, type Article, type Library, type Stats, type Video} from './api'
 import {answersMatch} from './library'
 import poster from '../assets/demo-poster.webp'
@@ -45,34 +50,65 @@ import {useGrammar} from './features/grammar/useGrammar'
 import {grammarArticleTitle} from './features/grammar/audio'
 import {useVideoStudy} from './features/video/useVideoStudy'
 
+const WordCatalogue=defineAsyncComponent(()=>import('./features/vocabulary/WordCatalogue.vue'))
+const LevelLesson=defineAsyncComponent(()=>import('./features/path/LevelLesson.vue'))
+const EvaluationPage=defineAsyncComponent(()=>import('./features/training/EvaluationPage.vue'))
+const PhonicsPage=defineAsyncComponent(()=>import('./features/training/PhonicsPage.vue'))
+const TrainingPage=defineAsyncComponent(()=>import('./features/training/TrainingPage.vue'))
+
 const nav = [
-  ['home','今日学习'],['stats','学习记录'],['clips','每日视频课'],['videos','视频库'],['words','单词本'],
-  ['sounds','音标'],['grammar','语法'],['articles','文章库'],['reading','阅读'],['translation','翻译'],['settings','设置']
+  ['home','学习路线'],['videos','视频库'],
+  ['listen','听力'],['speak','口语'],['read','阅读'],['write','写作'],['words','单词'],
+  ['evaluate','综合测评'],['sounds','拼读与音标'],['grammar','语法'],['translation','翻译'],['settings','设置']
 ]
+const skillTabs:Record<string,string[][]>={
+  listen:[['practice/listen/life','情景听力'],['practice/listen','精听与听写']],
+  speak:[['practice/speak/life','情景对话'],['practice/speak','跟读与纠音']],
+  read:[['practice/read/life','分级故事'],['practice/read','分级精读'],['reading','分级新闻'],['articles','文章库']],
+  write:[['practice/write/life','实用写作'],['practice/write','句型与段落']],
+  sounds:[['sounds/phonics','自然拼读'],['sounds','音标与跟读']]
+}
+const wordTabs=[['vocabulary','分级词库'],['words','我的单词本']]
 const menuOpen=ref(false)
 const navIconPaths: Record<string,string> = {
   home: 'M3 10 12 3l9 7v9q0 2-2 2h-4v-7H9v7H5q-2 0-2-2Z',
-  clips:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4Z',
-  stats: 'M3 3v18h18M8 16v-4m5 4V7m5 9v-6',
+  evaluate:'M5 3h14v18H5zM8 8l1 1 2-2M13 8h3M8 14l1 1 2-2M13 14h3',
+  listen:'M3 15v-3a9 9 0 1 1 18 0v3M3 14q0-2 2-2h2v8H5q-2 0-2-2ZM21 14q0-2-2-2h-2v8h2q2 0 2-2Z',
+  speak:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6',
+  write:'m4 16-1 5 5-1L21 7l-4-4ZM14 6l4 4M12 21h9',
   videos: 'M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3zM10 9l5 3-5 3z',
   articles: 'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6',
   words: 'M5 19a2 2 0 0 1 2-2h12M5 19a2 2 0 0 0 2 2h12V3H7a2 2 0 0 0-2 2zM9 7h6m-6 4h4',
   grammar: 'M3 19L9 5l6 14M5 14h8m2 0h4a2 2 0 0 1 2 2v3h-4a2 2 0 0 1 0-4h4',
   sounds: 'M3 11v2m4-5v8m5-12v16m5-12v8m4-5v2',
-  reading: 'M12 5C8 2 4 3 2 4v16c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-1-7-2-10 1zm0 0v15',
+  read: 'M12 5C8 2 4 3 2 4v16c3-2 7-2 10 0 3-2 7-2 10 0V4c-3-1-7-2-10 1zm0 0v15',
   translation: 'M2 5h11M7.5 3v2M4 8c1 3 4 6 8 8m-1-11C10 11 7 15 3 17m10 4 4-10 5 10m-7-4h5',
   settings: 'M10.5 3h3l.7 2.5 1.6.9 2.5-.7 1.5 2.6-1.8 1.9v1.8l1.8 1.9-1.5 2.6-2.5-.7-1.6.9-.7 2.5h-3l-.7-2.5-1.6-.9-2.5.7-1.5-2.6L6 12v-1.8L4.2 8.3l1.5-2.6 2.5.7 1.6-.9zM12 8.8a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z',
 }
-const route = ref(location.hash.slice(1) || 'home')
+function currentRoute(){
+  if(/^#practice\/words(?:\/|$)/.test(location.hash))history.replaceState(null,'','#vocabulary')
+  return location.hash.slice(1) || 'home'
+}
+const route = ref(currentRoute())
 const page = computed(() => route.value.split('/')[0])
 const section = computed(() => route.value.split('/')[1] || '')
-const pageTitle = computed(() => nav.find(item => item[0] === page.value)?.[1] || ({video:'视频精听',article:'文章精读',review:'拼写复习'} as Record<string,string>)[page.value] || '今天学什么')
+const skill=computed(()=>drills.indexOf(section.value))
+const activeNav=computed(()=>page.value==='practice'?section.value:(
+  {course:'videos',vocabulary:'words',study:'home',stats:'home',lesson:'home',clips:'home',video:'videos',review:'words',reading:'read',article:'read',articles:'read'} as Record<string,string>
+)[page.value] || page.value)
+const tabs=computed(()=>activeNav.value==='words'?wordTabs:skillTabs[activeNav.value] || [])
+const currentTab=computed(()=>tabs.value.find(([key])=>route.value===key || route.value.startsWith(key+'/'))?.[0])
+const pageTitle=computed(()=>page.value==='practice'?skills[skill.value]+'专项':(
+  {evaluate:'综合测评',vocabulary:'分级词库',video:'视频精听',article:'文章精读',review:'拼写复习',stats:'学习记录',clips:'每日视频课',reading:'阅读',articles:'文章库',words:'单词本'} as Record<string,string>
+)[page.value] || nav.find(item=>item[0]===page.value)?.[1] || '学习路线')
 const headerTitle = computed(() => {
+  if(page.value==='course')return courseUnits.find(item=>item.id===section.value)?.title || '分级课程'
   if(page.value==='study')return topics.find(t=>t.id===section.value)?.title || '间隔复习'
   if(page.value==='video')return video.value?.title || pageTitle.value
   if(page.value==='article')return article.value?.title || pageTitle.value
   if(page.value==='grammar' && section.value==='reading')return grammarArticleTitle
   if(page.value==='grammar' && section.value==='practice')return lessonData.value.title+' · 练习'
+  if(page.value==='sounds' && section.value==='phonics')return '自然拼读'
   if(page.value==='sounds' && section.value==='practice')return '跟读练习 · /'+sound.value[dialect.value==='US'?1:0]+'/'
   if(['videos','articles','words'].includes(page.value)){
     if(manager.value)return folderLabel.value+'管理'
@@ -90,9 +126,8 @@ const article = ref<Article>()
 const notifications = ref('')
 const failure = ref('')
 const daily=reactive(useDaily(lib,failure))
-const dateLabel=computed(()=>new Date(daily.date+'T12:00:00').toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}))
-function savePhrase(en:string,zh:string,source=daily.lesson.title){
-  openWord(en,en,source)
+function savePhrase(en:string,zh:string,source=daily.lesson.title,sentence=en){
+  openWord(en,sentence,source)
   wordDraft.value.meaning=zh
 }
 let messageTimer=0
@@ -146,8 +181,10 @@ const {dialect,sound,speak,resetRecording}=sounds
 const {stopSpeech,readAudio,speechGenerating,speechPlayer,generateSpeech}=useSpeech({page,busy,engine,speak,act})
 const recording=computed(()=>sounds.recording.value || videoStudy.recording.value)
 const practiceLabel=computed(()=>{
+  if(page.value==='vocabulary')return '分级词库'
   if(page.value==='review')return currentWord.value?.term
   if(page.value==='grammar')return lessonTitle.value
+  if(page.value==='sounds' && section.value==='phonics')return '自然拼读'
   if(page.value==='sounds')return '音标 /'+sound.value[dialect.value==='US'?1:0]+'/'
   if(page.value==='translation')return '翻译工作台'
 })
@@ -157,13 +194,15 @@ const {paragraph,touchReading,touchPractice,persistProgress,savePosition,readPar
 function onHash(){
   if(page.value==='video'){savePosition();stopVideo()}
   menuOpen.value=false
-  route.value=location.hash.slice(1)||'home'
+  route.value=currentRoute()
 }
 watch(route,async(path, previous,onCleanup)=>{
   let active=true
   onCleanup(()=>{active=false})
   if(['videos','articles','words'].includes(page.value))resetBrowser()
+  if(page.value==='words')library.filter.value=levels.find(level=>level.code===section.value)?.deck || ''
   if(path==='stats'){dashboard.statsDay.value='';dashboard.pastStats.value=undefined}
+  studyActivity.value=undefined
   video.value=undefined
   article.value=undefined
   wordOpen.value=false
@@ -182,7 +221,7 @@ watch(route,async(path, previous,onCleanup)=>{
       if(active){const target=Number(path.split('/')[2]);article.value=item; paragraph.value=path.split('/')[2] && Number.isInteger(target)?Math.max(0,Math.min(target,(item.body?.length||1)-1)):item.position;touchReading();if(path.split('/')[2]){await nextTick();if(active)document.querySelector('.reading-block.active')?.scrollIntoView({block:'center'})}}
     }
     else if(page.value==='reading') await reading.load()
-    else if(previous && ['home','stats','words','videos','articles'].includes(page.value)) await refresh()
+    else if(previous && ['home','stats','words','vocabulary','videos','articles'].includes(page.value)) await refresh()
   } catch(error){if(active)failure.value=(error as Error).message}
 },{immediate:true})
 let pollTimer=0, activityTimer=0
@@ -201,7 +240,7 @@ const videoView = reactive({...videoStudy,assign,busy,cloudConfirmed,engine,fail
 const articleView = reactive({paragraphs,article,assign,busy,engine,folders,generateSpeech,isFavorite,makeQuiz,
   openWord,paragraph,quizCount,quizLevel,quizType,readAudio,readParagraph,setCompleted,showChinese,
   speechGenerating,speechPlayer,toggleFavorite,tokens,touchReading,translateSegment})
-const reviewView = reactive({...review,busy,stamp})
+const reviewView = reactive({...review,busy,stamp,generateSpeech})
 const readingView = reactive({...reading,openWord,tokens,engine})
 const translationView = reactive({...translation,busy,engine,generateSpeech,openWord,tokens})
 const grammarView = reactive({...grammar,answersMatch,busy,engine,failure,go,
@@ -220,12 +259,9 @@ const editorView = reactive(editor)
     <button class="menu-btn" aria-label="主菜单" aria-controls="navigation" :aria-expanded="menuOpen" @click="menuOpen=!menuOpen"><Glyph name="menu"/></button>
     <nav id="navigation" aria-label="主导航" :class="{expanded:menuOpen}" @click="menuOpen=false">
       <template v-for="[key,label] in nav" :key="key">
+        <div v-if="key==='listen'" class="nav-divider">专项练习</div>
         <div v-if="key==='sounds'" class="nav-divider">学习工具</div>
-        <div v-if="key==='settings'" class="level">
-          <div><Glyph name="sprout"/> Lv.{{1+Math.floor(daily.progress.xp/100)}} <span>{{daily.progress.xp%100}} / 100 XP</span></div>
-          <div class="level-bar"><i :style="{width:daily.progress.xp%100+'%'}"/></div>
-        </div>
-        <a :href="'#'+key" :aria-current="page===key || (key==='home' && page==='study') || (key==='clips' && page==='lesson') || (key==='videos' && page==='video') || (key==='articles' && page==='article') || (key==='words' && page==='review') ? 'page' : undefined">
+        <a :href="key==='words'?'#vocabulary':key==='sounds'?'#sounds/phonics':drills.includes(key)?'#practice/'+key+'/life':'#'+key" :class="{settings:key==='settings'}" :aria-current="activeNav===key?'page':undefined">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="navIconPaths[key]"/></svg>{{label}}
           <span v-if="key==='words' && due.length" class="due-count" :title="due.length+' 个单词待复习'">{{due.length}}</span>
         </a>
@@ -235,14 +271,11 @@ const editorView = reactive(editor)
   <div class="workspace">
     <header class="topbar" :class="{welcome:page==='home'}">
       <h1>{{page==='lesson'?daily.lesson.title:headerTitle}}</h1>
-      <template v-if="page==='home'">
-        <time :datetime="daily.date">{{dateLabel}}</time>
-        <div class="points">
-          <span title="连续打卡"><Glyph name="fire"/>{{daily.progress.streak}} 天</span>
-          <span title="累计经验值"><Glyph name="bolt"/>{{daily.progress.xp}} XP</span>
-          <a href="#stats" aria-label="我的学习记录"><img :src="orange" alt=""></a>
-        </div>
-      </template>
+      <nav v-if="['home','clips','stats'].includes(page)" class="course-links" aria-label="课程与记录">
+        <a v-if="page!=='home'" href="#home"><Glyph name="back"/> 学习路线</a>
+        <a v-if="page!=='clips'" href="#clips"><Glyph name="play"/> 每日视频课</a>
+        <a v-if="page!=='stats'" href="#stats"><Glyph name="calendar"/> 学习记录</a>
+      </nav>
       <span v-else class="top-status"><span class="local-dot"></span>今日 {{Math.floor(todaySeconds/60)}} 分钟</span>
     </header>
     <main :class="'page-'+page" @pointerdown="touchPractice" @keydown="touchPractice" @wheel.passive="touchPractice">
@@ -250,7 +283,23 @@ const editorView = reactive(editor)
         {{failure || notifications}} <button class="plain" aria-label="关闭提示" @click="failure='';notifications=''">×</button>
       </div>
 
-      <HomePage v-if="page==='home' || page==='clips'" :key="page" :clips="page==='clips'" :daily="daily" :videos="lib.videos" :stamp="stamp" @save="savePhrase"/>
+      <nav v-if="tabs.length && (page==='sounds' || page==='practice' || page==='vocabulary' || page==='reading' || ((page==='articles' || page==='words') && !['add','manage'].includes(section)))" class="subject-tabs" aria-label="学习内容">
+        <a v-for="[target,label] in tabs" :key="target" :href="'#'+target" :aria-current="currentTab===target?'page':undefined">{{label}}<span v-if="target==='vocabulary'" class="word-count"> · 24,000</span><span v-if="target==='words' && due.length"> · {{due.length}} 待复习</span></a>
+      </nav>
+      <PathOverview v-if="page==='home'" :path="daily.path"/>
+      <template v-else-if="page==='vocabulary'">
+        <WordCatalogue v-if="lib.today" :words="lib.words" :busy="busy" :refresh="refresh" :generate-speech="generateSpeech" :start-review="startReview"/>
+        <p v-else role="status">正在加载词库…</p>
+      </template>
+      <template v-else-if="page==='course'">
+        <LevelLesson v-if="lib.today" :key="route" :id="section" :step="route.split('/')[2]" :path="daily.path" :videos="lib.videos" @practice="studyActivity=$event"/>
+        <p v-else role="status">正在加载分级课程…</p>
+      </template>
+      <template v-else-if="page==='practice' && skill>=0">
+        <TrainingPage v-if="lib.today" :text-ready="engine.text_ready" :key="route" :path="daily.path" :skill="skill" :testing="route.endsWith('/check')" :code="route.split('/')[2]" :id="route.split('/')[3]" @save="savePhrase" @practice="studyActivity=$event"/>
+        <p v-else role="status">正在加载练习…</p>
+      </template>
+      <HomePage v-else-if="page==='clips'" :daily="daily" :videos="lib.videos" :stamp="stamp" @save="savePhrase"/>
 
       <template v-else-if="page==='study'">
         <StudyPage v-if="lib.today" :key="section" :path="daily.path" :section="section" @save="savePhrase" @practice="studyActivity=$event"/>
@@ -282,9 +331,11 @@ const editorView = reactive(editor)
 
       <GrammarPage v-else-if="page==='grammar'" :state="grammarView"/>
 
+      <EvaluationPage v-else-if="page==='evaluate'" :key="route" :path="daily.path" :stage="section" :part="route.split('/')[2]" @practice="studyActivity=$event"/>
+      <PhonicsPage v-else-if="page==='sounds' && section==='phonics'" :key="route" :path="daily.path" :number="route.split('/')[2]"/>
       <SoundsPage v-else-if="page==='sounds'" :state="soundsView"/>
 
-      <StatsPage v-else-if="page==='stats'" :state="statsView" :path="daily.path"/>
+      <StatsPage v-else-if="page==='stats'" :progress="daily.progress" :state="statsView" :path="daily.path"/>
 
       <SettingsPage v-else-if="page==='settings'" :state="settingsView"/>
 

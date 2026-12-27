@@ -1,3 +1,4 @@
+import {wordAudio} from '../vocabulary/wordAudio'
 import type {EngineSettings} from '../../api'
 
 import {computed, nextTick, ref} from 'vue'
@@ -22,14 +23,22 @@ let speechRequest:AbortController|undefined
 let voicePlayback:HTMLAudioElement|undefined
 async function generateSpeech(text:string, play=true){
   if(deps.busy.value)return
-  if(!deps.engine.value.tts_ready){deps.speak(text);return}
+  const wordPage=['vocabulary','words','review'].includes(deps.page.value)
+  if(!wordPage && !deps.engine.value.tts_ready){deps.speak(text);return}
+  if(wordPage)stopSpeech()
   await deps.act(async()=>{
     const controller=new AbortController();speechRequest=controller;speechGenerating.value=true
     try {
-    const response=await fetch('/api/speech',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text}),signal:controller.signal})
-    if(!response.ok){const error=await response.json();throw new Error(error.detail)}
-    const blob=await response.blob()
+    let blob=wordPage?await wordAudio(text,controller.signal):undefined
+    if(controller.signal.aborted)return
+    if(!blob){
+      if(deps.page.value==='vocabulary')throw new Error('暂无本地发音。')
+      if(!deps.engine.value.tts_ready){deps.speak(text);return}
+      const response=await fetch('/api/speech',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({text}),signal:controller.signal})
+      if(!response.ok){const error=await response.json();throw new Error(error.detail)}
+      blob=await response.blob()
+    }
     if(controller.signal.aborted)return
     voicePlayback?.pause();speechPlayer.value?.pause()
     if(readAudio.value)URL.revokeObjectURL(readAudio.value)

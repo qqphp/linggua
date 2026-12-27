@@ -1,0 +1,117 @@
+const assert=require('node:assert/strict')
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
+const {topics,skills}=require('../src/features/path/units.ts')
+const {taskId,grade,emptyLog,drills}=require('../src/features/path/progress.ts')
+const levels=require('../linggua/course.json')
+
+;(async()=>{
+  const server=await require('./browser-fixture.cjs').fixture()
+  const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE || undefined})
+  try{
+    const page=await browser.newPage(),errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.setDefaultTimeout(9000)
+    const button=name=>page.getByRole('button',{name,exact:true})
+    const go=name=>page.goto(server.url+'/#'+name)
+    const progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('linggua.path.v1')))
+    const widths=async()=>{
+      for(const width of [320,390,768,1440]){
+        await page.setViewportSize({width,height:870})
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),page.url()+' '+width)
+      }
+    }
+    const date='2027-01-07'
+    await page.clock.setFixedTime(new Date(2027,0,7,12))
+    await go('home')
+    const log=emptyLog()
+    log.practice={}
+    for(const t of topics){
+      skills.forEach((_,i)=>log.results[taskId(t,i)]=grade(undefined,true,date))
+      drills.forEach((_,i)=>log.practice[taskId(t,i)]={date,independent:true})
+    }
+    await page.evaluate(value=>localStorage.setItem('linggua.path.v1',JSON.stringify(value)),log)
+    await page.reload()
+    await page.locator('.phases').waitFor()
+    assert.equal(await page.locator('.journey a').getAttribute('href'),'#practice/listen/A1/audio-1')
+    for(const skill of ['listen','speak','read','write']){
+      const bands=page.locator('.bands a')
+      for(const [i,level] of levels.slice(2).entries()){
+        await go('practice/'+skill+'/life')
+        await page.locator('.training .steps').waitFor()
+        assert.equal(await bands.count(),6)
+        assert.deepEqual(await bands.locator('span').allTextContents(),['0 / 12','0 / 12','0 / 12','0 / 9','0 / 9','0 / 9'])
+        await bands.nth(i+3).click()
+        await page.waitForURL('**/#practice/'+skill+'/'+level.code+'/*')
+        await page.locator('.assessment-link').waitFor()
+        assert.equal(await page.locator('.level-head a').getAttribute('href'),'#evaluate/'+(i+7))
+      }
+      await go('practice/'+skill)
+      await page.locator('.bands').waitFor()
+      assert.equal(await bands.count(),6)
+      for(const [i,level] of levels.entries()){
+        await bands.nth(i+1).click()
+        await page.locator('.bands a[aria-current=page]').filter({hasText:level.code}).waitFor()
+        assert.equal(await page.locator('.directory a').count(),9)
+        assert.equal(await page.locator('.training video').count(),0)
+      }
+      await widths()
+    }
+    await go('clips')
+    await page.locator('.video-course').click()
+    await page.getByText(/本机没有可播放的片段/).waitFor()
+    await widths()
+    const unit=levels[0].units[0]
+    await button(unit.listen[1]).click()
+    await button('继续词汇').click()
+    await button(unit.words[0][1]).waitFor()
+    await page.reload()
+    for(const [i,word] of unit.words.entries()){
+      await button(word[1]).click()
+      await button(i===7?'继续口语':'下一个词').click()
+    }
+    await button('看问题中文和表达提示').click()
+    await page.getByText(unit.help[0]).waitFor()
+    await button('我已回答，继续追问').click()
+    await button('看示范回答').click()
+    await button('我已回答，进入阅读').click()
+    await button(unit.read[1]).click()
+    await button('继续写作').click()
+    const draft=page.getByLabel('英文写作')
+    await draft.fill('I want tea.')
+    await page.reload()
+    assert.equal(await draft.inputValue(),'I want tea.')
+    await page.locator('.confirm input').check()
+    await button('保存并完成写作').click()
+    await page.getByText('A1 · 描述今天穿什么').click()
+    const saved=await progress()
+    assert.equal(saved.course['morning/0'].textOnly,true)
+    assert.equal(saved.course['morning/2'].independent,false)
+    assert.deepEqual(saved.results,log.results)
+    await go('words/A1')
+    await page.locator('.library-heading h2').getByText(levels[0].deck).waitFor()
+    assert.equal(await page.locator('.due-count').first().innerText(),'3')
+    await page.getByLabel('学习状态').selectOption('unseen')
+    await button('学 5 个新词').click()
+    await button('遮住答案，试试拼写').click()
+    await page.getByLabel('输入英文').fill('morning')
+    await button('检查拼写').click()
+    await page.getByText(/拼写正确 · morning/).waitFor()
+    await button('下一张').click()
+    await button('遮住答案，试试拼写').waitFor()
+    await go('words/A1')
+    await page.getByLabel('学习状态').selectOption('scheduled')
+    await page.locator('.word-select').filter({hasText:'morning'}).waitFor()
+    await page.locator('.word-example a').first().click()
+    await page.locator('.reading-desk').waitFor()
+    assert.equal(new URL(page.url()).hash,'#practice/read/A1/morning')
+    await page.setViewportSize({width:375,height:810})
+    await go('words')
+    await page.getByLabel('选择词典').selectOption(levels[3].deck)
+    await page.locator('.library-heading h2').getByText(levels[3].deck).waitFor()
+    await go('course/belief/3')
+    await page.getByText(levels[4].units[7].en).waitFor()
+    await widths()
+    assert.deepEqual(errors,[])
+    console.log('PASS: level navigation, assisted progress, drafts, word deck learning and review, source links and responsive widths')
+  }finally{await browser.close();await server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
