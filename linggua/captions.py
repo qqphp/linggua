@@ -1,7 +1,13 @@
 import re
-from .text import plain
+from .text import PlainText
 
-PARSER_VERSION = 1
+PARSER_VERSION = 2
+
+
+def caption_line(value):
+    parser=PlainText()
+    parser.feed(re.sub(r"<\d{2,}:\d{2}(?::\d{2})?\.\d{3}>","",value))
+    return " ".join("".join(parser.parts).split())
 
 
 def align_chinese(cues, chinese):
@@ -26,7 +32,7 @@ def parse_vtt(text, source):
                 continue
             start,end = map(milliseconds,match.groups())
             # YouTube uses space-only display lines and inline word timestamps.
-            content_lines = [plain(re.sub(r"<\d{2,}:\d{2}(?::\d{2})?\.\d{3}>","",part)) for part in lines[index+1:]]
+            content_lines = [caption_line(part) for part in lines[index+1:]]
             content_lines = [part for part in content_lines if part]
             fresh_lines = content_lines
             if source == "YouTube 自动字幕" and cues and start <= cues[-1][1]+250:

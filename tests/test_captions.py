@@ -2,6 +2,46 @@ import unittest
 from linggua.media import parse_vtt
 
 class CaptionTests(unittest.TestCase):
+    def test_inline_tags_preserve_script_spacing_and_deduplicate_display_frames(self):
+        samples=[
+            ('我很想知道','我<00:00:00.300><c>很</c><00:00:00.600><c>想知道</c>'),
+            ('どれだけ理解できるか','どれだけ<00:00:00.300><c>理解</c><00:00:00.600><c>できるか</c>'),
+            ('이해하는지','이해<00:00:00.300><c>하는</c><00:00:00.600><c>지</c>'),
+            ('J’aimerais savoir','J’<00:00:00.300><c>aimerais</c><00:00:00.600><c> savoir</c>'),
+            ('I would love to know','I<00:00:00.300><c> would</c><00:00:00.600><c> love to know</c>'),
+            ('Quiero saber','Quiero<00:00:00.300><c> saber</c>'),
+            ('أريد أن أعرف','أريد<00:00:00.300><c> أن أعرف</c>'),
+        ]
+        for text,tagged in samples:
+            with self.subTest(text=text):
+                raw=f'WEBVTT\n\n00:00:00.000 --> 00:00:01.990\n{tagged}\n\n00:00:01.990 --> 00:00:02.000\n{text}\n'
+                self.assertEqual(parse_vtt(raw,'YouTube 自动字幕'),[[0,2000,text,'','YouTube 自动字幕']])
+
+    def test_cjk_rolling_lines_keep_new_sentence_and_real_repetitions_after_pause(self):
+        text='''WEBVTT
+
+00:00:26.640 --> 00:00:28.910
+我<00:00:27.064><c>很</c><00:00:27.488><c>想知道</c>
+
+00:00:28.910 --> 00:00:28.920
+我很想知道
+
+00:00:28.920 --> 00:00:31.750
+我很想知道
+你<00:00:29.173><c>理解</c><00:00:29.426><c>多少。</c>
+
+00:00:31.750 --> 00:00:31.760
+你理解多少。
+
+00:00:40.000 --> 00:00:42.000
+你理解多少。
+'''
+        self.assertEqual(parse_vtt(text,'YouTube 自动字幕'),[
+            [26640,28920,'我很想知道','','YouTube 自动字幕'],
+            [28920,31760,'你理解多少。','','YouTube 自动字幕'],
+            [40000,42000,'你理解多少。','','YouTube 自动字幕'],
+        ])
+
     def test_space_only_display_line_keeps_first_caption(self):
         text="WEBVTT\n\n00:00:00.300 --> 00:00:03.490 align:start position:0%\n \nMy<00:00:00.600><c> mom's</c><00:00:01.700><c> salary</c>\n\n00:00:03.490 --> 00:00:03.500 align:start position:0%\nMy mom's salary\n \n"
         self.assertEqual(parse_vtt(text,'YouTube 自动字幕'),[[300,3500,"My mom's salary",'', 'YouTube 自动字幕']])
