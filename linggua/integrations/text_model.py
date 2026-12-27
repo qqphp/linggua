@@ -14,6 +14,8 @@ def explain(kind, text, context, direction, prefs, token, *, use_cache=True):
     if found:
         return found["data"]
     prompt = {
+        "writing": "根据 context 的等级和写作任务，逐句批改 text 数组中学生的 original 英文原句。保留原意和人名、数字，不补编事实。优先纠正影响理解的语法和用词，不强求与范文相同。可接受时原样保留，并说明写得好在哪里。严格只输出 JSON 对象，字段 sentences 为数组。每项有 id（输入的整数编号）、corrected（一句完整英文建议）、reason（用简短易懂的中文结合本句解释最重要的一处，兼顾任务要求）。所有编号按原顺序各出现一次，不合并或漏句。不评分，不使用 Markdown。",
+        "dialogue": "模拟 context 指定的日常英语对话场景，保持角色，根据前文回应学生这一轮 text。难度匹配学生等级，零基础只用简单常用词。严格只返回 JSON 对象，四个字段均为纯文本。reply 是对话角色的一两句自然英文，回应学生并提出一个简短相关问题。zh 是 reply 的中文译文。feedback 用一句简单中文指出学生本轮最值得改进或做得好的一处。example 是学生本轮可以说的一句自然英文，不替学生回答下一轮。不评判发音、不打分、不索取真实隐私信息，不使用 Markdown。",
         "translation": "翻译方向为"+direction+"。以三个部分输出，标题分别为【译文】、【理解句子】、【可复用表达】。译文只写译文，随后分句用中文解释语法并列出可用表达。",
         "comparison": "将用户给出的英文表达与参考句对照，用简明中文说明意思是否一致，指出语法或用词差异，并给出自然示例。接受同义表达。",
         "quiz": "根据英文原文和 context 中的题目设置生成阅读练习。严格返回 JSON 数组，每项有 question（中文题干）、options（选择题字符串列表；填空题为空数组）、answer（正确选项原文或填空参考答案）、explanation（中文解析）。如果题型混合，包含选择和填空。答案依据原文。",
@@ -32,8 +34,8 @@ def explain(kind, text, context, direction, prefs, token, *, use_cache=True):
                           {"role":"user","content":json.dumps({"text":text,"context":context},ensure_ascii=False)}]},
                           timeout=180 if kind=="reading_translation" else 55, **proxy_options("text_model"))
     choice = response.raise_for_status().json()["choices"][0]
-    if kind in {"reading_translation","caption_review"} and choice.get("finish_reason")=="length":
-        raise ValueError("翻译被截断")
+    if kind in {"reading_translation","caption_review","writing","dialogue"} and choice.get("finish_reason")=="length":
+        raise ValueError("模型回复被截断")
     answer = choice["message"]["content"].strip()
     if not answer:
         raise ValueError("空模型结果")

@@ -118,11 +118,31 @@ class NetworkSettings(BaseModel):
 
 
 class Help(BaseModel):
-    kind: Literal["translation","paragraph","word","comparison","quiz","sentence","vocabulary","grammar","grammar_quiz"]
+    kind: Literal["translation","paragraph","word","comparison","quiz","sentence","vocabulary","grammar","grammar_quiz","writing","dialogue"]
     text: str = Field(min_length=1,max_length=8000)
     context: str = Field(default="",max_length=3000)
     direction: Literal["英译中","中译英"] = "英译中"
     regenerate: bool = False
+
+
+FeedbackText = Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=1000)]
+
+
+class Correction(BaseModel):
+    id: int = Field(strict=True,ge=1)
+    corrected: FeedbackText
+    reason: FeedbackText
+
+
+class WritingFeedback(BaseModel):
+    sentences: list[Correction] = Field(min_length=1,max_length=20)
+
+
+class Dialogue(BaseModel):
+    reply: FeedbackText
+    zh: FeedbackText
+    feedback: FeedbackText
+    example: FeedbackText
 
 
 class Speech(BaseModel):

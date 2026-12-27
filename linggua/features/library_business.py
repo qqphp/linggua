@@ -46,8 +46,9 @@ def remove_folder_transaction(kind: FolderKind,name: Short,data: FolderRemoval):
                     if current[field] in ("", "[]"):
                         c.execute(f"UPDATE word SET {field}=? WHERE id=?", (old[field],current["id"]))
                 meanings=merge_meanings(current["meaning"],old["meaning"])
+                studied=[item for item in (current,old) if item["due"]] or [current]
                 c.execute("UPDATE word SET meaning=?,due=?,step=?,phonetic=? WHERE id=?",
-                          (meanings,min(current["due"],old["due"]),min(current["step"],old["step"]),current["phonetic"] or old["phonetic"],current["id"]))
+                          (meanings,min(item["due"] for item in studied),min(item["step"] for item in studied),current["phonetic"] or old["phonetic"],current["id"]))
                 c.execute("DELETE FROM word WHERE id=?",(old["id"],))
         else:
             field = "category" if kind=="article" else "collection"

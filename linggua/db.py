@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -106,6 +107,36 @@ def seed(c):
 
     c.executemany("INSERT OR IGNORE INTO folder(kind,name,sort) VALUES(?,?,?)",
                   [("article","未分类",9999),("video","未归入合集",9999)])
+    seed_course_words(c)
+
+
+def seed_course_words(c):
+    # Seed once so later folder edits, transfers and deletions stay in effect.
+    if not c.execute("INSERT OR IGNORE INTO setting VALUES('course_words_v1','1')").rowcount:
+        return
+    from .features.words_business import normalize
+    starters = json.loads(Path(__file__).with_name("starter_words.json").read_text(encoding="utf8"))
+    levels = json.loads(Path(__file__).with_name("course.json").read_text(encoding="utf8"))
+    decks = {group["name"]: [(term,meaning,sentence,"入门词汇","") for term,meaning,sentence in group["words"]]
+             for group in starters}
+    for level in levels:
+        cards = decks[level["deck"]] = []
+        for unit in level["units"]:
+            sentences = re.split(r"(?<=[.!?]) +",unit["en"])
+            for term,meaning in unit["words"]:
+                pattern = re.compile(r"\b"+re.escape(term)+r"\b",re.I)
+                sentence = next(line for line in sentences if pattern.search(line))
+                cards.append((term,meaning,sentence,level["code"]+" · "+unit["title"],"course/"+unit["id"]+"/3"))
+    for sort,(deck,cards) in enumerate(decks.items(),100):
+        c.execute("INSERT OR IGNORE INTO folder(kind,name,sort) VALUES('word',?,?)",(deck,sort))
+        for term,meaning,sentence,source,path in cards:
+            # Empty due dates keep new cards out of the review queue until first practice.
+            row = c.execute("INSERT OR IGNORE INTO word(deck,term,normalized,meaning,due) VALUES(?,?,?,?,'')",
+                            (deck,term,normalize(term),meaning))
+            if row.rowcount:
+                c.execute("INSERT INTO example(word_id,sentence,source,source_path) VALUES(?,?,?,?)",
+                          (row.lastrowid,sentence,source,path))
+
 
 def rows(c, sql, args=()):
     return [dict(row) for row in c.execute(sql,args)]

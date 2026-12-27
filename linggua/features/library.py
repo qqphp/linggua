@@ -14,7 +14,7 @@ def library():
         c.execute("BEGIN")
         videos = rows(c,"SELECT id,title,duration,collection,position,updated,demo,completed FROM video ORDER BY demo DESC,rowid DESC")
         articles = rows(c,"SELECT id,title,category,source,url,published,position,updated,demo,completed,json_array_length(body) AS paragraphs,CASE WHEN length(cover)>0 THEN 1 ELSE 0 END AS has_cover FROM article ORDER BY demo DESC,id DESC")
-        words = rows(c,"SELECT * FROM word ORDER BY due,id")
+        words = rows(c,"SELECT * FROM word ORDER BY due='',due,id")
         examples = rows(c,"SELECT * FROM example ORDER BY rowid")
         # Older collections stored only the title; link them when the source is unambiguous.
         for source in {item["source"] for item in examples if not item["source_path"] and item["source"]}:
