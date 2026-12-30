@@ -4,7 +4,7 @@ import {api} from '../../../api'
 
 interface Correction {id:number;original:string;corrected:string;reason:string}
 const props=defineProps<{draft:string;context:string;textReady:boolean}>()
-const emit=defineEmits<{hint:[]}>()
+const emit=defineEmits<{hint:[];feedback:[text:string]}>()
 const rows=ref<Correction[]>([])
 const busy=ref(false)
 const error=ref('')
@@ -23,6 +23,7 @@ async function review(){
     submitted.value=text
     rows.value=result.sentences
     emit('hint')
+    emit('feedback',rows.value.map(row=>row.original+' → '+row.corrected+' · '+row.reason).join('\n'))
   }catch(e){
     error.value=e instanceof TypeError?'暂时无法连接服务，请稍后重试。':(e as Error).message
   }finally{busy.value=false}

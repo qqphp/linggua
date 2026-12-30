@@ -1,17 +1,18 @@
 
 
 import {computed, nextTick, ref, watch, type Ref, type ComputedRef} from 'vue'
+import type {PathState} from '../path/usePath'
 import {api, type Word} from '../../api'
 
 type Act = (action: () => Promise<void>, success?: string) => Promise<void>
 
-export function useReview({route,page,busy,act,due,refresh,go}: {route:Ref<string>;page:ComputedRef<string>;busy:Ref<boolean>;act:Act;due:ComputedRef<Word[]>;refresh:() => Promise<void>;go:(path:string)=>void}) {
+export function useReview({route,page,busy,act,due,refresh,go,path}: {path:PathState;route:Ref<string>;page:ComputedRef<string>;busy:Ref<boolean>;act:Act;due:ComputedRef<Word[]>;refresh:() => Promise<void>;go:(path:string)=>void}) {
 const queue=ref<Word[]>([])
 const returnTo=ref('words')
 const reviewIndex=ref(0)
 const answer=ref('')
 const wordHint=ref(false)
-const outcome=ref<{correct:boolean;term:string;due:string}>()
+const outcome=ref<{correct:boolean;term:string;due:string;hint?:boolean}>()
 const reviewResults=ref<boolean[]>([])
 const reviewStarted=ref(0)
 const reviewDuration=ref(0)
@@ -42,10 +43,14 @@ async function submitReview(reveal=false){
     const word=currentWord.value!
     if(!word.id){
       const {term,meaning,phonetic,deck}=word
-      word.id=(await api<{id:number}>('word',{term,meaning,phonetic,deck},'PUT')).id
+      word.id=(await api<{id:number}>('word',{term,meaning,phonetic,deck,sentence:word.examples[0]?.sentence,source:word.examples[0]?.source},'PUT')).id
     }
-    outcome.value=await api('word/'+word.id+'/review',{answer:answer.value,reveal})
-    reviewResults.value.push(outcome.value!.correct)
+    outcome.value=await api('word/'+word.id+'/review',{answer:answer.value,reveal,hint:wordHint.value})
+    outcome.value!.hint=wordHint.value
+    const recalled=outcome.value!.correct && !wordHint.value
+    reviewResults.value.push(recalled)
+    if(recalled)path.resolve('word/'+word.id)
+    else path.difficulty('word/'+word.id,word.meaning,'#words/recall/'+word.id,wordHint.value?'提示后拼写':'拼写回忆',word.examples[0]?.sentence || word.term)
     await refresh()
   })
 }

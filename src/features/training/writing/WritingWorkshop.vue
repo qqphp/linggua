@@ -4,12 +4,12 @@ import Glyph from '../../../components/Glyph.vue'
 import {scenes} from '../../path/scenes'
 import {checkWriting} from '../../path/progress'
 import type {TrainingLesson} from '../training'
-import {coaching,formatTip,spellingTip,wordCount} from './coaching'
+import {intentTip,coaching,formatTip,spellingTip,wordCount} from './coaching'
 import WritingFeedback from './WritingFeedback.vue'
 
 type LifeTask=Pick<TrainingLesson,'id'|'title'|'code'|'min'|'write'|'checkpoint'> & {frame:string;revision:string}
 const props=defineProps<{lesson:TrainingLesson|LifeTask;draft:string;textReady?:boolean}>()
-const emit=defineEmits<{draft:[text:string];complete:[independent:boolean];hint:[]}>()
+const emit=defineEmits<{draft:[text:string];complete:[independent:boolean];hint:[];feedback:[text:string]}>()
 const {lesson}=props
 const course='frame' in lesson?undefined:lesson
 const starter=course?.code==='A0'
@@ -19,6 +19,7 @@ const count=computed(()=>wordCount(props.draft))
 const showModel=ref(false)
 const assisted=ref(false)
 const note=ref('')
+const override=ref(false)
 const original=ref('')
 const done=ref(false)
 const extra=starter?scenes[lesson.id].write:undefined
@@ -29,6 +30,7 @@ function help(){
   assisted.value=true
 }
 function update(event:Event){
+  override.value=false
   note.value=''
   emit('draft',(event.target as HTMLTextAreaElement).value)
 }
@@ -43,6 +45,12 @@ function check(){
   }else{
     if(count.value<lesson.min){
       note.value='还差 '+(lesson.min-count.value)+' 个英文词。可以再补一个具体细节。'
+      return
+    }
+    const missing=intentTip(lesson.id,props.draft)
+    if(missing && !override.value){
+      note.value=missing
+      help()
       return
     }
     if(!original.value){
@@ -85,7 +93,9 @@ function check(){
     <textarea id="writing-draft" lang="en" :rows="starter?2:lesson.min<10?3:6" :value="draft" @input="update"
       :readonly="done" :spellcheck="!starter" autocorrect="off" placeholder="用英文写在这里…" />
   </div>
-  <div v-if="note" role="alert" class="note">{{note}}</div>
+  <div v-if="note" role="alert" class="note">{{note}}
+    <button v-if="note===intentTip(lesson.id,draft)" class="plain" @click="override=true;note='';check()">用了其他表达，转为自查</button>
+  </div>
   <div v-if="original || done" class="revision" role="status">
     <h3 v-if="done"><Glyph name="tick"/> {{starter?'已写出指定表达':'写作自查完成'}}</h3>
     <h3 v-else>再读一遍，试着修改</h3>
@@ -108,10 +118,10 @@ function check(){
       <p lang="en">{{lesson.write[1]}}</p>
       <small>收起提示，试着用自己的话再写一次。本次会记为使用过提示。</small>
     </div>
-    <small v-else>{{starter?'按指定句型练习，本地检查用词和顺序。':'本地检查词数、大小写和标点，内容与语法由你自查。'}}</small>
+    <small v-else>{{starter?'按指定句型练习，本地检查用词和顺序。':'本地检查词数、格式与生活场景提示词。意思、语法仍需自查，完成后标记为自评。'}}</small>
   </div>
   <button v-else class="plain edit" @click="done=false">继续修改作品</button>
-  <WritingFeedback :draft="draft" :context="[lesson.code,lesson.title,lesson.write[0]].join(' · ')" :text-ready="!!textReady" @hint="!done && help()"/>
+  <WritingFeedback :draft="draft" :context="[lesson.code,lesson.title,lesson.write[0]].join(' · ')" :text-ready="!!textReady" @feedback="emit('feedback',$event)" @hint="!done && help()"/>
   <details v-if="done && extra" class="source">
     <summary>换个情境再写一句</summary>
     <p>{{extra[0]}}</p>

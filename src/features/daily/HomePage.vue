@@ -43,6 +43,7 @@ const path=computed(()=>d.value.path)
     <p>{{d.done || path.log.days[d.date]?'今天已打卡，明天继续！':'完成视频课，自动打卡'}}</p>
   </section>
   <section class="missions">
+    <a v-for="t in path.course.pendingAudio" :key="t.id" :href="t.link">待补听 · {{t.unit.title}} {{videos.some(v=>v.id===t.unit.video && v.duration>=t.unit.end)?' · 已有视频':' · 需视频'}}</a>
     <a class="video-course" :href="path.course.next?.link || '#course/morning/0'">视频专题 · 已完成 {{path.course.completed}} / {{path.course.total}} 项 <Glyph name="next"/></a>
     <div class="daily-head"><h2>今日任务</h2><div class="count"><b>{{d.stage}}</b> / 3 <span><i :style="{width:d.stage/3*100+'%'}"/></span></div></div>
     <component :is="i>d.stage?'div':'a'" v-for="(task,i) in tasks" :key="task.title" :href="i>d.stage?undefined:'#lesson/'+i" class="mission home-panel" :class="{locked:i>d.stage,cleared:i<d.stage}">

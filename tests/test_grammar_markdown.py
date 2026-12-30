@@ -41,7 +41,8 @@ class GrammarMarkdownTest(unittest.TestCase):
                                   request=httpx.Request('POST', prefs['text_url']+'/chat/completions'))
         old_key = 'ai:' + hashlib.sha256(json.dumps(
             ['grammar', 'be 动词', '', '', prefs['text_url'], prefs['model']], ensure_ascii=False).encode()).hexdigest()
-        with patch('linggua.integrations.text_model.cached', return_value=None) as cached, \
+        with patch('linggua.integrations.text_model.proxy_options', return_value={}), \
+             patch('linggua.integrations.text_model.cached', return_value=None) as cached, \
              patch('linggua.integrations.text_model.cache') as cache, \
              patch('linggua.integrations.text_model.request', return_value=response) as request:
             self.assertEqual(explain('grammar', 'be 动词', '', '', prefs, 'mock-key'), result)

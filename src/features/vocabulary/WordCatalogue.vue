@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import {computed,nextTick,onMounted,ref,shallowRef,watch} from 'vue'
+import type {PathState} from '../path/usePath'
+import {lifeUnits} from '../training/life'
+import extended from '../training/extended.json'
 import Glyph from '../../components/Glyph.vue'
 import {api,type Word} from '../../api'
 import {asCard,bookIndex,books,enrolled,exams,findEntries,totalWords,type Entry} from './catalogue'
 
-const {words,busy,refresh,generateSpeech,startReview}=defineProps<{
-  words:Word[];busy:boolean;refresh:()=>Promise<void>;generateSpeech:(text:string)=>Promise<void>
+const {words,busy,refresh,generateSpeech,startReview,path}=defineProps<{
+  path:PathState;words:Word[];busy:boolean;refresh:()=>Promise<void>;generateSpeech:(text:string)=>Promise<void>
   startReview:(deck:string,newWords:Word[])=>void
 }>()
 const entries=shallowRef<Entry[]>([])
@@ -40,7 +43,36 @@ const progress=computed(()=>{
   entries.value.forEach((_,i)=>{if(stored(i)?.due)counts[bookIndex(i)]++})
   return counts
 })
+const scenes=lifeUnits.map(unit=>({title:unit.title,text:unit.lines.map(line=>line.en).join(' ')}))
+const contextual=computed(()=>{
+  if(book.value>=0 || search.value || exam.value || status.value!=='all')return []
+  const now=path.journey.next
+  const scene=now?.scene
+  const target=now?.link.startsWith('#challenge/extended/')?Number(now.link.split('/').at(-1))-1:-1
+  const lesson=scene!==undefined?scenes[scene]:extended[target]
+  if(!lesson)return []
+  const terms=new Set(lesson.text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g)||[])
+  const group=entries.value.filter(([term])=>terms.has(term.toLowerCase()) && term.length>2 && !cards.value.get(term.toLowerCase())?.due)
+  return group.slice(0,5).map(entry=>{
+    const card=cards.value.get(entry[0].toLowerCase()) || asCard(entry,bookIndex(entries.value.indexOf(entry)))
+    return {...card,examples:[{sentence:lesson.text,source:lesson.title},...card.examples]}
+  })
+})
+const collocations:Record<string,string[]>={
+  take:['take a shower · 洗澡','take a break · 休息一下','take the bus · 乘公交','take a picture · 拍照','take your time · 慢慢来'],
+  make:['make a plan · 制订计划','make friends · 交朋友','make a mistake · 犯错'],
+  get:['get home · 到家','get ready · 准备好','get off · 下车'],
+  have:['have breakfast · 吃早饭','have a look · 看一看','have a conversation · 交谈'],
+  do:['do homework · 做作业','do the dishes · 洗碗','do your best · 尽力'],
+  go:['go for a walk · 散步','go shopping · 购物','go abroad · 出国']
+}
+const examples=computed(()=>{
+  const term=current.value?.[0].toLowerCase()
+  if(!term)return []
+  return [...scenes,...extended].filter(item=>item.text.toLowerCase().split(/[^a-z']+/).includes(term)).slice(0,2)
+})
 const batch=computed(()=>{
+  if(contextual.value.length)return contextual.value
   const list:Word[]=[]
   for(const i of matches.value){
     const word=stored(i)
@@ -81,7 +113,7 @@ async function save(){
 <section class="catalogue">
   <div class="head">
     <div><h2>{{books[book]?.name || '选择词册'}} <small>{{progress.reduce((n,count)=>n+count,0)}} / {{totalWords.toLocaleString('en-US')}} 已进入复习</small></h2>
-      <p>{{books[book]?.focus || '从「必须掌握」开始，每次练 5 个新词。学过的词会进入单词本复习。'}}</p>
+      <p>{{contextual.length?'优先练今天场景里的新词，带着原句记。':books[book]?.focus || '从「必须掌握」开始，每次练 5 个新词。学过的词会进入单词本复习。'}}</p>
     </div>
     <button v-if="batch.length" :disabled="busy || saving" @click="startReview('',batch)"><Glyph name="play"/>学 {{batch.length}} 个新词</button>
     <a v-else-if="entries.length" href="#words">回单词本复习 →</a>
@@ -131,6 +163,12 @@ async function save(){
           <a v-else href="#words">已收录 · 查看单词本 →</a>
           <button class="secondary" v-if="!stored(index)?.due" :disabled="busy || saving" @click="startReview('',[stored(index) || asCard(current,bookIndex(index))])">练习这个词</button>
         </div>
+        <div v-if="!hidden && (examples.length || collocations[current[0]])" class="uses">
+          <strong>放进句子里用</strong>
+          <p v-for="phrase in collocations[current[0]]" :key="phrase">{{phrase}}</p>
+          <p v-for="item in examples" :key="item.title" lang="en">{{item.text}}</p>
+          <small>先朗读，换掉一个细节，再自己造句。</small>
+        </div>
         <div class="pages"><button class="plain" :disabled="!selected" @click="selected--">← 上一个</button><small>{{selected+1}} / {{matches.length}}</small><button class="plain" :disabled="selected+1===matches.length" @click="selected++">下一个 →</button></div>
       </article>
     </div>
@@ -140,6 +178,7 @@ async function save(){
 </section>
 </template>
 <style scoped>
+.uses{padding:14px;background:#f0f8f5;border-radius:12px;line-height:1.6;overflow-wrap:anywhere}.uses p{margin:6px 0}
 .catalogue{max-width:1260px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:4px 0 20px}
 .head,.meta,.pages,.shelves b,.tags,.filters{display:flex;gap:10px;align-items:center}
 .head,.pages,.meta{justify-content:space-between}

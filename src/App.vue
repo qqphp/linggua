@@ -1,41 +1,23 @@
 <script setup lang="ts">
+import {conflict,status as syncStatus} from './features/learning/progressStore'
 import Glyph from './components/Glyph.vue'
 import HomePage from './features/daily/HomePage.vue'
-import LessonPage from './features/daily/LessonPage.vue'
-import StudyPage from './features/path/StudyPage.vue'
-
 import {levels,courseUnits} from './features/path/usePath'
-
 import PathOverview from './features/path/PathOverview.vue'
 import {topics,skills} from './features/path/units'
 import {drills} from './features/path/progress'
 import {useDaily} from './features/daily/useDaily'
 import orange from './features/daily/orange.svg'
-import DownloadPage from './features/downloads/DownloadPage.vue'
-import AddArticlePage from './features/article/AddArticlePage.vue'
 import LibraryPage from './features/library/LibraryPage.vue'
-
 import {useQuiz} from './features/quiz/useQuiz'
-
 import {useVocabulary} from './features/vocabulary/useVocabulary'
-
 import {activity, useLearning} from './features/learning/useLearning'
-
 import {useSounds} from './features/sounds/useSounds'
 import {useSpeech} from './features/speech/useSpeech'
 import {useArticle} from './features/article/useArticle'
 import {useTranslation} from './features/translation/useTranslation'
 import {useSegmentTranslation} from './features/translation/useSegmentTranslation'
 import {useLibrary} from './features/library/useLibrary'
-import SettingsPage from './features/settings/SettingsPage.vue'
-import StatsPage from './features/stats/StatsPage.vue'
-import SoundsPage from './features/sounds/SoundsPage.vue'
-import GrammarPage from './features/grammar/GrammarPage.vue'
-import TranslationPage from './features/translation/TranslationPage.vue'
-import ReadingPage from './features/reading/ReadingPage.vue'
-import ReviewPage from './features/review/ReviewPage.vue'
-import ArticlePage from './features/article/ArticlePage.vue'
-import VideoPage from './features/video/VideoPage.vue'
 import {useReading} from './features/reading/useReading'
 import {useDownloads} from './features/downloads/useDownloads'
 import {useSettings} from './features/settings/useSettings'
@@ -43,13 +25,26 @@ import {defineAsyncComponent,reactive, computed, nextTick, onBeforeUnmount, onMo
 import {api, type Article, type Library, type Stats, type Video} from './api'
 import {answersMatch} from './library'
 import poster from '../assets/demo-poster.webp'
-
 import {useDashboard} from './features/dashboard/useDashboard'
 import {useReview} from './features/review/useReview'
 import {useGrammar} from './features/grammar/useGrammar'
 import {grammarArticleTitle} from './features/grammar/audio'
 import {useVideoStudy} from './features/video/useVideoStudy'
 
+const DownloadPage=defineAsyncComponent(()=>import('./features/downloads/DownloadPage.vue'))
+const AddArticlePage=defineAsyncComponent(()=>import('./features/article/AddArticlePage.vue'))
+const SettingsPage=defineAsyncComponent(()=>import('./features/settings/SettingsPage.vue'))
+const StatsPage=defineAsyncComponent(()=>import('./features/stats/StatsPage.vue'))
+const SoundsPage=defineAsyncComponent(()=>import('./features/sounds/SoundsPage.vue'))
+const GrammarPage=defineAsyncComponent(()=>import('./features/grammar/GrammarPage.vue'))
+const TranslationPage=defineAsyncComponent(()=>import('./features/translation/TranslationPage.vue'))
+const ReadingPage=defineAsyncComponent(()=>import('./features/reading/ReadingPage.vue'))
+const ReviewPage=defineAsyncComponent(()=>import('./features/review/ReviewPage.vue'))
+const ArticlePage=defineAsyncComponent(()=>import('./features/article/ArticlePage.vue'))
+const VideoPage=defineAsyncComponent(()=>import('./features/video/VideoPage.vue'))
+const LessonPage=defineAsyncComponent(()=>import('./features/daily/LessonPage.vue'))
+const StudyPage=defineAsyncComponent(()=>import('./features/path/StudyPage.vue'))
+const ChallengePage=defineAsyncComponent(()=>import('./features/training/ChallengePage.vue'))
 const WordCatalogue=defineAsyncComponent(()=>import('./features/vocabulary/WordCatalogue.vue'))
 const LevelLesson=defineAsyncComponent(()=>import('./features/path/LevelLesson.vue'))
 const EvaluationPage=defineAsyncComponent(()=>import('./features/training/EvaluationPage.vue'))
@@ -70,6 +65,13 @@ const skillTabs:Record<string,string[][]>={
 }
 const wordTabs=[['vocabulary','分级词库'],['words','我的单词本']]
 const menuOpen=ref(false)
+const focusMode=ref(false)
+const inPractice=computed(()=>['practice','challenge','course','lesson','study','evaluate','review','video'].includes(page.value)||section.value==='phonics')
+const challengeNumber=computed(()=>{
+  const n=Number(route.value.split('/')[2])
+  const total=section.value==='transfer'?36:section.value==='extended'?27:section.value==='unseen'?9:0
+  return Number.isInteger(n) && n>=1 && n<=total?n:0
+})
 const navIconPaths: Record<string,string> = {
   home: 'M3 10 12 3l9 7v9q0 2-2 2h-4v-7H9v7H5q-2 0-2-2Z',
   evaluate:'M5 3h14v18H5zM8 8l1 1 2-2M13 8h3M8 14l1 1 2-2M13 14h3',
@@ -99,7 +101,7 @@ const activeNav=computed(()=>page.value==='practice'?section.value:(
 const tabs=computed(()=>activeNav.value==='words'?wordTabs:skillTabs[activeNav.value] || [])
 const currentTab=computed(()=>tabs.value.find(([key])=>route.value===key || route.value.startsWith(key+'/'))?.[0])
 const pageTitle=computed(()=>page.value==='practice'?skills[skill.value]+'专项':(
-  {evaluate:'综合测评',vocabulary:'分级词库',video:'视频精听',article:'文章精读',review:'拼写复习',stats:'学习记录',clips:'每日视频课',reading:'阅读',articles:'文章库',words:'单词本'} as Record<string,string>
+  {challenge:'听懂与表达',evaluate:'综合测评',vocabulary:'分级词库',video:'视频精听',article:'文章精读',review:'拼写复习',stats:'学习记录',clips:'每日视频课',reading:'阅读',articles:'文章库',words:'单词本'} as Record<string,string>
 )[page.value] || nav.find(item=>item[0]===page.value)?.[1] || '学习路线')
 const headerTitle = computed(() => {
   if(page.value==='course')return courseUnits.find(item=>item.id===section.value)?.title || '分级课程'
@@ -168,8 +170,15 @@ const {paragraphs,showChinese,editor}=useArticle({route,failure,act,refresh,go,e
 const reading=useReading({route})
 const {wordOpen,wordPage,wordDialog,wordDraft,tokens,openWord,fillMeaning,saveWord}=
   useVocabulary({page,section,folders,failure,act,refresh,go,canGenerate:()=>engine.value.text_ready})
-const review=useReview({route,page,busy,act,due,refresh,go})
+const review=useReview({route,page,busy,act,due,refresh,go,path:daily.path})
 const {startReview,currentWord}=review
+watch([route,()=>lib.value.today],([path,today])=>{
+  if(!today || !/^words\/recall\/\d+$/.test(path))return
+  const id=Number(path.split('/')[2])
+  const word=due.value.find(w=>w.id===id)
+  if(word)startReview('',[word])
+  else if(!lib.value.words.some(w=>w.id===id))daily.path.resolve('word/'+id)
+})
 const translation=useTranslation({act,ai,activity})
 const grammar=useGrammar({lib,act,go,activity,refresh,failure})
 const {lessonData}=grammar
@@ -236,7 +245,7 @@ onBeforeUnmount(()=>{clearTimeout(messageTimer);clearInterval(pollTimer);clearIn
   stopSpeech()
   window.removeEventListener('hashchange',onHash);window.removeEventListener('pagehide',savePosition)
 })
-const videoView = reactive({...videoStudy,assign,busy,cloudConfirmed,engine,failure,folders,isFavorite,openWord,poster,savePosition,setCompleted,stamp,toggleFavorite,tokens,transcribe,translateSegment,video})
+const videoView = reactive({...videoStudy,path:daily.path,assign,busy,cloudConfirmed,engine,failure,folders,isFavorite,openWord,poster,savePosition,setCompleted,stamp,toggleFavorite,tokens,transcribe,translateSegment,video})
 const articleView = reactive({paragraphs,article,assign,busy,engine,folders,generateSpeech,isFavorite,makeQuiz,
   openWord,paragraph,quizCount,quizLevel,quizType,readAudio,readParagraph,setCompleted,showChinese,
   speechGenerating,speechPlayer,toggleFavorite,tokens,touchReading,translateSegment})
@@ -253,7 +262,7 @@ const downloadView = reactive(downloadForm)
 const editorView = reactive(editor)
 </script>
 <template>
-<div class="shell" @keydown.esc="menuOpen=false">
+<div class="shell" :class="{focused:inPractice && focusMode}" @keydown.esc="menuOpen=false">
   <aside class="sidebar">
     <a class="brand" href="#home" aria-label="灵瓜英语首页" @click="menuOpen=false"><img :src="orange" alt=""><strong>灵瓜英语</strong></a>
     <button class="menu-btn" aria-label="主菜单" aria-controls="navigation" :aria-expanded="menuOpen" @click="menuOpen=!menuOpen"><Glyph name="menu"/></button>
@@ -276,6 +285,7 @@ const editorView = reactive(editor)
         <a v-if="page!=='clips'" href="#clips"><Glyph name="play"/> 每日视频课</a>
         <a v-if="page!=='stats'" href="#stats"><Glyph name="calendar"/> 学习记录</a>
       </nav>
+      <button v-else-if="inPractice" class="plain focus-toggle" :aria-pressed="focusMode" @click="focusMode=!focusMode">{{focusMode?'退出专注':'专注模式'}}</button>
       <span v-else class="top-status"><span class="local-dot"></span>今日 {{Math.floor(todaySeconds/60)}} 分钟</span>
     </header>
     <main :class="'page-'+page" @pointerdown="touchPractice" @keydown="touchPractice" @wheel.passive="touchPractice">
@@ -286,9 +296,14 @@ const editorView = reactive(editor)
       <nav v-if="tabs.length && (page==='sounds' || page==='practice' || page==='vocabulary' || page==='reading' || ((page==='articles' || page==='words') && !['add','manage'].includes(section)))" class="subject-tabs" aria-label="学习内容">
         <a v-for="[target,label] in tabs" :key="target" :href="'#'+target" :aria-current="currentTab===target?'page':undefined">{{label}}<span v-if="target==='vocabulary'" class="word-count"> · 24,000</span><span v-if="target==='words' && due.length"> · {{due.length}} 待复习</span></a>
       </nav>
-      <PathOverview v-if="page==='home'" :path="daily.path"/>
+      <p class="panel" v-if="conflict || /未连接|未完成/.test(syncStatus)" role="alert">{{conflict?'检测到两份学习档案，已暂停同步。':syncStatus}} <a href="#stats">查看备份与恢复</a></p>
+      <PathOverview v-if="page==='home'" :path="daily.path" :videos="lib.videos" :due="due.length" @review="startReview()"/>
+      <template v-else-if="page==='challenge'">
+        <ChallengePage v-if="challengeNumber && lib.today" :key="route" :path="daily.path" :number="challengeNumber" :kind="section" :text-ready="engine.text_ready" @save="savePhrase" @practice="studyActivity=$event"/>
+        <a v-else href="#home">返回今日学习</a>
+      </template>
       <template v-else-if="page==='vocabulary'">
-        <WordCatalogue v-if="lib.today" :words="lib.words" :busy="busy" :refresh="refresh" :generate-speech="generateSpeech" :start-review="startReview"/>
+        <WordCatalogue v-if="lib.today" :words="lib.words" :path="daily.path" :busy="busy" :refresh="refresh" :generate-speech="generateSpeech" :start-review="startReview"/>
         <p v-else role="status">正在加载词库…</p>
       </template>
       <template v-else-if="page==='course'">

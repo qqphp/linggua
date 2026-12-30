@@ -33,6 +33,18 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright-core')
     await page.getByLabel('播放速度',{exact:true}).selectOption('1.25')
     assert.equal(await page.locator('video').evaluate(v=>v.playbackRate),1.25)
 
+    await practice.locator('.trouble summary').click()
+    await practice.getByRole('button',{name:'有生词',exact:true}).click()
+    await page.waitForFunction(()=>!localStorage.getItem('linggua.progress.pending'))
+    const saved=await (await page.request.get(server.url+'/api/study-progress')).json()
+    assert.equal(Object.values(saved.data.path.difficulties)[0].link,'#video/demo/'+original.subtitle[1][0]/1000)
+    await practice.getByRole('button',{name:'关字幕，复述给朋友听'}).click()
+    await practice.locator('.shadow-practice').waitFor()
+    assert.equal(await page.getByLabel('字幕显示',{exact:true}).inputValue(),'hidden')
+    await practice.getByRole('button',{name:'我已独立听懂并复述'}).click()
+    await practice.locator('.trouble summary').click()
+    await mode('精听').click()
+
     // Filtering must retain the original subtitle index for seek, translation and explanations.
     await page.getByRole('searchbox',{name:'搜索字幕'}).fill('MILK')
     assert.equal(await page.locator('.cue').count(),1)

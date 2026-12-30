@@ -47,11 +47,11 @@ const advanced=!lifeCodes.includes(lesson.code)
 const stage=life?stageEnds.findIndex(end=>index<=end):plan.value.checks.findIndex(c=>index>=c.start && index<=c.end)
 const sceneSteps=computed(()=>path.training.map(p=>p.life[index]))
 const following=computed(()=>{
-  const steps=path.journey.steps
+  const steps=path.journey.route
   const step=steps.findIndex(s=>s.link===current.link)
   return steps.slice(step+1).find(s=>!s.done || s.retry) || path.journey.next
 })
-const startHere=life && path.journey.next?.link===current.link
+const startHere=path.journey.next?.link===current.link
 const guidedNext=computed(()=>startHere?path.journey.next:following.value)
 const directory=ref<HTMLElement>()
 function remember(value:string){
@@ -73,7 +73,11 @@ const recommended=computed(()=>{
 })
 const prompt=computed(()=>recommended.value.due || recommended.value.ready && !recommended.value.result)
 const retry=computed(()=>plan.value.tasks.slice(check.value.start,check.value.end+1).find(t=>!t.result?.independent) || plan.value.tasks[check.value.start])
+const dialogueKey='dialogue/'+lesson.id
+const previousDialogue=path.log.drafts?.[dialogueKey]
 const draftKey='writing/'+lesson.code+'/'+lesson.id
+const feedbackKey=draftKey+'/feedback'
+const lastFeedback=path.log.drafts?.[feedbackKey]
 const draft=ref(path.log.drafts?.[draftKey] ?? (lesson.code==='A0'?'':path.log.drafts?.[lesson.id] || ''))
 const result=ref<HTMLElement>()
 const next=computed(()=>items.value.slice(index+1).find(t=>!t.result || t.retry) ||
@@ -81,15 +85,16 @@ const next=computed(()=>items.value.slice(index+1).find(t=>!t.result || t.retry)
 const afterCheck=computed(()=>plan.value.tasks.slice(check.value.start,check.value.end+1).find(t=>!t.result) || next.value)
 const collection=computed(()=>[...plan.value.life,...plan.value.tasks].filter(t=>path.log.drafts?.['writing/'+t.lesson.code+'/'+t.lesson.id]?.trim()))
 const portfolio=ref(false)
-const sequence=ref(false)
+const sequence=ref(false),pickLevel=ref(false)
 emit('practice',{skill,label:section.title+' · '+lesson.code+' · '+(testing?'阶段检验':lesson.title)})
 function selectLesson(event:Event){location.hash=(event.target as HTMLSelectElement).value}
 function saveDraft(value:string){
   draft.value=value
   error.value=!path.saveCourse(draftKey,'draft',value)
 }
+const self=skill===1 || (skill===3 && (life || lesson.code!=='A0'))
 function record(outcome:'hint'|'pass'|'helped'){
-  return !life && lesson.code==='A0'?path.submit(topics[index],skill,outcome,'practice'):path.saveCourse(current.id,outcome)
+  return !life && lesson.code==='A0'?path.submit(topics[index],skill,outcome,'practice'):path.saveCourse(current.id,self && outcome==='pass'?'self':outcome)
 }
 function hint(){
   if(assisted.value || done.value)return
@@ -99,6 +104,8 @@ function hint(){
 async function complete(independent:boolean){
   if(!independent)assisted.value=true
   if(!record(assisted.value?'helped':'pass')){error.value=true;return}
+  if(assisted.value)path.difficulty(current.id,lesson.title,current.link,['听辨与理解','开口表达','阅读线索','写作修改'][skill],'tip' in lesson?lesson.tip:lesson.help[2])
+  else if(path.log.difficulties?.[current.id]?.due)path.resolve(current.id)
   done.value=true
   error.value=false
   remember(next.value?.id || '')
@@ -124,11 +131,12 @@ async function complete(independent:boolean){
     </a>
   </section>
   <div v-show="!portfolio">
-    <div class="level-head">
+    <button class="plain change-level" :aria-expanded="pickLevel" @click="pickLevel=!pickLevel">{{lesson.code}} · {{pickLevel?'收起等级':'换课与测评'}}</button>
+    <div class="level-head" :class="{expanded:pickLevel}">
       <b>{{life?'零基础至 A2 跟学 · B1 至 C1 专项练习':'分级练习 · 零基础至 C1'}}</b>
       <a v-if="life || advanced" :href="testLink(stage)">综合测评 →</a>
     </div>
-    <nav class="bands" aria-label="专项等级">
+    <nav class="bands" :class="{expanded:pickLevel}" aria-label="专项等级">
       <a v-for="(band,i) in bands" :key="band" :href="first(band).link" :aria-current="band===lesson.code?'page':undefined">
         <b>{{lifeTitles[i] || band+' · '+bandNames[i]}}</b>
         <span>{{byLevel(band).filter(t=>t.result).length}} / {{byLevel(band).length}}</span>
@@ -158,12 +166,15 @@ async function complete(independent:boolean){
         <select v-if="!sequence && !testing" aria-label="选择本级练习" :value="current.link" @change="selectLesson">
           <option v-for="(t,i) in tasks" :key="t.id" :value="t.link">{{i+1}}　{{t.lesson.title}}{{t.result?'　✓':''}}</option>
         </select>
+        <details v-if="!testing && skill===3 && lastFeedback">
+          <summary>回看上次逐句批改</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{lastFeedback}}</p>
+        </details>
         <AssessmentPanel v-if="testing" :path="path" :skill="skill" :check="check" :next="afterCheck?.link" :retry="retry.link"/>
         <template v-else-if="life">
           <DialogueRoom v-if="skill===0" :unit="unit" @complete="complete" @hint="hint"/>
-          <LifeSpeaking v-else-if="skill===1" :unit="unit" :text-ready="textReady" @complete="complete" @hint="hint"/>
+          <LifeSpeaking v-else-if="skill===1" :unit="unit" :previous="previousDialogue" @transcript="path.saveCourse(dialogueKey,'draft',$event)" :text-ready="textReady" @complete="complete" @hint="hint"/>
           <StoryDesk v-else-if="skill===2" :unit="unit" @complete="complete" @hint="hint" @save="(en,zh,source,sentence)=>emit('save',en,zh,source,sentence)"/>
-          <LifeWriting v-else :unit="unit" :text-ready="textReady" :draft="draft" @draft="saveDraft" @complete="complete" @hint="hint"/>
+          <LifeWriting v-else :unit="unit" :text-ready="textReady" :draft="draft" @feedback="path.saveCourse(feedbackKey,'draft',$event)" @draft="saveDraft" @complete="complete" @hint="hint"/>
         </template>
         <template v-else-if="skill===0">
           <ListeningRoom v-show="!sequence" :active="!sequence" :lesson="base" @complete="complete" @hint="hint"/>
@@ -171,16 +182,21 @@ async function complete(independent:boolean){
         </template>
         <SpeakingStudio v-else-if="skill===1" :lesson="base" @complete="complete" @hint="hint"/>
         <ReadingDesk v-else-if="skill===2" :lesson="base" @complete="complete" @hint="hint" @save="(en,zh,source,sentence)=>emit('save',en,zh,source,sentence)"/>
-        <WritingWorkshop v-else :text-ready="textReady" :draft="draft" :lesson="base" @draft="saveDraft" @complete="complete" @hint="hint"/>
+        <WritingWorkshop v-else :text-ready="textReady" :draft="draft" :lesson="base" @feedback="path.saveCourse(feedbackKey,'draft',$event)" @draft="saveDraft" @complete="complete" @hint="hint"/>
         <div v-if="done && !sequence" ref="result" role="status" class="finish">
-          <div><strong>{{assisted?'在帮助下完成':'本题已独立完成'}}</strong><small>{{assisted?'明天试试不看提示。':'本级已完成 '+tasks.filter(t=>t.result).length+' / '+tasks.length+' 题'}}</small></div>
-          <a v-if="life && guidedNext" :href="guidedNext.link">下一步 · {{guidedNext.title}} <Glyph name="next"/></a>
+          <div><strong>{{assisted?'在帮助下完成':self?'已完成自评 · 待换题验证':'本题已独立完成'}}</strong><small>{{assisted?'明天试试不看提示。':'本级已完成 '+tasks.filter(t=>t.result).length+' / '+tasks.length+' 题'}}</small></div>
+          <a v-if="(life || startHere) && guidedNext" :href="guidedNext.link">下一步 · {{guidedNext.title}} <Glyph name="next"/></a>
           <a v-else-if="life" href="#evaluate">查看综合测评 →</a>
           <a v-else-if="check.ready && !check.result" :href="check.link">本阶段练完了，独立检验 →</a>
           <a v-else-if="next" :href="next.link">下一题 · {{next.lesson.title}} <Glyph name="next"/></a>
           <a v-else href="#stats">查看学习记录 →</a>
         </div>
         <a v-if="life && !done && path.journey.next && path.journey.next.link!==current.link" class="phone-resume" :href="path.journey.next.link">跟学 · {{path.journey.next.title}} →</a>
+        <div v-if="!testing && (life || advanced)" class="actions">
+          <a :href="life?'#challenge/transfer/'+(index+1):'#challenge/extended/'+(index-plan.checks[6].start+1)">{{life?'换个场景，试试能否自己说':'连续精听与复述'}} →</a>
+          <button class="plain" @click="path.difficulty(current.id,lesson.title,current.link,skills[skill]+'需巩固',life?unit.tip:base.help[2])">加入薄弱点</button>
+          <small v-if="path.log.difficulties?.[current.id]?.due">已安排复习</small>
+        </div>
         <p v-if="error" role="alert">保存失败，请检查本地存储。</p>
       </div>
       <aside v-if="testing" class="paper milestones">
@@ -265,4 +281,6 @@ a{text-decoration:none}
 @media(max-width:940px){.bands{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:920px){.workspace-grid{grid-template-columns:minmax(0,1fr)}.desk select{display:block}aside{display:none}}
 @media(max-width:680px){.bands{gap:6px}.bands a{padding:6px 2px;font-size:13px}header svg{width:41px}header{gap:9px;flex-wrap:wrap}header h2{font-size:20px}.count{display:none}header button{font-size:12px;padding:6px 9px}}
+.change-level{display:none}
+@media(max-width:680px){.change-level{display:block;padding:5px 0 10px;font-size:13px}.bands:not(.expanded),.level-head:not(.expanded){display:none}header{margin-bottom:6px}.steps{margin-bottom:9px}.desk{gap:9px}}
 </style>

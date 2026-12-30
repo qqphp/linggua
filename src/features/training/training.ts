@@ -2,7 +2,7 @@ import levels from '../../../linggua/course.json'
 import {lifeUnits} from './life'
 import {scenes} from '../path/scenes'
 import {topics,units,unitSize} from '../path/units'
-import {drills,taskId,type Log} from '../path/progress'
+import {drills,needsReview,taskId,type Log} from '../path/progress'
 import recordings from './listening.json'
 import {grammarAudioPath} from '../grammar/audio'
 
@@ -61,7 +61,7 @@ export function trainingPlan(log:Log,today:string,skill:number){
     const result=lesson.code==='A0'?log.practice?.[taskId(topics[index],skill)]:log.course?.[id]
     const assisted=log.assisted[lesson.code==='A0'?'practice:'+taskId(topics[index],skill):id]
     return {lesson,id,link:lessonLink(skill,lesson),index,result,assisted,
-      retry:!!result && !result.independent && result.date<today}
+      retry:needsReview(result,today)}
   })
   const checks=tasks.filter(t=>t.lesson.checkpoint).map((end,stage)=>{
     const code=end.lesson.code
@@ -76,7 +76,7 @@ export function trainingPlan(log:Log,today:string,skill:number){
     const id='life/'+drills[skill]+'/'+lesson.id
     const result=log.course?.[id]
     return {lesson,id,link:'#practice/'+drills[skill]+'/life/'+lesson.id.slice(-2),index:lesson.index,
-      result,assisted:log.assisted[id],retry:!!result && !result.independent && result.date<today}
+      result,assisted:log.assisted[id],retry:needsReview(result,today)}
   })
   const pending=checks.find(c=>c.due) || checks.find(c=>c.ready && !c.result)
   return {tasks,life,checks,pending,next:tasks.find(t=>t.retry) || tasks.find(t=>!t.result),

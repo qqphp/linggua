@@ -64,3 +64,8 @@
   .sidebar nav a{min-height:40px;padding-block:9px}
   .nav-divider{margin-top:6px;padding-top:10px}
 }
+.shell.focused{grid-template-columns:minmax(0,1fr)}
+.focused .sidebar,.focused .subject-tabs,.focused .training aside,.focused .training .bands,.focused .training .level-head,.focused .training .change-level{display:none}
+.focused .training .workspace-grid{grid-template-columns:minmax(0,1fr)}
+.focused main{width:100%;max-width:1100px;margin:auto}
+.focus-toggle{margin-left:auto;flex:none}

@@ -76,6 +76,50 @@ export const coaching:Record<string,[frame:string,revision:string]>={
   'C1/evidence':['讨论对象 → 分别转述顾虑 → 留给当事人的问题','检查转述中的确定程度。受访者能否自然地给出与你预期完全不同的解释？']
 }
 
+// Fixed beginner prompts have a few checkable features. Open writing remains self-assessed.
+const intent:[RegExp,string][]=[
+  [/^(?:hi|hey|hello|good (?:morning|evening|afternoon))[,! ]+\s*(?!hi\b|hello\b|hey\b)[a-z]+/i,'先写问候语，后面加上同学的名字。'],
+  [/^(?:i am|i'm|my name is|my name's|call me) [a-z]+/i,'用一句话介绍你的名字。'],
+  [/\b(?:friend|classmate|buddy)\b/i,'说明你在介绍哪位朋友。'],
+  [/\b(?:feel|feeling|happy|sad|tired|fine|excited|great|good|bad|nervous|angry|okay|ok|bored|hungry|sleepy|busy|well)\b/i,'补上描述心情或感受的词。'],
+  [/\b(?:from|hometown|born in|grew up in)\b/i,'写出来自哪里。'],
+  [/\bcups?\b/i,'你需要几只杯子？'],
+  [/\b(?:tea|coffee|milk|water|juice|latte|cocoa|soda|cola|lemonade)\b/i,'告诉对方想喝哪种饮品。'],
+  [/\b(?:rolls?|bread|buns?)\b/i,'写出想要的面包和数量。'],
+  [/\b(?:how much|cost|price)\b/i,'尝试问价，例如 How much …?'],
+  [/\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon|midnight|\d+)\b/i,'加上具体的时间。'],
+  [/\bschool\b/i,'告诉朋友怎样去学校。'],
+  [/\bpark\b/i,'写清约在公园以及碰面时间。'],
+  [/\b[a-z](?:[- .][a-z]){1,}\b/i,'试着用连字符逐个拼出姓氏，例如 L-I。'],
+  [/555[- ]?0100/,'请只用题目里的练习号码 555-0100。'],
+  [/\b(?:mother|father|sister|brother|son|daughter|cousin|parent|grand\w+|aunt|uncle|dad|mom|mum|wife|husband)\b/i,'先介绍一位家人，再说说对方的爱好。'],
+  [/\b(?:get up|wake|rise|morning)\b/i,'补上平日起床的时间。'],
+  [/\b(?:apple|banana|orange|kiwi|grape|pear|peach|berr|mango|cherr|melon|lemon|plum|fruit)/i,'写出两种水果和需要的数量。'],
+  [/\b(?:drink|water|juice|tea|milk|coffee|soda|cola|beer|wine|lemonade)/i,'别忘了写出想要的饮料。'],
+  [/\b(?:sizes?|medium|small|large|xs|s|m|l|xl|xxl|\d+)\b/i,'补上你需要的尺码。'],
+  [/\b(?:station|terminal|stop)\b/i,'告诉对方你想去哪一个车站。'],
+  [/\b(?:tickets?|seats?|fare|pass)\b/i,'告诉售票员要买几张票。'],
+  [/\b(?:sat|saturday)s?\b/i,'问一下图书馆周六是否开放。'],
+  [/\b(?:with|together|friend|partner|family)\b/i,'说说你常和谁一起做这件事。'],
+  [/\b(?:yes|sure|great|sounds|love|see you|okay|ok|count me in)\b/i,'记得写第二条消息，接受邀请并确认时间。'],
+  [/\bwindow\w*\b/i,'记得询问是否有靠窗的位置。'],
+  [/\b(?:nights?|stay|check out)\b/i,'告诉前台你打算住几晚。'],
+  [/\b(?:platform|track|gate)\b/i,'说明原站台和新站台的变化。'],
+  [/\b(?:bag\w*|luggage|suitcase\w*|backpack|carry-on|check in)\b/i,'补上托运或随身携带的物品。'],
+  [/\b(?:sorry|apolog\w+|forgive|regret)\b/i,'先为临时改约道歉。'],
+  [/\b(?:headphones?|ear\w+|buds?|sound|side|left|right|audio)\b/i,'告诉客服是哪一边的耳机有问题。'],
+  [/\b(?:bag|backpack|suitcase|purse|satchel|handbag|rucksack|tote)\b/i,'描述丢失的包，方便对方寻找。'],
+  [/\b(?:appointment|see|book|doctor|available|visit|come in)\b/i,'说明你想预约，并给出可选时间。'],
+  [/\b(?:repair|fix|broken|broke|leak\w*|work\w*|problem|wrong|help|send|check|stopped)\b/i,'说明故障，或明确请求房东报修。'],
+  [/\b(?:leave|instead|if|otherwise|alternatively|or)\b/i,'如果无法按时配送，可以怎么办？'],
+  [/\b(?:with|together|we|our|friend\w*|family)\b/i,'回忆一下当时是和谁出行的。'],
+  [/\b(?:rain\w*|weather|wet|storm\w*)\b/i,'记得为下雨准备另一个方案。']
+]
+export function intentTip(id:string,draft:string){
+  const rule=id.startsWith('life-')?intent[Number(id.slice(5))-1]:undefined
+  return rule && !rule[0].test(draft.trim().replaceAll('’',"'"))?rule[1]:''
+}
+
 export function wordCount(text:string){
   return text.match(/\p{Script=Latin}+(?:['’-]\p{Script=Latin}+)*/gu)?.length || 0
 }

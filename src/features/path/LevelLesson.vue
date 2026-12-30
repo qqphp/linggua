@@ -27,7 +27,7 @@ function assist(){
 }
 function finish(){
   const textOnly=stage===0 && !heard.value
-  if(!path.saveCourse(task.id,textOnly?'text':supported.value?'helped':'pass'))return
+  if(!path.saveCourse(task.id,textOnly?'text':supported.value?'helped':stage===2 || stage===4?'self':'pass'))return
   emit('practice')
   if(stage<4 && !task.retry)location.hash=item.tasks[stage+1].link
   else{done.value=true;window.scrollTo(0,0)}
@@ -36,6 +36,19 @@ function finish(){
 const slow=ref(false),heard=ref(false),failed=ref(false),guide=ref(false)
 const clip={video:unit.video,line:{start:unit.start,end:unit.end,en:unit.guide,zh:'',tip:''},lines:[]}
 const playable=computed(()=>!failed.value && videos.some(v=>v.id===unit.video && v.duration>=unit.end))
+const retellKey='retell/'+unit.id
+const retelling=ref(!!path.log.difficulties?.[retellKey]?.due)
+const longHeard=ref(false),longFailed=ref(false)
+const shortPlayer=ref<InstanceType<typeof ScenePlayer>>(),longPlayer=ref<InstanceType<typeof ScenePlayer>>()
+const summary=ref(path.log.drafts?.[retellKey] || '')
+const minutes=level.code==='C1'?3:level.code==='B2'?2:1
+const longer=computed(()=>({...clip,line:{...clip.line,end:Math.min(
+  (videos.find(v=>v.id===unit.video)?.duration || 0)-.1,unit.start+minutes*60)}}))
+function toggleRetell(){
+  shortPlayer.value?.stop()
+  longPlayer.value?.stop()
+  retelling.value=!retelling.value
+}
 const captions=ref('')
 async function showGuide(){
   assist()
@@ -97,7 +110,7 @@ function saveDraft(){
   <h2>{{unit.checkpoint?'综合练习 · ':''}}{{unit.title}}</h2>
   <nav aria-label="主题进度">
     <a v-for="t in item.tasks" :key="t.id" :href="t.link" :aria-current="t.index===stage?'step':undefined">
-      <small>{{path.log.course?.[t.id]?'✓':t.index+1}}</small>{{t.name}}
+      <small>{{path.log.course?.[t.id]?.textOnly?'待补听':path.log.course?.[t.id]?'✓':t.index+1}}</small>{{t.name}}
     </a>
   </nav>
   <section class="panel stack">
@@ -109,7 +122,7 @@ function saveDraft(){
         <h3>{{level.code}} 自测 · 试试不用提示</h3>
         <p>{{level.challenge}}</p><a href="#videos">去视频库挑选新素材 →</a>
       </template>
-      <a v-if="task.retry" class="start-btn" :href="path.start">继续学习</a>
+      <a v-if="task.retry" class="start-btn" :href="path.journey.next?.link || '#home'">继续学习</a>
       <a v-else-if="path.course.items[position].next" class="start-btn" :href="path.course.items[position].next!.link">补完本主题</a>
       <a v-else-if="next" class="start-btn" :href="(next.next || next.tasks[0]).link">{{next.unit.level.code}} · {{next.unit.title}} →</a>
       <a v-else href="#home" class="start-btn">回到学习路线</a>
@@ -143,7 +156,28 @@ function saveDraft(){
         <h3>{{question[0]}}</h3>
         <template v-if="playable">
           <small v-if="unit.checkpoint">先不看画面，听完新片段再回答。</small>
-          <ScenePlayer :clip="clip" :blind="unit.checkpoint && !guide" :slow="slow" @heard="heard=true" @failed="failed=true"/>
+          <template v-if="['B1','B2','C1'].includes(level.code) && longer.line.end>unit.start+45">
+            <button class="plain" @click="toggleRetell">{{retelling?'收起长段复述':'挑战原声盲听与复述 · 约 '+minutes+' 分钟'}}</button>
+            <div v-if="retelling" class="stack support">
+              <p>先不看字幕，听完用自己的话说出主旨、两个细节{{minutes>1?'和说话人的立场':''}}。</p>
+              <ScenePlayer v-if="!longFailed" ref="longPlayer" :clip="longer" blind :disabled="recording" @play="shortPlayer?.stop()" @heard="longHeard=true" @failed="longFailed=true"/>
+              <p v-else role="alert">当前视频无法播放，请检查本机素材。</p>
+              <div v-if="longHeard" class="stack">
+                <div class="actions">
+                  <button class="secondary" :disabled="busy && !recording" @click="longPlayer?.stop();record()">{{recording?'停止录音':'录一段 30 秒口述'}}</button>
+                  <audio v-if="audio" ref="recordedPlayer" controls :src="audio"/>
+                </div>
+                <p v-if="failure" role="alert">{{failure}}</p>
+                <textarea v-model="summary" lang="en" aria-label="长段复述" rows="3" placeholder="写下你刚才说的内容，明天再试一次…" @input="path.saveCourse(retellKey,'draft',summary)"/>
+                <small>只保存文字，录音留在本页。重听核对事实后自评。</small>
+                <div class="actions">
+                  <button :disabled="recording" @click="path.difficulty(retellKey,unit.title,'#course/'+unit.id+'/0','原声复述',summary)">明天再练</button>
+                  <button v-if="path.log.difficulties?.[retellKey]?.due" class="plain" :disabled="recording" @click="path.resolve(retellKey)">已安排 · 我已能独立复述</button>
+                </div>
+              </div>
+            </div>
+          </template>
+          <ScenePlayer ref="shortPlayer" :disabled="recording" @play="longPlayer?.stop()" :clip="clip" :blind="unit.checkpoint && !guide" :slow="slow" @heard="heard=true" @failed="failed=true"/>
           <div class="actions">
             <button class="secondary" :aria-pressed="slow" @click="slow=!slow;if(slow)assist()">{{slow?'恢复原速':'慢速 0.75×'}}</button>
             <button v-if="!guide" class="plain" @click="showGuide">查看英文提示</button>

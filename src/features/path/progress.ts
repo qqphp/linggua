@@ -23,12 +23,41 @@ export function assess(previous:Assessment|undefined,score:number,date:string):A
     due:confirmed?'':next.toLocaleDateString('sv-SE')}
 }
 
+export type Evidence='pass'|'helped'|'self'|'text'|'transfer'
+export interface CourseResult {
+  independent:boolean;date:string;textOnly?:boolean;first?:boolean
+  evidence?:Evidence;attempts?:number;due?:string;level?:number
+}
+export interface Difficulty {
+  label:string;link:string;reason:string;detail:string;date:string;due:string;count:number
+}
+export function afterDays(date:string,days:number){
+  const next=new Date(date+'T12:00:00')
+  next.setDate(next.getDate()+days)
+  return next.toLocaleDateString('sv-SE')
+}
+export function courseResult(last:CourseResult|undefined,evidence:Evidence,date:string):CourseResult{
+  if(evidence==='text' && last && !last.textOnly)return last
+  const independent=evidence==='pass'||evidence==='transfer'
+  const promoted=last && !last.textOnly && last.date<date && (!last.due || last.due<=date)
+  const level=(independent || evidence==='self')?Math.min((last?.level||0)+(promoted?1:0),intervals.length):0
+  const due=evidence==='text'||level===intervals.length?'':afterDays(date,intervals[level])
+  return {independent,date,evidence,textOnly:evidence==='text',first:last?.first??last?.independent??independent,
+    attempts:(last?.attempts??(last?1:0))+1,level,due:independent && last?.independent && !promoted && last.due!==undefined?last.due:due}
+}
+export function needsReview(result:CourseResult|undefined,date:string){
+  if(!result || result.textOnly)return false
+  return result.due!==undefined?!!result.due && result.due<=date:!result.independent && result.date<date
+}
+
 export type Log = {
+  difficulties?:Record<string,Difficulty>
+  startBand?:string
   assessments?:Record<string,Assessment>
   results:Record<string,Result>
   assisted:Record<string,boolean>
   days:Record<string,number>
-  course?:Record<string,{independent:boolean;date:string;textOnly?:boolean}>
+  course?:Record<string,CourseResult>
   drafts?:Record<string,string>
   practice?:Record<string,{independent:boolean;date:string}>
 }
@@ -55,14 +84,14 @@ export function coursePlan<T extends {id:string}>(log:Log,units:T[],date:string)
     const tasks=courseSteps.map((name,index)=>{
       const id=unit.id+'/'+index
       const result=log.course?.[id]
-      return {id,unit,index,name,result,link:'#course/'+id,retry:!!result && !result.independent && !result.textOnly && result.date<date}
+      return {id,unit,index,name,result,link:'#course/'+id,retry:needsReview(result,date)}
     })
     const next=tasks.find(t=>t.retry) || tasks.find(t=>!t.result)
-    return {unit,tasks,next,count:tasks.filter(t=>t.result).length}
+    return {unit,tasks,next,count:tasks.filter(t=>t.result && !t.result.textOnly).length}
   })
   const tasks=items.flatMap(item=>item.tasks)
   return {items,next:tasks.find(t=>t.retry) || tasks.find(t=>!t.result),total:tasks.length,
-    completed:tasks.filter(t=>t.result).length,independent:tasks.filter(t=>t.result?.independent).length}
+    pendingAudio:tasks.filter(t=>t.result?.textOnly),completed:tasks.filter(t=>t.result && !t.result.textOnly).length,independent:tasks.filter(t=>t.result?.independent).length}
 }
 
 export const intervals=[1,3,7,14]

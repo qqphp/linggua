@@ -3,7 +3,7 @@ import {onBeforeUnmount,onMounted,ref,watch} from 'vue'
 import Glyph from '../../../components/Glyph.vue'
 import {useRecording} from '../../sounds/useRecording'
 
-const props=defineProps<{target?:string;dialogue?:boolean;disabled?:boolean}>()
+const props=defineProps<{target?:string;dialogue?:boolean;disabled?:boolean;voiceMode?:boolean}>()
 const emit=defineEmits<{stop:[];transcript:[text:string]}>()
 interface Feedback {
   text:string
@@ -48,6 +48,7 @@ watch([audio,()=>props.target],()=>{
   request?.abort()
   checking.value=false
   result.value=undefined
+  if(props.voiceMode && audio.value && !document.hidden)void check()
 })
 onMounted(()=>document.addEventListener('visibilitychange',pauseHidden))
 onBeforeUnmount(()=>{
@@ -56,6 +57,7 @@ onBeforeUnmount(()=>{
   pause()
 })
 async function check(){
+  if(checking.value)return
   const controller=request=new AbortController()
   const signal=controller.signal
   checking.value=true
@@ -74,6 +76,7 @@ async function check(){
     if(signal.aborted)return
     if(!response.ok){failure.value=feedback.detail || '本地识别暂不可用。';return}
     result.value=feedback
+    if(props.voiceMode && feedback.text)emit('transcript',feedback.text)
   }catch{
     if(!signal.aborted)failure.value='无法读取这段录音或连接本机服务，请重录后再试。'
   }finally{
@@ -93,7 +96,7 @@ async function check(){
   <template v-if="audio && !recording">
     <div class="row">
       <audio ref="recordedPlayer" :src="audio" controls aria-label="回听我的回答" @play="emit('stop');sample?.pause()"/>
-      <button v-if="!result" :disabled="busy || checking || disabled" @click="check">{{checking?'本机识别中…':'AI 发音检测'}}</button>
+      <button v-if="!result" :disabled="busy || checking || disabled" @click="check">{{checking?'本机识别中…':'听听系统识别出了什么'}}</button>
     </div>
     <small v-if="!result">本地 Vosk 模型首次使用可能需下载约 40 MB。录音不会发给云端。</small>
     <div v-else class="feedback" role="status">

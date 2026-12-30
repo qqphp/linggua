@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import {computed,nextTick,ref} from 'vue'
+import {computed,nextTick,onBeforeUnmount,ref} from 'vue'
 import Glyph from '../../../components/Glyph.vue'
 import {api} from '../../../api'
 import {useClip} from '../../daily/useClip'
 import type {LifeUnit} from '../life'
 import PronunciationCoach from './PronunciationCoach.vue'
 
-const {unit,textReady}=defineProps<{unit:LifeUnit;textReady:boolean}>()
-const emit=defineEmits<{complete:[independent:boolean];hint:[]}>()
+const {unit,textReady,previous}=defineProps<{unit:LifeUnit;textReady:boolean;previous?:string}>()
+const emit=defineEmits<{complete:[independent:boolean];hint:[];transcript:[value:string]}>()
 interface Reply {reply:string;zh:string;feedback:string;example:string}
 const exchanges=ref<(Reply & {answer:string})[]>([])
 const draft=ref(''),failure=ref('')
+const voiceMode=ref(false)
+let active=true
+onBeforeUnmount(()=>{active=false})
+const prompt=['请追问一个具体细节','请合理改变一个条件，让学生再次回应','请换一种问法核对对方的意思']
 const ai=ref(false),sending=ref(false),done=ref(false)
 const round=ref(0),total=unit.lines.length/2
 const checked=ref(false),shown=ref(false),helped=ref(false)
@@ -60,13 +64,16 @@ async function send(){
   stop()
   coach.value?.pause()
   const turns=exchanges.value.slice(-4).map(t=>'B '+t.answer+'\nA '+t.reply).join('\n')
-  const context=unit.code+' · '+unit.title+'。'+unit.goal+' 你扮演 A，学生扮演 B。开场白 A '+unit.lines[0].en+'\n'+turns.slice(-2300)
+  const context=unit.code+' · '+unit.title+'。'+unit.goal+' 你扮演 A，学生扮演 B。'+prompt[Math.floor(Math.random()*prompt.length)]+'。开场白 A '+unit.lines[0].en+'\n'+turns.slice(-2300)
   sending.value=true
   failure.value=''
   try{
     const reply=await api<Reply>('help',{kind:'dialogue',text,context})
+    if(!active)return
     exchanges.value.push({...reply,answer:text})
+    emit('transcript',exchanges.value.map(t=>'我 · '+t.answer+'\n对方 · '+t.reply+'\n建议 · '+t.feedback).join('\n\n'))
     draft.value=''
+    if(voiceMode.value && ai.value && !document.hidden)await listen()
   }catch(e){failure.value=(e as Error).message}
   finally{sending.value=false}
 }
@@ -74,18 +81,21 @@ async function send(){
 
 <template>
 <section class="life-speaking" aria-label="情景对话">
-  <p v-if="done" role="status">你已完成 {{ai?exchanges.length:total}} 轮对话。试着把这段话用在生活中。</p>
+  <p v-if="done" role="status">你已完成 {{ai?exchanges.length:total}} 轮对话（自评）。试着把这段话用在生活中。</p>
   <template v-else>
     <div class="modes" role="group" aria-label="口语模式">
       <button :disabled="locked" :aria-pressed="!ai" @click="mode(false)">引导对话</button>
       <button :disabled="locked" :aria-pressed="ai" @click="mode(true)">AI 自由对话</button>
     </div>
+    <details v-if="previous && !exchanges.length"><summary>回顾上次 AI 对话与修改建议</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{previous}}</p></details>
+    <small v-if="ai && textReady">发送后将回答与建议保存到本机学习档案。录音不会保存在档案中。</small>
     <p v-if="ai && !textReady" class="note">需要配置<a href="#settings">文字模型</a>才能让 AI 接话。你可以切回引导对话，录音和发音检测都能在本机完成。</p>
     <template v-else>
       <div class="row">
         <h3>{{ai?'按自己的想法回答':'听对方说，再接一句'}}</h3>
         <small>{{ai?'已交流 '+exchanges.length+' 轮':'第 '+(round+1)+' / '+total+' 轮'}}</small>
       </div>
+      <label v-if="ai"><input type="checkbox" v-model="voiceMode"> 语音对练 · 录完自动本机识别，确认后发送，自动朗读回复</label>
       <details v-if="ai && last">
         <summary>查看前面的对话</summary>
         <p lang="en">A　{{unit.lines[0].en}}</p>
@@ -101,8 +111,8 @@ async function send(){
       </div>
       <div class="partner">
         <small>A · 对方</small>
-        <strong lang="en">{{partner.en}}</strong>
-        <p>{{partner.zh}}</p>
+        <details v-if="ai && voiceMode" :key="exchanges.length"><summary>查看对方的话</summary>{{partner.en}} · {{partner.zh}}</details>
+        <template v-else><strong lang="en">{{partner.en}}</strong><p>{{partner.zh}}</p></template>
       </div>
       <audio v-if="sentence.src" ref="player" :src="sentence.src" preload="metadata"/>
       <div class="row">
@@ -119,7 +129,7 @@ async function send(){
       </div>
       <p v-if="!ai && (checked || shown)" class="note">{{unit.tip}}</p>
       <PronunciationCoach ref="coach" :key="ai?'chat'+exchanges.length:round" :target="ai?'':model.en"
-        :dialogue="ai" :disabled="sending" @stop="stop" @transcript="draft=$event"/>
+        :dialogue="ai" :voice-mode="ai && voiceMode" :disabled="sending" @stop="stop" @transcript="draft=$event"/>
       <template v-if="ai">
         <label>先开口回答，再确认英文文字
           <textarea v-model="draft" lang="en" :disabled="sending" maxlength="1000" rows="2" placeholder="输入英文，或录音检测后填入识别结果"></textarea>
@@ -134,7 +144,7 @@ async function send(){
         <small v-else>如果刚才只打了字，打开前面的对话，把自己的回答大声说一遍，再确认完成。</small>
       </template>
       <template v-else>
-        <small>{{checked?'对照示范，意思相同也可以。发音检测只比较示范中的用词。':'先按中文意思说一句。录音后可检测跟读，或直接开口再核对。'}}</small>
+        <small>{{checked?'对照示范，意思相同也可以。发音检测只比较示范中的用词。':'先按中文意思说一句，录音可选。完成后记录口语自评。'}}</small>
         <button v-if="!checked" :disabled="locked" @click="checked=true">说好了，核对示范</button>
         <button v-else :disabled="locked" @click="next">{{round+1===total?'完成情景对话':'下一轮'}}<Glyph name="next"/></button>
       </template>

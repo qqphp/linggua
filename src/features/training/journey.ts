@@ -1,4 +1,4 @@
-import {drills,type Log} from '../path/progress'
+import {drills,needsReview,type Log} from '../path/progress'
 import {bands,bandNames,type trainingPlan} from './training'
 import {lifeUnits,lifeModes} from './life'
 import phonics from './phonics.json'
@@ -12,7 +12,7 @@ export function journeyPlan(log:Log,plans:ReturnType<typeof trainingPlan>[],toda
   const spelling=phonics.map((item,i)=>{
     const id='phonics/'+(i+1)
     const result=log.course?.[id]
-    return {...item,id,result,link:phonicsLink(i),retry:!!result && !result.independent && result.date<today}
+    return {...item,id,result,link:phonicsLink(i),retry:needsReview(result,today)}
   })
   const stages=plans[0].checks.map((check,i)=>{
     const life=i<stageEnds.length
@@ -29,21 +29,56 @@ export function journeyPlan(log:Log,plans:ReturnType<typeof trainingPlan>[],toda
     const count=parts.filter(c=>c.result).length
     const passed=parts.every(c=>c.result && !c.result.due)
     return {life,start,end,parts,ready,due,count,passed,title,link:testLink(i),
+      first:parts.reduce((sum,c)=>sum+(c.result?.first||0),0),
+      nextDate:parts.map(c=>c.result?.due).filter(Boolean).sort()[0],
       score:parts.reduce((sum,c)=>sum+(c.result?.score||0),0)}
   })
-  const steps=lifeUnits.flatMap((unit,i)=>{
-    const items=plans.map((p,k)=>{
-      const t=p.life[i]
-      return {mode:lifeModes[k],name:unit.title,link:t.link,retry:t.retry,done:!!t.result}
-    })
+  type Step={mode:string;name:string;link:string;title:string;retry:boolean;done:boolean;band:string;scene?:number}
+  const route:Step[]=[]
+  function add(mode:string,name:string,link:string,band:string,scene?:number){
+    const r=log.course?.[link.slice(1)]
+    route.push({title:mode+' · '+name,mode,name,link,band,scene,retry:needsReview(r,today),done:!!r})
+  }
+  function exam(i:number){
+    const stage=stages[i]
+    route.push({title:'综合测评 · '+stage.title,mode:'综合测评',name:stage.title,link:stage.link,
+      retry:stage.due,done:stage.count===4,band:bands[Math.max(0,i-3)]})
+    add('陌生材料',stage.title,'#challenge/unseen/'+(i+1),bands[Math.max(0,i-3)])
+  }
+  const start=Math.max(0,bands.indexOf(log.startBand||'A0'))
+  for(let i=0;i<lifeUnits.length;i++){
+    const unit=lifeUnits[i]
     if(i%2===0){
       const lesson=spelling[i/2]
-      items.unshift({mode:'自然拼读',name:lesson.title,link:lesson.link,retry:lesson.retry,done:!!lesson.result})
+      route.push({mode:'自然拼读',name:lesson.title,title:'自然拼读 · '+lesson.title,link:lesson.link,retry:lesson.retry,
+        done:!!lesson.result,band:unit.code,scene:i})
     }
-    const stage=stages.find(s=>s.life && s.end===i)
-    if(stage)items.push({mode:'综合测评',name:stage.title,link:stage.link,retry:stage.due,done:stage.count===4})
-    return items.map(t=>({...t,title:t.mode+' · '+t.name}))
-  })
-  const next=steps.find(t=>t.retry) || steps.find(t=>!t.done)
-  return {stages,spelling,steps,next,done:steps.filter(t=>t.done).length}
+    plans.forEach((plan,k)=>{
+      const t=plan.life[i]
+      route.push({title:lifeModes[k]+' · '+unit.title,mode:lifeModes[k],name:unit.title,link:t.link,band:unit.code,
+        scene:i,retry:t.retry,done:!!t.result})
+    })
+    add('换个场景',unit.title,'#challenge/transfer/'+(i+1),unit.code,i)
+    const s=stageEnds.indexOf(i)
+    if(s>=0)exam(s)
+  }
+  for(let s=6;s<stages.length;s++){
+    const stage=stages[s]
+    for(let i=stage.start;i<=stage.end;i++){
+      const lesson=plans[1].tasks[i].lesson
+      add('连续精听',lesson.title,'#challenge/extended/'+(i-stages[6].start+1),lesson.code)
+      plans.forEach((p,k)=>{
+        const t=p.tasks[i]
+        route.push({title:t.lesson.code+' · '+t.lesson.title,mode:['精听与听写','角色对话','分级精读','实用写作'][k],
+          name:t.lesson.title,link:t.link,retry:t.retry,done:!!t.result,band:lesson.code})
+      })
+    }
+    exam(s)
+  }
+  const steps=route.filter(t=>!t.link.startsWith('#challenge') && bands.indexOf(t.band)<3)
+  const active=route.filter(t=>bands.indexOf(t.band)>=start)
+  const due=route.filter(t=>t.retry)
+  const next=due[0] || active.find(t=>!t.done)
+  return {stages,spelling,steps,next,route,due,active,done:steps.filter(t=>t.done).length}
+
 }

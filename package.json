@@ -6,7 +6,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "test": "node --test tests/*.test.mjs",
     "test:render": "node tests/architecture-render.cjs",
-    "test:browser": "node tests/path-browser.cjs && node tests/practice-browser.cjs && node tests/assessment-browser.cjs && node tests/life-browser.cjs && node tests/course-browser.cjs && node tests/catalogue-browser.cjs && node tests/daily-browser.cjs && node tests/architecture-browser.cjs && node tests/word-learning-browser.cjs && node tests/vocabulary-browser.cjs && node tests/video-study-browser.cjs && node tests/audio-player.cjs && node tests/reading-browser.cjs && node tests/voice-picker.cjs && node tests/request-logs-browser.cjs && node tests/captions-browser.cjs && node tests/caption-tracks-browser.cjs && node tests/navigation-browser.cjs"
+    "test:browser": "node tests/path-browser.cjs && node tests/practice-browser.cjs && node tests/assessment-browser.cjs && node tests/life-browser.cjs && node tests/course-browser.cjs && node tests/catalogue-browser.cjs && node tests/daily-browser.cjs && node tests/architecture-browser.cjs && node tests/word-learning-browser.cjs && node tests/vocabulary-browser.cjs && node tests/video-study-browser.cjs && node tests/audio-player.cjs && node tests/reading-browser.cjs && node tests/voice-picker.cjs && node tests/request-logs-browser.cjs && node tests/captions-browser.cjs && node tests/caption-tracks-browser.cjs && node tests/navigation-browser.cjs && node tests/learning-browser.cjs"
   },
   "dependencies": {
     "markdown-it": "^15.2.1",

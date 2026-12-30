@@ -7,7 +7,11 @@ import {skills,topics,units,unitSize} from './units'
 import {drillLink,drills,taskId} from './progress'
 import type {PathState} from './usePath'
 
-const {path}=defineProps<{path:PathState}>()
+import type {Video} from '../../api'
+import {lifeUnits} from '../training/life'
+import {bands,bandNames} from '../training/training'
+const {path,videos,due}=defineProps<{path:PathState;videos:Video[];due:number}>()
+defineEmits<{review:[]}>()
 const review=computed(()=>path.start==='#study/review')
 const next=computed(()=>path.practice.retry[0] || path.practice.remaining[0])
 const complete=computed(()=>path.start==='#stats')
@@ -18,13 +22,31 @@ const unit=computed(()=>Math.floor(index.value/unitSize))
 const stage=computed(()=>path.plan.stages[index.value])
 const title=computed(()=>review.value?'回忆一下 · '+topic.value.title:graduated.value?path.recommended?.lesson.title || '本轮学习完成':topic.value.title)
 const journey=computed(()=>path.journey)
+const scene=computed(()=>journey.value.next?.scene)
+const goal=computed(()=>scene.value===undefined?journey.value.next?.name:lifeUnits[scene.value].goal.replace(/。$/,''))
+const pendingTests=computed(()=>journey.value.stages.filter(s=>s.count===4 && !s.passed))
+const training=computed(()=>{
+  const {next,due,active}=journey.value
+  if(!next)return []
+  return [next,...due.filter(t=>t.link!==next.link),...active.filter(t=>!t.done && t.link!==next.link)].slice(0,4)
+})
+const clip=computed(()=>{
+  const matches=['morning','morning','table','sky','terrace','bill','size','size','bill','tour','taxi','tour',
+    'airport','hotel','terrace','morning','pay','table','clothes','subway','gate','checkout','beach','tour',
+    'table','hotel','gate','airport','tour','pay','security','checkout','hotel','directions','winter','beach']
+  const key=scene.value===undefined?'':matches[scene.value]
+  const available=path.course.items.filter(t=>videos.some(v=>v.id===t.unit.video && v.duration>=t.unit.end))
+  const item=available.find(t=>t.tasks[0].result?.textOnly) || available.find(t=>t.unit.id===key) ||
+    available.find(t=>t.unit.level.code===journey.value.next?.band && !t.tasks[0].result) || available.find(t=>!t.tasks[0].result)
+  return item?.tasks[0]
+})
 const cue=computed(()=>{
   const step=journey.value.next
-  if(!step)return '跟学已完成。查看各项表现，按复测日期回来再试。'
+  if(!step)return pendingTests.value.length?'还有测评等待复测。查看具体日期，先巩固薄弱点。':'本轮已学完。试试一段没听过的原声，再用英语复述。'
   if(step.retry)return '上次用了提示或到了复测时间。今天再独立试一次。'
   if(step.link.startsWith('#evaluate'))return '换一组材料，看看自己听得懂、说得出、读得懂、写得出多少。'
   if(step.link.startsWith('#sounds'))return '先跟着读音拼单词，再用同一个生活场景练听、说、读、写。'
-  return '每次只练一步，完成后会自动推荐下一项。'
+  return step.mode+' · 先独立试一次，卡住时再看提示。'
 })
 const action=computed(()=>review.value?'开始复习':!path.current?next.value?'继续情境应用':complete.value?'查看学习记录':'继续专项练习':stage.value?'继续学习':index.value?'开始新课':'开始第一课')
 const open=ref<number>()
@@ -46,16 +68,41 @@ function link(i:number){
   <section class="hero">
     <Cafe :word="['Hello!','Coffee?','Hi!','See you!'][unit]"/>
     <div class="copy">
-      <div class="level"><Glyph name="sprout"/> 从零基础到 A2 <i/> 日常生活交流</div>
-      <h2 v-if="journey.next">{{journey.next.mode}}<span> · </span>{{journey.next.name}}</h2>
-      <h2 v-else>完成 A2 跟学</h2>
+      <div class="level"><Glyph name="sprout"/> 今日学习 <i/> {{journey.next?.band || '自主复习'}} · {{journey.next?.mode || '阶段小结'}}</div>
+      <h2 v-if="journey.next">{{goal}}</h2>
+      <h2 v-else>本轮练习已做完</h2>
       <p>{{cue}}</p>
       <div class="hero-actions">
-        <a class="start-btn" :href="journey.next?.link || '#evaluate'"><Glyph name="play"/>{{!journey.next?'查看测评':journey.next.retry?'去复习':journey.done?'继续跟学':'从零跟学'}}</a>
-        <span>已完成 {{journey.done}} / {{journey.steps.length}} 步</span>
+        <a class="start-btn" :href="journey.next?.link || '#evaluate'"><Glyph name="play"/>{{!journey.next?'查看测评':journey.next.retry?'去复习':journey.done || path.log.startBand?'继续跟学':'从零跟学'}}</a>
+        <span>本路线 {{journey.active.filter(t=>t.done).length}} / {{journey.active.length}} 步</span>
       </div>
     </div>
   </section>
+  <section class="today">
+    <div class="schedule paper">
+      <div class="heading"><h2>今天的安排</h2><a href="#stats">学习记录与薄弱点 →</a></div>
+      <button v-if="due" class="plain due" @click="$emit('review')">先回忆 {{due}} 个到期词 · 拼写复习 →</button>
+      <a v-for="(item,i) in training" :key="item.link" :href="item.link" class="todo">
+        <span>{{i+1}}</span><b>{{item.retry?'复习 · ':''}}{{item.mode}}</b><em>{{item.name}}</em>
+        <small>约 {{item.link.startsWith('#evaluate')?10:item.link.startsWith('#challenge')?8:5}} 分钟</small>
+      </a>
+      <a class="todo" :href="clip?.link || '#video/demo'"><span><Glyph name="play"/></span><b>视频应用</b><em>{{clip?.unit.title || '在咖啡店点单'}}</em><small>约 5 分钟</small></a>
+    </div>
+    <div class="progress-box paper">
+      <div class="heading"><h2>阶段进度</h2><a href="#evaluate">去测评 →</a></div>
+      <strong>{{journey.stages.filter(s=>s.passed).length}} / 9 站通过复测</strong>
+      <div class="bars"><a v-for="(s,i) in journey.stages" :key="s.link" :href="s.link" :aria-label="s.title" :title="s.title" :class="{passed:s.passed,started:s.count>0}">{{i+1}}</a></div>
+      <a v-for="s in pendingTests" :key="s.link" :href="s.link" class="weak">{{s.title}} · {{s.score}} / 8 · {{s.due?'到期复测':'待复测'}} →</a>
+      <p v-if="!pendingTests.length">先试一小段，再决定从哪一级开始。切换起点会保留已经学过的内容。</p>
+      <label>跟学起点　<select aria-label="跟学起点" :value="path.log.startBand||'A0'" @change="path.startAt(($event.target as HTMLSelectElement).value)"><option v-for="(band,i) in bands" :key="band" :value="band">{{band}} · {{bandNames[i]}}</option></select></label>
+      <a :href="journey.active.find(t=>t.link.startsWith('#practice/listen/') || t.link.startsWith('#challenge/extended/'))?.link">试听当前等级 →</a>
+    </div>
+  </section>
+  <details class="directory-panel"><summary>完整跟学目录 · 拼读、生活场景、分级专项与连续精听</summary>
+    <details v-for="(band,i) in bands" :key="band"><summary>{{band}} · {{bandNames[i]}}</summary>
+      <a v-for="t in journey.route.filter(t=>t.band===band)" :key="t.link" :href="t.link">{{t.retry?'复习':t.done?'✓':'○'}}　{{t.mode}} · {{t.name}}</a>
+    </details>
+  </details>
   <div class="journey">
     <span><b>{{review?'入门课复习':'补充练习 · '+(graduated?'专项练习':path.current?'零基础入门':'情境应用')}}</b>{{title}}</span>
     <a :href="path.start">{{action}} <Glyph name="next"/></a>
@@ -114,12 +161,30 @@ function link(i:number){
       </div>
       <p v-if="path.practice.retry.length" class="note"><a :href="drillLink(path.practice.retry[0].topic,path.practice.retry[0].skill)">再练上次需要帮助的 {{path.practice.retry.length}} 项专项题 <Glyph name="next"/></a></p>
       <p class="note">{{path.plan.due.length?path.plan.due.length+' 项到期复习':path.plan.nextDate?'下次复习 · '+path.plan.nextDate:'课后自动安排复习，先练需要帮助的题。'}}</p>
-      <small>课程进度保存在当前浏览器中。</small>
+      <small>本机同步状态和备份见学习记录。</small>
     </aside>
   </div>
 </div>
 </template>
 <style scoped>
+.today{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:18px;margin:20px 0 14px}
+.today .paper{padding:22px}
+.today .heading{margin-bottom:12px}
+.todo,.due{display:flex;align-items:center;gap:12px;width:100%;border-top:1px solid #e7efeb;padding:11px 0;font-size:14px}
+.todo span{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;color:#08734f;background:#e5f6ee;flex:none}
+.todo b{color:#173f34}.todo em{font-weight:400;font-style:normal;color:#4f6960}
+.todo small{margin-left:auto;white-space:nowrap}.todo:hover,.due:hover{background:#f6fbf8}
+.progress-box{display:flex;flex-direction:column;gap:13px;font-size:14px}
+.progress-box p{color:#516b61;line-height:1.65}
+.progress-box select{width:auto;max-width:72%;padding:7px}
+.bars{display:flex;gap:4px}.bars a{text-align:center;flex:1;background:#edf3f0;color:#52665f;border-radius:6px;padding:6px 0}
+.bars a.started{background:#fff1d8;color:#855105}.bars a.passed{background:#08734f;color:#fff}.weak{color:#94531c}
+.directory-panel{background:#fff;padding:14px 20px;border:1px solid #dce7e2;border-radius:14px;font-size:15px}
+.directory-panel summary{cursor:pointer;font-weight:600}
+.directory-panel details,.directory-panel a{display:block;margin:12px 0 4px 12px}
+@media(max-width:900px){.today{grid-template-columns:minmax(0,1fr)}.today .paper{padding:16px}}
+@media(max-width:530px){.todo{display:grid;grid-template-columns:27px 1fr auto;gap:5px 10px}.todo em{grid-column:2/4}.todo small{grid-row:1;grid-column:3}.today .heading a{font-size:12px}}
+
 .journey,.journey span,.journey a{display:flex;align-items:center;gap:14px}
 .journey{justify-content:space-between;margin-top:14px;padding:15px 20px;background:#fff;border:1px solid #cbe7db;border-radius:16px;color:#244439;text-decoration:none;font-size:15px}
 .journey b,.journey a{color:#08734f}

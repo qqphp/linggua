@@ -3,4 +3,6 @@ import './shell.css'
 import { createApp } from 'vue'
 import App from './App.vue'
 
-createApp(App).mount('#app')
+import {initializeProgress} from './features/learning/progressStore'
+
+void initializeProgress().then(()=>createApp(App).mount('#app'))

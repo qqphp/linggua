@@ -16,7 +16,9 @@
 | `src/features/video` | 播放、循环、字幕跟随及视频页面布局 |
 | `src/features/daily` | 今日学习和每日视频课。course.ts 存放视频片段、中文提示和打卡规则，useClip 控制单句播放，useDaily 保留 linggua.daily.v1，并合并主课打卡和 XP |
 | `src/features/path` | 听说读写主课。units.ts 存放单元和题目，progress.ts 计算复习与四项表现，usePath 在 linggua.path.v1 按稳定课号和技能保存结果。自由写作按单元保存在 linggua.writing.v1.*。时长沿用 sound、article 和 grammar 活动，标签区分课名和技能 |
-| `src/features/learning` | 学习活动、有效学习计时和播放／阅读位置保存 |
+| `src/features/training` | journey.ts 组合自然拼读、生活场景、进阶专项、迁移练习与测评。transfer、extended 和 unseen 使用稳定序号对应 public/assets/transfer 下的音频。新题应追加，避免改变已有题号 |
+| `src/features/learning` | 学习活动、计时、播放位置和 progressStore.ts。首次挂载前加载本机学习档案，保留原浏览器键，离线写入带待同步标记 |
+| `linggua/features/study_progress.py` | GET /api/study-progress 返回版本和内容。PUT 在事务中校验版本，相同内容可重试，版本冲突返回 409。POST /api/study-progress/validate 只校验导入数据。单用户 SQLite 档案与原有词卡、时长和媒体表分开 |
 | `src/features/speech`、`sounds` | 配音请求与播放资源、系统朗读、录音与麦克风生命周期 |
 | `src/features/library` | 内容库浏览、筛选、分组和收藏。筛选条件只在发起复习时作为词典名传入 |
 | `src/features/downloads` | 下载表单、任务轮询与恢复。任务队列展示最近 30 条以及更早的活动任务和待核实或续查的转写 |
@@ -64,6 +66,8 @@ npm test
 npm run test:render
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
+
+课程记录用 evidence 区分独立答题、求助、自评、只读导读和换情境答题。旧记录仍可读取。导读记为待补听，复测通过要求间隔两次满分。升级前用 SQLite backup 复制数据库，在副本上运行 initialize 并检查原有表行数和 PRAGMA integrity_check。
 
 浏览器测试需要可用的 playwright-core 和浏览器；通过 `PLAYWRIGHT_MODULE` 指定模块位置，`BROWSER_EXECUTABLE` 指定 Edge 可执行文件，再运行 `npm run test:browser`。各浏览器脚本分别启动 8767 端口的临时数据实例，关闭后台任务，完成后删除自己的临时目录，不接触正式学习数据；请顺序运行。
 

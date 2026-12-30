@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import {ref,toRefs,watch,type UnwrapRef} from 'vue'
+import type {PathState} from '../path/usePath'
+import {computed,nextTick,ref,toRefs,watch,type UnwrapRef} from 'vue'
 import WordTiles from '../path/WordTiles.vue'
 import type {EngineSettings, Kind, Video} from '../../api'
 import type {useVideoStudy} from './useVideoStudy'
 
 const props=defineProps<{state:UnwrapRef<ReturnType<typeof useVideoStudy>> & {
+  path:PathState
   video: Video | undefined
   busy: boolean
   failure: string
@@ -29,6 +31,45 @@ const {video,busy,failure,engine,cloudConfirmed,poster,assign,folders,isFavorite
   captionTracks,activeTrack,selectedTrackId,referenceTrackId,isEnglish,reviewing,reviewCaptions,
   cues,recording,audio,recordedPlayer,record}=toRefs(props.state)
 const assembling=ref(false)
+const issueId=computed(()=>'video/'+video.value?.id+'/'+practiceCue.value?.startMs)
+const reason=ref('')
+const helpOptions=[
+  ['声音没辨出','切到听写，听清弱读和连读，再试一次。'],
+  ['有生词','已显示英文。点不懂的词，把原句一起收藏。'],
+  ['句子没理解','对照英文，先找主语和动作，再用句子讲解核对。'],
+  ['语速太快','先慢听这一句，再恢复原速。'],
+  ['听懂但不会回','脱稿回答对方，再做跟读录音。']
+]
+const problem=computed(()=>props.state.path.log.difficulties?.[issueId.value])
+async function startRetell(){
+  player.value?.pause()
+  mode.value='shadow'
+  await nextTick()
+  subtitleMode.value='hidden'
+}
+async function diagnose(i:number){
+  const cue=practiceCue.value
+  if(!cue || !video.value)return
+  player.value?.pause()
+  const [label,tip]=helpOptions[i]
+  reason.value=tip
+  props.state.path.difficulty(issueId.value,video.value.title,'#video/'+video.value.id+'/'+cue.startMs/1000,label,cue.english)
+  mode.value=i===0?'dictation':i===4?'shadow':'intensive'
+  await nextTick()
+  if(i===1 || i===2)subtitleMode.value='english'
+  if(i===4)subtitleMode.value='hidden'
+  if(i===3){
+    speed.value=.8
+    changeSpeed.value()
+    seek.value(selectedCue.value)
+  }
+}
+watch(practiceCue,()=>{reason.value=''})
+watch(dictationChecked,checked=>{
+  if(!checked||!practiceCue.value || !video.value)return
+  if(!dictationCorrect.value)props.state.path.difficulty(issueId.value,video.value.title,'#video/'+video.value.id+'/'+practiceCue.value.startMs/1000,'听写漏词',practiceCue.value.english)
+  else if(!assembling.value && subtitleMode.value==='hidden')props.state.path.resolve(issueId.value)
+})
 watch([mode,practiceCue],()=>{assembling.value=false})
 const modes=[
   {id:'listen',label:'泛听',hint:'先听大意',tip:'先关字幕听一小段，试着用自己的话说说大意。听不懂时可以随时打开英文。'},
@@ -89,6 +130,16 @@ function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs |
             <button class="secondary" :disabled="recording" :aria-pressed="loop===selectedCue" @click="loop===selectedCue?loop=null:seek(selectedCue,true)">{{loop===selectedCue?'停止循环':'单句循环'}}</button>
           </div>
 
+          <div v-if="problem?.due" class="actions">
+            <small>回练 · {{problem.reason}} · {{problem.due<=props.state.path.today?'今日到期':problem.due}}</small>
+            <button class="plain" :disabled="recording" @click="props.state.path.resolve(issueId);reason=''">我已独立听懂并复述</button>
+          </div>
+          <details v-if="isEnglish" class="trouble">
+            <summary>这句卡在哪里？</summary>
+            <div class="actions"><button v-for="(item,i) in helpOptions" :key="item[0]" class="secondary" :disabled="recording" @click="diagnose(i)">{{item[0]}}</button></div>
+            <p v-if="reason">{{reason}} 已加入薄弱点，明天回练。</p>
+            <button class="plain" :disabled="recording" @click="startRetell">关字幕，复述给朋友听</button>
+          </details>
           <form v-if="mode==='dictation'" class="dictation-practice" @submit.prevent="checkDictation">
             <button v-if="!assembling && !dictation && /[a-z]/i.test(practiceCue.english)" class="secondary" type="button" @click="assembling=true">用词块辅助听写</button>
             <WordTiles v-if="assembling" :sentence="practiceCue.english" @change="dictation=$event;dictationChecked=false"/>
@@ -98,6 +149,7 @@ function lookup(term:string,sentence:string,startMs=practiceCue.value?.startMs |
           </form>
 
           <div v-if="mode==='shadow'" class="shadow-practice">
+            <p v-if="!textVisible">先说出大意和一个细节，再用自己的话回应。录音后打开英文字幕，检查有没有听反或漏掉关键信息。</p>
             <div class="actions"><button :class="recording?'recording-button':'secondary'" :disabled="busy && !recording" @click="record">{{recording?'停止录音':audio?'重新录音':'开始跟读录音'}}</button><span v-if="recording" role="status" class="recording-status">● 正在录音，最长 30 秒</span><small v-else>听原声 → 自己说 → 对照回听</small></div>
             <div v-if="audio" class="recording-playback"><span>B · 我的录音</span><audio ref="recordedPlayer" :src="audio" controls aria-label="B · 我的录音" @play="player?.pause();loop=null"></audio></div>
             <small>录音仅保留在本页，切句或离开时清除。回听时比较重音与节奏。</small>

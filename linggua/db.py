@@ -68,6 +68,7 @@ def initialize():
           cloud_id TEXT, updated TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS job_history ON job(kind,video_id,id);
         CREATE UNIQUE INDEX IF NOT EXISTS active_job ON job(kind,video_id) WHERE state IN ('queued','running','merging');
+        CREATE TABLE IF NOT EXISTS study_progress(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL,body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS setting(key TEXT PRIMARY KEY,value BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY,body TEXT NOT NULL,saved TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS request_log(id INTEGER PRIMARY KEY,category TEXT NOT NULL,

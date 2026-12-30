@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {storeProgress} from '../learning/progressStore'
 import {computed,ref} from 'vue'
 import {units} from './units'
 const {index}=defineProps<{index:number}>()
@@ -20,7 +21,7 @@ try{draft.value=localStorage.getItem(key)||''}
 catch{status.value='无法读取浏览器中的作品。'}
 function save(){
   try{
-    localStorage.setItem(key,draft.value)
+    storeProgress(key,draft.value,true)
     status.value='已保存，可在学习记录里修改。'
   }catch{status.value='未保存，请允许浏览器使用本地存储。'}
 }

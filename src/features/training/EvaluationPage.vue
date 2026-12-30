@@ -66,6 +66,7 @@ if(skill>=0)emit('practice',{skill,label:'综合测评 · '+selected.title+' · 
       <a v-else-if="path.journey.next" class="cta" :href="path.journey.next.link">继续跟学 →</a>
       <a v-else class="cta" href="#stats">查看学习记录 →</a>
     </section>
+    <p><a :href="'#challenge/unseen/'+(stages.indexOf(selected)+1)">陌生材料测评 · 听辨与复述 →</a>　{{path.log.course?.['challenge/unseen/'+(stages.indexOf(selected)+1)]?.independent?'上次独立听辨完成':'单独记录，不计入四项成绩'}}</p>
     <div class="report">
       <article v-for="(c,i) in block.parts" :key="c.id">
         <TaskIcon :index="[0,1,3,4][i]"/>

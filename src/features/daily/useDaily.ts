@@ -1,3 +1,4 @@
+import {storeProgress} from '../learning/progressStore'
 import {computed, onMounted, onBeforeUnmount, ref, type Ref} from 'vue'
 import type {Library} from '../../api'
 import {usePath} from '../path/usePath'
@@ -36,7 +37,7 @@ export function useDaily(lib:Ref<Library>,failure:Ref<string>){
     if(dateKey(new Date())!==date.value){sync();return false}
     if(step===day.value.step && !done.value){
       const next={...history.value,[date.value]:{...day.value,step:step+1}}
-      try {localStorage.setItem(key,JSON.stringify(next))}
+      try {storeProgress(key,JSON.stringify(next))}
       catch {failure.value='进度未保存，请允许浏览器使用本地存储后重试。';return false}
       history.value=next
     }

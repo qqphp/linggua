@@ -43,8 +43,8 @@ def review_transaction(word_id: int,attempt: Attempt):
             error("这张词卡今日已复习。",409)
         correct = not attempt.reveal and normalize(attempt.answer)==row["normalized"]
         intervals = [1,3,7,14,30]
-        due = (date.today()+timedelta(days=intervals[row["step"]] if correct else 1)).isoformat()
-        step = min(row["step"]+1,4) if correct else 0
+        due = (date.today()+timedelta(days=intervals[row["step"]] if correct and not attempt.hint else 1)).isoformat()
+        step = min(row["step"]+1,4) if correct and not attempt.hint else 0
         c.execute("UPDATE word SET step=?,due=? WHERE id=?",(step,due,word_id))
         c.execute("INSERT INTO event(date,kind,label,seconds,created) VALUES(?,?,?,0,?)",(current_day(),"word",row["term"],NOW()))
     return {"correct":correct,"term":row["term"],"due":due}

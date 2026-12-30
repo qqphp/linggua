@@ -68,6 +68,7 @@ class Vocabulary(WordLearning):
 class Attempt(BaseModel):
     answer: str = Field(max_length=300)
     reveal: bool = False
+    hint: bool = False
 
 
 class Activity(BaseModel):
